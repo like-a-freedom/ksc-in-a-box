@@ -1,0 +1,20 @@
+* text=auto eol=lf
+
+# Keep local deployment data out of source archives, even if tracked by mistake.
+stack.env export-ignore
+.stack.env-* export-ignore
+.env export-ignore
+.env.* export-ignore
+secrets/ export-ignore
+db_data/ export-ignore
+backups/ export-ignore
+.work/ export-ignore
+**/__pycache__/ export-ignore
+*.pyc export-ignore
+*.log export-ignore
+*.deb export-ignore
+*.rpm export-ignore
+*.key export-ignore
+*.pem export-ignore
+*.p12 export-ignore
+*.pfx export-ignore

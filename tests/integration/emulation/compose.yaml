@@ -1,0 +1,8 @@
+# Optional amd64 emulation adjustment. Not needed by the default lab Compose file.
+services:
+  server:
+    volumes:
+      - ./tests/integration/emulation/journald.conf:/etc/systemd/system/systemd-journald.service.d/emulation.conf:ro
+  console:
+    volumes:
+      - ./tests/integration/emulation/journald.conf:/etc/systemd/system/systemd-journald.service.d/emulation.conf:ro

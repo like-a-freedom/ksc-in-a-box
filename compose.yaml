@@ -1,0 +1,121 @@
+name: ${KSCL_PROJECT_NAME:-kscl17}
+
+x-product: &product
+  platform: linux/amd64
+  cgroup: private
+  cap_add: [SYS_ADMIN]
+  tmpfs:
+    - /run
+    - /run/lock
+    - /tmp
+  stop_grace_period: 180s
+  environment: &environment
+    KSCL_SERVER_ADDRESS: ${KSCL_SERVER_ADDRESS:?Set KSCL_SERVER_ADDRESS in stack.env}
+    KSCL_CONSOLE_ADDRESS: ${KSCL_CONSOLE_ADDRESS:?Set KSCL_CONSOLE_ADDRESS in stack.env}
+    KSCL_DEPLOYMENT_ID: ${KSCL_DEPLOYMENT_ID:?Generate deployment ID}
+    KSCL_CONSOLE_PORT: ${KSCL_CONSOLE_PORT:-8080}
+    KSCL_ACCEPT_EULA: ${KSCL_ACCEPT_EULA:-no}
+    KSCL_ACCEPT_PRIVACY: ${KSCL_ACCEPT_PRIVACY:-no}
+  healthcheck:
+    test: [CMD, /usr/local/lib/kscl/healthcheck.sh]
+    interval: 30s
+    timeout: 30s
+    start_period: 30m
+    retries: 3
+
+services:
+  db:
+    image: postgres:18.7-alpine3.25@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411
+    platform: linux/amd64
+    ulimits:
+      stack: {soft: 8388608, hard: 8388608}
+    entrypoint: [bash, /usr/local/bin/kscl-db-entrypoint.sh]
+    tmpfs: [/run/kscl-db-secrets:mode=0700]
+    shm_size: 512m
+    mem_limit: 2g
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/kscl-db-secrets/postgres_password
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --auth-host=scram-sha-256
+      KSCL_DEPLOYMENT_ID: ${KSCL_DEPLOYMENT_ID:?Generate deployment ID}
+    command: [postgres, -c, max_stack_depth=7MB, -c, max_connections=151, -c, shared_buffers=512MB, -c, temp_buffers=24MB, -c, work_mem=16MB, -c, maintenance_work_mem=128MB, -c, max_parallel_workers_per_gather=0, -c, standard_conforming_strings=on]
+    secrets: [postgres_password, ksc_db_password, iam_db_password]
+    volumes:
+      - pg_data:/var/lib/postgresql
+      - backup_work:/backup
+      - ./container/db-entrypoint.sh:/usr/local/bin/kscl-db-entrypoint.sh:ro
+      - ./container/init-db.sh:/docker-entrypoint-initdb.d/10-kscl.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U postgres -d postgres]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  server:
+    <<: *product
+    image: ${KSCL_SERVER_IMAGE:-kscl17-server:17.0.0.3992-ubuntu26.04}
+    build:
+      context: .
+      dockerfile: container/Dockerfile
+      target: server
+    hostname: ${KSCL_SERVER_ADDRESS:?Set KSCL_SERVER_ADDRESS}
+    cap_add: [SYS_ADMIN, NET_ADMIN, NET_RAW]
+    mem_limit: 6g
+    depends_on:
+      db: {condition: service_healthy}
+    networks:
+      default:
+        aliases: ["${KSCL_SERVER_ADDRESS}"]
+    ports: ["13000:13000", "4444:4444"]
+    secrets: [ksc_db_password, iam_db_password, admin_password, mfa_admin_password]
+    volumes:
+      - backup_work:/backup
+      - server_etc:/etc
+      - server_data:/var/opt/kaspersky
+      - server_dpkg:/var/lib/dpkg
+      - server_state:/var/lib/kscl-state
+      - trust:/trust
+
+  console:
+    <<: *product
+    image: ${KSCL_CONSOLE_IMAGE:-kscl17-console:17.0.14734-ubuntu26.04}
+    build:
+      context: .
+      dockerfile: container/Dockerfile
+      target: console
+    hostname: ${KSCL_CONSOLE_ADDRESS:?Set KSCL_CONSOLE_ADDRESS}
+    mem_limit: 4g
+    depends_on:
+      server: {condition: service_healthy}
+    networks:
+      default:
+        aliases: ["${KSCL_CONSOLE_ADDRESS}"]
+    ports: ["${KSCL_CONSOLE_PORT:-8080}:${KSCL_CONSOLE_PORT:-8080}"]
+    volumes:
+      - console_etc:/etc
+      - console_data:/var/opt/kaspersky
+      - console_lib:/var/lib/ksc-web-console
+      - console_dpkg:/var/lib/dpkg
+      - console_state:/var/lib/kscl-state
+      - trust:/trust:ro
+
+secrets:
+  postgres_password: {file: ./secrets/postgres_password}
+  ksc_db_password: {file: ./secrets/ksc_db_password}
+  iam_db_password: {file: ./secrets/iam_db_password}
+  admin_password: {file: ./secrets/admin_password}
+  mfa_admin_password: {file: ./secrets/mfa_admin_password}
+
+volumes:
+  backup_work:
+  pg_data:
+  server_etc:
+  server_data:
+  server_dpkg:
+  server_state:
+  console_etc:
+  console_data:
+  console_lib:
+  console_dpkg:
+  console_state:
+  trust:

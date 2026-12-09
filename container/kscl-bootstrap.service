@@ -1,0 +1,15 @@
+[Unit]
+Description=Initialize public Kaspersky package once
+After=network.target
+Before=multi-user.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/run/kscl/environment
+ExecStart=/usr/local/lib/kscl/bootstrap.sh
+RemainAfterExit=yes
+TimeoutStartSec=1800
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

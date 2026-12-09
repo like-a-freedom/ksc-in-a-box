@@ -1,0 +1,6 @@
+# Start an isolated install/restore target alongside the source, without ports.
+services:
+  server:
+    ports: !reset []
+  console:
+    ports: !reset []
