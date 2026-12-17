@@ -95,7 +95,7 @@ and restoration results above cover the unchanged container runtime.
 
 Missing or mixed volumes and interrupted installation were previously tested at runtime on Ubuntu 24.04 with PostgreSQL 15. Python tests cover the corresponding state checks on the current build, but the complete destructive runtime suite has not been repeated on it.
 
-Native Linux amd64 with AppArmor or SELinux has not been tested. Other untested areas include rootless Docker, cgroup v1, custom TLS certificates, scaling, load, the full managed-product feature set and upgrades over existing volumes. The separate agent test establishes connectivity and identity preservation, not hardware inventory accuracy inside a container.
+Native Linux amd64 with AppArmor or SELinux has not been tested. Other untested areas include rootless Docker, cgroup v1, custom TLS certificates, scaling, load, the full managed-product feature set and upgrades over existing volumes. Administration Server hierarchy setup, connection gateways and distribution-point traffic are documented from KSC 17 port references and static Compose checks, but have not been tested end-to-end between deployments. The separate agent test establishes connectivity and identity preservation, not hardware inventory accuracy inside a container.
 
 The browser fixture accepts self-signed HTTPS. It does not establish that a user's browser trusts the PKI. OpenAPI tests and IAM readiness verify the certificate and server name. Health checks do not perform a user MFA login and cannot replace browser acceptance.
 

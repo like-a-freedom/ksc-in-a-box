@@ -23,7 +23,7 @@ Vendor downloads have pinned versions and SHA-256 checksums; base images are pin
 | Memory | At least 12 GB available for the container limits: server 6 GB, console 4 GB, PostgreSQL 2 GB; allow additional memory for the host OS |
 | CPU | Kaspersky specifies two cores at 2.5 GHz or higher for both the server and console |
 | Storage | At least 10 GB for server data and 40 GB for console data, plus PostgreSQL, images and backups |
-| Network | Default local names for a browser on the Docker host; reachable server and console DNS names for remote access |
+| Network | Default local names for a browser on the Docker host; reachable server and console DNS names or IPv4 addresses for remote access or a hierarchy |
 
 Synchronize clocks for TLS and MFA. Configure host swap according to [Kaspersky's requirements](https://support.kaspersky.com/KSCLinux/17/en-US/255791.htm).
 
@@ -67,7 +67,7 @@ relative to its checkout, so it also works when called from another directory.
 > [!NOTE]
 > These defaults are for a browser on the Docker host. `.localhost` points back
 > to the machine running the browser. For another computer or managed devices
-> outside the Compose network, choose reachable DNS names before installation.
+> outside the Compose network, choose reachable DNS names or IPv4 addresses before installation.
 > Local names do not restrict exposure: Compose publishes the ports on all host interfaces.
 
 <details>
@@ -78,9 +78,9 @@ scripts/stack launch --server ksc.example.com --console console.example.com \
   --port 8443 --project my-ksc-lab
 ```
 
-Use DNS names that point to the Docker host and resolve from browsers,
+Use DNS names or IPv4 addresses that point to the Docker host and resolve from browsers,
 containers and managed devices. Open `https://console.example.com:8443`.
-The server and IAM ports remain 13000 and 4444.
+Server ports 13000 and 13299 and IAM port 4444 remain fixed.
 
 CLI options override the corresponding `KSCL_*` environment values when creating
 configuration. Unspecified values use those environment variables, then the
@@ -136,7 +136,18 @@ or select a virtualization platform. See `scripts/stack launch --help` for optio
 <details>
 <summary>Published ports and OAuth callbacks</summary>
 
-`KSCL_CONSOLE_PORT` sets both the internal and published console port so the OAuth callback matches. TCP 4444 for IAM and 13000 for Network Agent are published on the host. PostgreSQL 5432, IAM proxy 9050 and OpenAPI 13299 stay within the Compose network. Other KSC features may require additional [documented ports](https://support.kaspersky.com/ksc-linux/17/158830).
+`KSCL_CONSOLE_PORT` sets both the internal and published console port so the OAuth callback matches. The server publishes ports for external managed devices, OpenAPI clients and Administration Server hierarchy peers on all host interfaces:
+
+| Port | Purpose |
+|---|---|
+| TCP 4444 | IAM OAuth |
+| TCP 8060, 8061 | Published installation packages; 8061 uses TLS and is recommended |
+| TCP/UDP 13000 | Network Agent and secondary Administration Server connections over TLS (TCP), and Network Agent shutdown reports (UDP) |
+| TCP 13111, UDP 15111, TCP 17111 | KSN proxy, when the KSN proxy service runs on the server |
+| TCP 13299 | OpenAPI, external Web Console connections and Administration Server hierarchy setup |
+| TCP 17000 | Activation proxy over TLS |
+
+The non-TLS Network Agent port 14000 is closed by default and is not published; use Network Agent with TLS on 13000. PostgreSQL 5432 and IAM proxy 9050 stay within the Compose network. Local names such as `ksc.localhost` do not resolve from other devices: choose a reachable server DNS name or IPv4 address before installation, and restrict published ports with the host firewall. A second Administration Server needs its own Docker host, DNS name and empty volumes; see [network connectivity and hierarchy](docs/operations.md#network-connectivity-and-hierarchy). Managed devices also need local inbound UDP 15000 for management signals and UDP 15001 when receiving from a distribution point; distribution points need additional ports on the device itself. Other KSC features, such as mobile device management and remote device tunneling, may require additional [documented ports](https://support.kaspersky.com/ksc-linux/17/158830).
 
 </details>
 

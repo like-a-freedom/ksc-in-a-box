@@ -46,11 +46,16 @@ The vendor installer also changes permissions under `/opt/kaspersky/ksc64`. The 
 |---|---|---|
 | Browser → Web Console | HTTPS 8080 by default | Published on the host; configurable with `KSCL_CONSOLE_PORT` |
 | Browser / console → IAM OAuth | HTTPS 4444 | Published on the host |
-| Network Agent → server | TLS 13000 | Published on the host |
-| Console → OpenAPI / IAM proxy | 13299 / 9050 | Compose network only |
+| Network Agent → server | TCP TLS 13000 and UDP 13000 | Published on the host |
+| Primary ↔ secondary Administration Server | TCP TLS 13000 | Published on the host; either side initiates depending on the hierarchy mode |
+| Web Console / OpenAPI / hierarchy setup → server | TCP TLS 13299 | Published on the host |
+| Managed devices → installation package server | TCP 8060 (HTTP) / 8061 (TLS) | Published on the host |
+| Managed devices → activation proxy | TCP TLS 17000 | Published on the host |
+| Managed devices → KSN proxy | TCP 13111, UDP 15111, HTTPS 17111 | Published on the host; active when the KSN proxy service runs |
+| Console → IAM proxy | 9050 | Compose network only |
 | Server / IAM → PostgreSQL | 5432 | Compose network, SCRAM password authentication |
 
-The Compose network assigns the configured server and console DNS names as aliases. Default `.localhost` names serve a browser on the Docker host without external DNS. Remote browsers and devices require operator-supplied reachable names. Published ports listen on all host interfaces. PostgreSQL connections currently do not use TLS; mutual TLS requires separate configuration following [Kaspersky's documentation](https://support.kaspersky.com/ksc-linux/17/257050). HA, external PostgreSQL and reverse proxies are outside this configuration.
+TCP 14000 is the optional non-TLS Network Agent port, closed by default and not configured or published here. Managed devices use Network Agent TLS on 13000. Managed devices need local inbound UDP 15000 for management signals and UDP 15001 when receiving updates and packages from a distribution point; a distribution point also needs local inbound TCP 13000 (TLS), TCP 13295 (TLS) when acting as a push server, TCP 8060/8061 and the KSN proxy ports listed above. Optional mobile device management (TCP 13292, TCP 443 for iOS MDM), remote device tunneling (TCP 19170) and klakaut automation (TCP 13291, closed by default) are not configured or published. The Compose network assigns the configured server and console DNS names as aliases. Default `.localhost` names serve a browser on the Docker host without external DNS. Remote browsers, devices and hierarchy peers require operator-supplied reachable names and host firewall policy around the published ports. PostgreSQL connections currently do not use TLS; mutual TLS requires separate configuration following [Kaspersky's documentation](https://support.kaspersky.com/ksc-linux/17/257050). HA, external PostgreSQL and reverse proxies are outside this configuration.
 
 Product containers use private cgroup v2 namespaces. The entrypoint remounts only the container's cgroup tree as writable, which requires SYS_ADMIN. The server's local Network Agent requires NET_ADMIN and NET_RAW. The host cgroup tree is not mounted. Systemd and the installer start as root; product processes use service accounts. Host security policies require their own validation.
 

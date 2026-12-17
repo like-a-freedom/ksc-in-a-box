@@ -70,6 +70,8 @@ To test the MFA administrator instead, export `/var/lib/kscl-state/mfa-admin-tot
 
 ## Separate Network Agent
 
+The test below connects the agent over the Compose network. External Network Agent or Kaspersky Endpoint Security devices use the Docker host's address and the published server ports. Set `KSCL_SERVER_ADDRESS` to a host name or IPv4 address reachable from those devices before installation, allow the published ports listed in [README](../README.md) through the host firewall, and configure Network Agent with TLS on TCP 13000.
+
 After selecting `network` as above:
 
 ```bash
@@ -94,6 +96,21 @@ For emulation, add this mount to `docker run`, before the image name:
 ```
 
 Compare the HostId, successful synchronization and last connection time in OpenAPI. The server's bundled local agent does not replace this check. Recreating the client container without retaining its state creates a new identity. Keep the same client container for restore testing; switch its network without reinstalling the agent.
+
+## Network connectivity and hierarchy
+
+The server publishes its [ports](../README.md#first-start) on all host interfaces. Restrict them with the host firewall to the browsers, managed devices, OpenAPI clients and peer Administration Servers that need them:
+
+- Managed devices connect inbound to TCP 8060/8061 for published packages, TCP 17000 for activation, TCP/UDP 13000 for Network Agent, and TCP 13111/UDP 15111/TCP 17111 for KSN proxy when it runs.
+- A managed device needs local inbound UDP 15000 for management signals and UDP 15001 when receiving updates and packages from a distribution point. A device acting as a distribution point needs local inbound TCP 13000 (TLS), TCP 13295 (TLS) when acting as a push server, TCP 8060/8061 and the KSN proxy ports. A connection gateway is a Network Agent in a special mode on another device: managed devices connect to its TCP 13000, and in a DMZ deployment it waits for the Administration Server to connect to its TCP 13000. It is not installed or configured by this stack.
+- The server container needs DNS and outbound HTTPS to Kaspersky servers for KSN, licensing and updates unless that data is managed manually. It also needs outbound TCP 13000 when it initiates a connection to a DMZ secondary Administration Server or a DMZ connection gateway. Domain controller polling uses TCP/UDP 389 or TCP 636, and configured notifications use the chosen SMTP port.
+- The Web Console container needs outbound TCP 13299 to both Administration Servers during hierarchy setup, in addition to browser access on `KSCL_CONSOLE_PORT`.
+
+A hierarchy uses separate installations, not shared volumes or a shared database. Every deployment runs one pinned KSC version with fixed server ports 13000 and 13299, and publishes them on all host interfaces. Use a separate Docker host for each Administration Server: two full stacks on one host collide on published ports. Choose distinct reachable `KSCL_SERVER_ADDRESS` names or IPv4 addresses before installation; each server certificate is issued for its configured name, and the state check rejects changing the address later.
+
+By default, the secondary server connects to TCP 13000 of the primary server. With the "Connect primary Administration Server to secondary Administration Server in DMZ" option, the primary server initiates the connection to TCP 13000 of the secondary server instead. Publish TCP 13000 on both deployments and permit the direction required by the chosen mode. During setup, KSC requires TCP 13299 on both Administration Servers because Web Console connects to each server through that port. After the hierarchy is built, the servers communicate over TCP 13000; only the primary server's TCP 13299 remains required for Web Console access to the whole hierarchy. The public Administration Server certificate is `/var/opt/kaspersky/klnagent_srv/1093/cert/klserver.cer` in the server container and `/trust/klserver.cer` on the shared `trust` volume. Share only that public certificate for certificate exchange; do not copy private keys from the certificate directory.
+
+In Web Console, add the secondary by its reachable address, server SSL port 13000, server API port 13299 and certificate, or configure the secondary side with the primary server address and the primary server's public certificate. Use the pinned KSC 17.0.0.3992 stack on both ends. Follow Kaspersky's [hierarchy setup](https://support.kaspersky.com/ksc-linux/17/178059), [hierarchy traffic](https://support.kaspersky.com/ksc-linux/17/158529) and [DMZ secondary server](https://support.kaspersky.com/ksc-linux/17/158530) instructions for the wizard and certificate trust; self-signed certificates may require manual upload or browser trust. Hierarchy setup is not automated by this repository and has not been tested end-to-end here; see [validation](validation.md).
 
 ## Backup
 

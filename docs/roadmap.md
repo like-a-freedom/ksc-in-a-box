@@ -8,6 +8,7 @@ These are unresolved checks and implementation limits for the [unofficial commun
 2. Repeat destructive tests for missing or mixed volumes and interrupted installation on the current base. Unit tests alone do not establish runtime recovery behavior. Extend startup fault injection beyond the local-agent readiness regression in [validation](validation.md).
 3. Test infrastructure-issued certificates and document replacement through KSC 17, including IAM and Web Console trust. Bootstrap currently automates only the initial self-signed certificates.
 4. Have a second operator use the one-command launcher from README on empty volumes, checking both local defaults and a remote-address override. Size resources for the intended workload and define backup retention and restore checks.
+5. Test an Administration Server hierarchy between two deployments on separate Docker hosts, including certificate exchange, both join modes, firewall restrictions, and the documented ports for connection gateways and distribution points.
 
 ## Further changes
 
