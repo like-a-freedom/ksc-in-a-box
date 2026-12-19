@@ -20,10 +20,23 @@ def validate(args):
     if not args.adapter_image:
         raise ValueError('--with-adapter requires --adapter-image; no released image is assumed')
     target = args.directory.resolve() / 'secrets/adapter'
-    if not target.exists() and not all((args.adapter_account, args.adapter_password_file, args.adapter_ca_file)):
-        raise ValueError('First adapter initialization requires --adapter-account, --adapter-password-file and --adapter-ca-file')
-    if target.exists() and any((args.adapter_account, args.adapter_password_file, args.adapter_ca_file)):
+    if target.is_symlink():
+        raise ValueError('secrets/adapter must be a directory, not a symlink')
+    if not target.exists():
+        if not all((args.adapter_account, args.adapter_password_file, args.adapter_ca_file)):
+            raise ValueError('First adapter initialization requires --adapter-account, --adapter-password-file and --adapter-ca-file')
+        if not args.adapter_password_file.is_file():
+            raise ValueError('--adapter-password-file must reference an existing regular file')
+        if not args.adapter_ca_file.is_file():
+            raise ValueError('--adapter-ca-file must reference an existing regular file')
+    elif any((args.adapter_account, args.adapter_password_file, args.adapter_ca_file)):
         raise ValueError('Existing adapter identity is preserved; rotate its files explicitly instead of supplying initialization inputs')
+
+
+def _copy_private(source, destination):
+    fd = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, 'wb') as out, open(source, 'rb') as inp:
+        shutil.copyfileobj(inp, out)
 
 
 def start(args, command, environment, model):
@@ -35,8 +48,7 @@ def start(args, command, environment, model):
         with tempfile.TemporaryDirectory(prefix='.adapter-', dir=root / 'secrets') as temporary:
             work = pathlib.Path(temporary)
             for source, name in ((args.adapter_password_file, 'password'), (args.adapter_ca_file, 'ca.pem')):
-                shutil.copyfile(source, work / name)
-                (work / name).chmod(0o600)
+                _copy_private(source, work / name)
             subprocess.run(['docker', 'run', '--rm', '--pull=never', '--network=none', '--read-only',
                             '--cap-drop=ALL', '--security-opt=no-new-privileges', '--user', identity,
                             '--mount', f'type=bind,src={work},dst=/work', args.adapter_image,
