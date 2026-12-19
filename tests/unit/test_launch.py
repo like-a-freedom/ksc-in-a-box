@@ -36,7 +36,7 @@ class LaunchTests(unittest.TestCase):
         self.root.mkdir()
         for directory in ('scripts', 'container'):
             (self.root / directory).mkdir()
-        for name in ('scripts/stack', 'scripts/configure.py', 'scripts/launch.py', 'container/runtime.py'):
+        for name in ('scripts/stack', 'scripts/configure.py', 'scripts/launch.py', 'scripts/adapter.py', 'container/runtime.py'):
             if (ROOT / name).exists():
                 shutil.copy2(ROOT / name, self.root / name)
         binary = self.base / 'bin'
@@ -193,6 +193,16 @@ class LaunchTests(unittest.TestCase):
                 launch.save_agreement(config, {'KSCL_ACCEPT_EULA': 'yes'})
         self.assertEqual(config.read_text(), original)
         self.assertEqual(list(self.root.glob('.stack.env-*')), [])
+
+    def test_adapter_missing_inputs_fail_before_touching_the_lab(self):
+        result = self.accepted('--with-adapter')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('--adapter-image', result.stderr)
+        self.assertFalse(self.calls.exists())
+        result = self.accepted('--with-adapter', '--adapter-image', 'local:test')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('--adapter-account', result.stderr)
+        self.assertFalse(self.calls.exists())
 
     def test_help_has_no_setup_side_effects(self):
         result = self.run_launch('--help')

@@ -9,6 +9,8 @@ import subprocess
 import sys
 import tempfile
 
+import adapter
+
 from configure import OPTIONS, PASSWORDS, add_options, create, private_write, settings
 
 TERMS = (('accept_eula', 'KSCL_ACCEPT_EULA', 'Kaspersky EULA'),
@@ -49,6 +51,7 @@ def save_agreement(config, accepted):
 
 
 def launch(args):
+    adapter.validate(args)
     root = args.directory.resolve()
     config = root / 'stack.env'
     present = config.exists() or (root / 'secrets').exists()
@@ -88,6 +91,8 @@ def launch(args):
     start = ['up', '-d', '--wait', '--wait-timeout', '1800']
     if not present or args.build:
         start.append('--build')
+    if args.with_adapter and present:
+        start.append('--no-recreate')
     subprocess.run(command + start,
                    env=environment, check=True)
     values = model['services']['server']['environment']
@@ -96,12 +101,15 @@ def launch(args):
     print(f'IAM: https://{values["KSCL_SERVER_ADDRESS"]}:4444')
     print(f'kscadmin password file: {root / "secrets/admin_password"}')
     print(f'kscmfaadmin password file: {root / "secrets/mfa_admin_password"}')
+    if args.with_adapter:
+        adapter.start(args, command, environment, model)
     print('Initial certificates are self-signed. See README.md for trust, 2FA and validation limits.')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     add_options(parser)
+    adapter.add_options(parser)
     parser.add_argument('-f', '--file', action='append', type=pathlib.Path,
                         help='Compose file; repeat in order (default: compose.yaml)')
     parser.add_argument('--build', action='store_true',
