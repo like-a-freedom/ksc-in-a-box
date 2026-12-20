@@ -2,9 +2,9 @@
 
 The [quick start](../README.md#read-only-rest-api) uses the code in [adapter/](../adapter/).
 This directory contains the Go module, its Dockerfile, tests, [contract](../adapter/docs/openapi.yaml)
-and design documentation. It was imported from ksc-api-adapter revision
-`6297b66`. Maintain the lab implementation here. No sibling repository, external
-adapter image, host Go toolchain or Git submodule is required.
+and design documentation. Maintain the adapter in this repository alongside the
+launcher and Compose configuration. Docker builds the service from source
+without a separate checkout or a host Go toolchain.
 
 ## Startup sequence
 
