@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	adapter "github.com/kaspersky/ksc-api-adapter"
-	"github.com/kaspersky/ksc-api-adapter/internal/kscapitest"
-	"github.com/kaspersky/ksc-api-adapter/internal/telemetry"
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/kscapitest"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/telemetry"
 )
 
 func TestGroupsRootsSessionReuseDeterminismAndPolicy(t *testing.T) {

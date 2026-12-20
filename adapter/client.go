@@ -9,8 +9,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/kaspersky/ksc-api-adapter/internal/kscapi"
-	"github.com/kaspersky/ksc-api-adapter/internal/telemetry"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/kscapi"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/telemetry"
 )
 
 // Config fixes the target and policy context for one client.

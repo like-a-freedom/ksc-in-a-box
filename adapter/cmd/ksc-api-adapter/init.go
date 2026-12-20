@@ -23,8 +23,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/kaspersky/ksc-api-adapter/internal/config"
-	"github.com/kaspersky/ksc-api-adapter/internal/secretfile"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/config"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/secretfile"
 )
 
 func runInit(ctx context.Context, args []string, output io.Writer) (resultErr error) {

@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	adapter "github.com/kaspersky/ksc-api-adapter"
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func TestLiveKSCMilestone1(t *testing.T) {

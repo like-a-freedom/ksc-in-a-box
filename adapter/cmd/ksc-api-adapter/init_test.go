@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kaspersky/ksc-api-adapter/internal/config"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/config"
 )
 
 func TestRunInitCreatesPrivateIdentityAndCopiesCredentials(t *testing.T) {

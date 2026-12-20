@@ -1,6 +1,6 @@
 # ksc-api-adapter
 
-A community Go library and HTTPS service for reading standalone Kaspersky Security Center Linux 17. This independent project has no published release.
+A community Go library and HTTPS service for reading standalone Kaspersky Security Center Linux 17. This module lives in [KSC in a Box](../README.md). The [lab launcher](../README.md#first-start) builds it by default. Run the standalone commands below from this directory. No release has been published.
 
 | HTTP | Go | Result |
 | --- | --- | --- |

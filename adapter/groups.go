@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/kaspersky/ksc-api-adapter/internal/telemetry"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/telemetry"
 )
 
 // Groups performs authorized group discovery against the client's fixed KSC.

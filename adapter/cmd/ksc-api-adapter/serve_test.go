@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kaspersky/ksc-api-adapter/internal/kscapitest"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/kscapitest"
 )
 
 func TestRunServeRootsAndBoundedShutdown(t *testing.T) {

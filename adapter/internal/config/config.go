@@ -14,10 +14,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	adapter "github.com/kaspersky/ksc-api-adapter"
-	"github.com/kaspersky/ksc-api-adapter/internal/endpoint"
-	"github.com/kaspersky/ksc-api-adapter/internal/secretfile"
-	"github.com/kaspersky/ksc-api-adapter/internal/strictjson"
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/endpoint"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/secretfile"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/strictjson"
 )
 
 const (

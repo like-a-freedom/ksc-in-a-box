@@ -4,7 +4,7 @@
 
 ## Naming
 
-The module path in [go.mod](../go.mod) is `github.com/kaspersky/ksc-api-adapter`. The package is `kscapiadapter`. The example uses a local alias. The path identifies this checkout and implies no published module or vendor endorsement.
+The module path in [go.mod](../go.mod) is `github.com/like-a-freedom/ksc-in-a-box/adapter`. The package is `kscapiadapter`. The example uses a local alias. The path identifies this checkout and implies no published module or vendor endorsement.
 
 ## Consumer example
 
@@ -16,7 +16,7 @@ package consumer
 import (
 	"context"
 
-	adapter "github.com/kaspersky/ksc-api-adapter"
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func directMembers(ctx context.Context, client *adapter.Client, savedRoot string) (adapter.DevicePage, error) {

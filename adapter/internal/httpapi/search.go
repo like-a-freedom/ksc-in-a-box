@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	adapter "github.com/kaspersky/ksc-api-adapter"
-	"github.com/kaspersky/ksc-api-adapter/internal/strictjson"
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/strictjson"
 )
 
 type searchRequest struct {

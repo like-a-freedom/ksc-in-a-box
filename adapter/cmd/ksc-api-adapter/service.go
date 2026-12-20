@@ -9,9 +9,9 @@ import (
 	"errors"
 	"fmt"
 
-	adapter "github.com/kaspersky/ksc-api-adapter"
-	"github.com/kaspersky/ksc-api-adapter/internal/config"
-	"github.com/kaspersky/ksc-api-adapter/internal/secretfile"
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/config"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/secretfile"
 )
 
 func loadService(ctx context.Context, cfg config.FileConfig, limits adapter.Limits) (*adapter.Client, string, tls.Certificate, error) {

@@ -5,7 +5,7 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/kaspersky/ksc-api-adapter/internal/telemetry"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/telemetry"
 )
 
 // Get resolves one device in its current group without opening a search accessor.

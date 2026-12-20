@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	ktest "github.com/kaspersky/ksc-api-adapter/internal/kscapitest"
+	ktest "github.com/like-a-freedom/ksc-in-a-box/adapter/internal/kscapitest"
 )
 
 func TestTransportSessionReuseAndRequestIDFormat(t *testing.T) {

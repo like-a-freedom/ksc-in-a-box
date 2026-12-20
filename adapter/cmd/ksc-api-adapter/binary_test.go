@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kaspersky/ksc-api-adapter/internal/kscapitest"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/kscapitest"
 )
 
 // The controlled peer and the executable share only loopback, even in Docker.

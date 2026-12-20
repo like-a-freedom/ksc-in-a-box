@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	ktest "github.com/kaspersky/ksc-api-adapter/internal/kscapitest"
-	"github.com/kaspersky/ksc-api-adapter/internal/telemetry"
+	ktest "github.com/like-a-freedom/ksc-in-a-box/adapter/internal/kscapitest"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/telemetry"
 )
 
 func TestHostGroupFindHostsRequestAndPreAcquisitionReserve(t *testing.T) {

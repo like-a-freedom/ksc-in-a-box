@@ -2,6 +2,16 @@
 
 Contributions are for an unofficial community lab deployment, not a production installation method. Read the [project disclaimer](README.md), [architecture](docs/architecture.md) and [validation limits](docs/validation.md) first. The deployment must work independently of Docker Desktop, OrbStack and any particular host directory. Optional emulation adjustments belong in `tests/integration/emulation/`.
 
+## Repository layout
+
+Use one checkout for the lab and its API. Change the Compose integration and the adapter in the same commit when they depend on each other. The root owns deployment, credentials and CI. The [adapter](adapter/) owns the Go module, KSC client, HTTP handlers, [OpenAPI contract](adapter/docs/openapi.yaml) and image build. It builds independently of the lab.
+
+Run Go checks from the module directory. The [adapter workflow](.github/workflows/adapter.yml) also validates the HTTP contract and packaging.
+
+```bash
+(cd adapter && go vet ./... && golangci-lint run ./... && go test -race -count=1 ./...)
+```
+
 ## Quick checks
 
 Run from the repository root. These checks do not download KSC or require EULA acceptance:

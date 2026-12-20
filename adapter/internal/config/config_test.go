@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	adapter "github.com/kaspersky/ksc-api-adapter"
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func TestLoadConfigStrictJSONAndPathResolution(t *testing.T) {

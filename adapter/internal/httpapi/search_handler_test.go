@@ -13,8 +13,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	adapter "github.com/kaspersky/ksc-api-adapter"
-	"github.com/kaspersky/ksc-api-adapter/internal/kscapitest"
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/kscapitest"
 )
 
 func TestSearchDevicesHTTPValidationAndAuthorization(t *testing.T) {

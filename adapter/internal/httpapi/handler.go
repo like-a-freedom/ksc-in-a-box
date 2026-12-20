@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	adapter "github.com/kaspersky/ksc-api-adapter"
-	"github.com/kaspersky/ksc-api-adapter/internal/strictjson"
-	"github.com/kaspersky/ksc-api-adapter/internal/telemetry"
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/strictjson"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/telemetry"
 )
 
 // HandlerConfig supplies the shared library client and HTTP boundary policy.

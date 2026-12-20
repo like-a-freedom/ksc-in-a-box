@@ -401,6 +401,7 @@ For a problem report, include reproduction steps, the tested versions and redact
 | Path | Contents |
 |---|---|
 | `compose.yaml`, `stack.env.example` | Deployment definition and configuration reference |
+| [`adapter/`](adapter/) | Self-contained Go module, HTTPS service, OpenAPI contract, tests and Dockerfile |
 | `container/` | Product image build and runtime helpers, including PostgreSQL initialization |
 | `scripts/` | Host commands for configuration, Compose and vendor backups |
 | `docs/` | Architecture, pinned versions, operations, validation and roadmap |

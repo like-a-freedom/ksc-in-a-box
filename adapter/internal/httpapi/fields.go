@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"net/url"
 
-	adapter "github.com/kaspersky/ksc-api-adapter"
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func (h *Handler) serveFields(w *responseWriter, r *http.Request, id string) {

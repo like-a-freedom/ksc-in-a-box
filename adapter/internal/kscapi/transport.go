@@ -16,8 +16,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kaspersky/ksc-api-adapter/internal/endpoint"
-	"github.com/kaspersky/ksc-api-adapter/internal/telemetry"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/endpoint"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/telemetry"
 )
 
 // Clock supplies the time source used for session lifetime decisions.

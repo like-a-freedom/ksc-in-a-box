@@ -108,7 +108,7 @@ func TestBoundaryWalkIncludesWorktreeSources(t *testing.T) {
 }
 
 func TestBoundaryChecksRejectViolations(t *testing.T) {
-	const mod = "github.com/kaspersky/ksc-api-adapter"
+	const mod = "github.com/like-a-freedom/ksc-in-a-box/adapter"
 	imp := func(p string) *ast.ImportSpec {
 		return &ast.ImportSpec{Path: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(p)}}
 	}

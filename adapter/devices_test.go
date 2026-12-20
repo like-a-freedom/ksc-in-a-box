@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	adapter "github.com/kaspersky/ksc-api-adapter"
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func TestDevicesSearchAuthorizationPrecedesMAC(t *testing.T) {

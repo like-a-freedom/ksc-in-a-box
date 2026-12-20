@@ -5,8 +5,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/kaspersky/ksc-api-adapter/internal/kscapi"
-	"github.com/kaspersky/ksc-api-adapter/internal/telemetry"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/kscapi"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/telemetry"
 )
 
 // ErrorCode identifies a class of failure. It maps to an HTTP status at the

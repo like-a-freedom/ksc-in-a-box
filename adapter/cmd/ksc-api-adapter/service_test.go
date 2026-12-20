@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	adapter "github.com/kaspersky/ksc-api-adapter"
-	"github.com/kaspersky/ksc-api-adapter/internal/config"
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/config"
 )
 
 func TestLoadServiceRejectsUnsafeRotation(t *testing.T) {

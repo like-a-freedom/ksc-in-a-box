@@ -12,9 +12,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/kaspersky/ksc-api-adapter/internal/config"
-	"github.com/kaspersky/ksc-api-adapter/internal/httpapi"
-	"github.com/kaspersky/ksc-api-adapter/internal/telemetry"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/config"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/httpapi"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/telemetry"
 )
 
 func runServe(ctx context.Context, args []string, stderr io.Writer) (resultErr error) {
