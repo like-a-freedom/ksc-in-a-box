@@ -34,7 +34,7 @@ APT builds are not guaranteed to be bit-for-bit reproducible. Archive the result
 
 Use the same checkout for development and local labs. The launcher creates `stack.env` and `secrets/` there; these are ignored deployment files, not release assets. No separate copy of the source tree is needed.
 
-Publish the root documents, `compose.yaml`, `stack.env.example`, `container/`, `scripts/`, `tests/`, `docs/`, `.github/workflows/`, `.gitignore`, `.dockerignore` and `.gitattributes`. Builds download the vendor packages. Exclude `stack.env`, `.stack.env-*`, `.env*`, `secrets/`, `db_data/`, `backups/`, `.work/`, logs, MFA seeds and QR codes, and private TLS keys. `.dockerignore` admits only `container/` into product build contexts.
+Publish the root documents, `compose.yaml`, `stack.env.example`, `adapter/` (including its Dockerfile, .dockerignore and contract), `container/`, `scripts/`, `tests/`, `docs/`, `.github/workflows/`, `.gitignore`, `.dockerignore` and `.gitattributes`. Builds download the vendor packages. Exclude `adapter/dist/`, `adapter/.scratch/`, `stack.env`, `.stack.env-*`, `.env*`, `secrets/`, `db_data/`, `backups/`, `.work/`, logs, MFA seeds and QR codes, and private TLS keys. `.dockerignore` admits only `container/` into product build contexts.
 
 Before publishing through Git, inspect `git status --short --untracked-files=all`, then `git diff --cached --stat` and the staged contents. `.gitignore` does not remove secrets already tracked in the index or history. Keep deployment data and unredacted diagnostics outside the published source tree. Check every outgoing URL, hostname, email address and absolute host path. Retain required license notices and attribution.
 

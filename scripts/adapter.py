@@ -24,7 +24,13 @@ def validate(args):
         if custom or args.adapter_image:
             raise ValueError('--without-adapter conflicts with adapter options')
         return
-    if args.adapter_image and args.adapter_image.startswith('-'):
+    selection = args.directory.resolve() / 'secrets/adapter.image'
+    if selection.is_symlink():
+        raise ValueError('Invalid adapter image file')
+    if args.adapter_image is None and selection.exists():
+        args.adapter_image = selection.read_text().strip()
+    image = args.adapter_image
+    if image is not None and (not image or image.startswith('-') or any(c.isspace() for c in image)):
         raise ValueError('Invalid adapter image')
     target = args.directory.resolve() / 'secrets/adapter'
     if target.is_symlink():
@@ -69,6 +75,8 @@ def start(args, command, environment, model):
                 _copy_private(args.adapter_password_file, work / 'password')
                 _copy_private(args.adapter_ca_file, work / 'ca.pem')
             else:
+                print('Adapter setup uses the lab administrator. If its password or MFA policy '
+                      'has changed, see docs/adapter-sidecar.md for reader setup.')
                 account = 'kscadmin'
                 _copy_private(root / 'secrets/admin_password', work / 'password')
                 # Trust this project's own server container, never a network download.
@@ -90,6 +98,14 @@ def start(args, command, environment, model):
     environment = dict(environment, KSCL_ADAPTER_IMAGE=image, KSCL_ADAPTER_USER=identity)
     subprocess.run(overlay + ['up', '-d', '--no-deps', '--no-build', '--pull', 'never', '--wait',
                               '--wait-timeout', '60', 'adapter'], check=True, env=environment)
+    # Persist only a successful explicit selection, outside the container mount.
+    if args.adapter_image:
+        selection = target.parent / 'adapter.image'
+        if not selection.exists() or selection.read_text().strip() != image:
+            with tempfile.TemporaryDirectory(dir=target.parent) as directory:
+                pending = pathlib.Path(directory) / 'image'
+                pending.write_text(image + '\n')
+                os.replace(pending, selection)
     print('Adapter is healthy on container port 8443 (default URL https://127.0.0.1:8443)')
     print(f'Adapter certificate: {target / "tls.crt"}')
     print(f'Adapter bearer token file: {target / "operator.token"}')

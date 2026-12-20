@@ -46,8 +46,38 @@ reuse the copies. For an existing adapter stop it, change the account and
 password together following the [configuration guide](../adapter/docs/operations.md),
 then start it and check roots. The adapter never falls back to another identity.
 
-To use a trusted prebuilt local image, add `--adapter-image IMAGE` on each
-launch. First use of a custom image requires explicit credentials and CA.
+## Existing installations
+
+If the original administrator password has changed or MFA is enabled, use the
+reader options above on the first adapter launch. Until then use
+`scripts/stack launch --without-adapter`. If initialization already copied
+obsolete credentials, stop the adapter and update `ksc.account` in
+`secrets/adapter/config.json` and the matching `secrets/adapter/ksc-password`
+(mode 0600). Keep the TLS and reference keys. Repeat launch and verify roots.
+The adapter does not enroll accounts or grant MFA exceptions.
+
+If the console already occupies 8443, save this override as `api-port.yaml`
+using Compose 2.24.4 or newer. Keep the same files on later launches and
+recreation. Replace 8443 with 18443 in the host API examples only.
+
+```yaml
+services:
+  adapter:
+    ports: !override ["127.0.0.1:18443:8443"]
+```
+
+```bash
+scripts/stack launch -f compose.yaml -f api-port.yaml
+```
+
+## Image selection
+
+To use a trusted prebuilt local image, add `--adapter-image IMAGE`.
+Successful launch saves the choice in `secrets/adapter.image` for repeat
+launches and lifecycle commands. Supply another verified image to switch.
+Remove only this selection file and rerun launch to return to bundled builds.
+Avoid explicit Compose builds with a custom tag, which could overwrite it.
+Initializing a new configuration with a custom image requires explicit credentials and CA.
 An image can read all mounted secrets. Verify its origin before use.
 
 ## Verification

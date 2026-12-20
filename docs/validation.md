@@ -116,3 +116,18 @@ the three core container IDs remained unchanged. The isolated no-ports
 override removed the API host binding. Fresh setup and consent paths were
 also exercised with a simulated Docker boundary. This run did not reinstall
 the vendor products, test a restore or verify native Linux amd64.
+
+### Isolated installation and recreation
+
+A second OrbStack run on 20 December 2026 used a fresh source archive,
+unique project and images, new secrets, empty volumes, the amd64 emulation
+override and host port 18443 for the adapter only. The first launch completed
+with four healthy services. The README example returned field metadata and
+a complete empty device list. An anonymous roots request returned 401.
+
+Switching to a prebuilt arm64 adapter, repeating launch without the image flag
+and forcing recreation retained that image and the hashes of all adapter
+configuration files. The same authenticated example passed. With the console
+stopped and the adapter running, the restore helper rejected the operation
+before staging data. This tests the guard only. A complete restore with the
+bundled API and a native Linux amd64 installation remain unverified.

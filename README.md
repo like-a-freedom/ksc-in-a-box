@@ -73,18 +73,18 @@ relative to its checkout, so it also works when called from another directory.
 > These defaults are for a browser on the Docker host. `.localhost` points back
 > to the machine running the browser. For another computer or managed devices
 > outside the Compose network, choose reachable DNS names or IPv4 addresses before installation.
-> Local names do not restrict exposure: Compose publishes the ports on all host interfaces.
+> Local names do not restrict exposure: Compose publishes KSC and console ports on all host interfaces. The adapter binds to host loopback.
 
 <details>
 <summary>Override addresses, port or project for a new lab</summary>
 
 ```bash
 scripts/stack launch --server ksc.example.com --console console.example.com \
-  --port 8443 --project my-ksc-lab
+  --port 18443 --project my-ksc-lab
 ```
 
 Use DNS names or IPv4 addresses that point to the Docker host and resolve from browsers,
-containers and managed devices. Open `https://console.example.com:8443`.
+containers and managed devices. Open `https://console.example.com:18443`.
 Server ports 13000 and 13299 and IAM port 4444 remain fixed.
 
 CLI options override the corresponding `KSCL_*` environment values when creating
@@ -163,6 +163,10 @@ The non-TLS Network Agent port 14000 is closed by default and is not published; 
 API to an existing lab. One checkout is sufficient. Docker builds the binary,
 so the host needs neither Go nor a prebuilt adapter image. The first build
 needs access to the pinned Go builder image. Keep loopback port 8443 free.
+For a console already using 8443, retain its installed address and use
+`--without-adapter` or [remap the adapter](docs/adapter-sidecar.md#existing-installations).
+If you enabled administrator MFA or rotated the original password, configure
+a reader before enabling the API. Local health does not validate KSC login.
 
 Use the [OpenAPI 3.1 contract](adapter/docs/openapi.yaml) to generate a client.
 The adapter handles KSC login, sessions, result handles and cleanup. Each
@@ -336,7 +340,8 @@ Save the exact images, runtime secrets and a vendor KSC backup away from the Doc
 Use the same images, settings and complete set of volumes:
 
 ```bash
-scripts/stack stop adapter console server
+if [ -d secrets/adapter ]; then scripts/stack stop adapter; fi
+scripts/stack stop console server
 scripts/stack stop db
 scripts/stack up -d --force-recreate --wait --wait-timeout 1800
 ```

@@ -144,10 +144,18 @@ python3 scripts/vendor-backup.py restore backups/manual-001 \
 scripts/stack -p kscl-restored exec -T server sh -c \
   'umask 077; cat > /var/lib/kscl-state/mfa-admin-totp.json' < secrets/mfa_admin_totp.json
 # Release external ports while retaining the source volumes:
+if [ -d secrets/adapter ]; then scripts/stack stop adapter; fi
 scripts/stack stop console server
 # Publish the restored server's ports and install a fresh console:
 scripts/stack -p kscl-restored up -d --wait --wait-timeout 1800
 ```
+
+The restore helper refuses a running target adapter or console. Keep both
+stopped until KSC identity and certificates are restored. Include the matching
+`secrets/adapter/` and any `secrets/adapter.image` in the protected backup.
+Use the same verified image. Run the [inventory example](../README.md#first-api-request)
+after cutover and check that the restored KSC identity is the intended one.
+Never start source and target APIs on the same host port.
 
 In an emulated test environment, also include the emulation override as described above. `tests/integration/compose.no-ports.yaml` requires Compose support for `!reset`. The source can keep running while the target's ports are suppressed. `--replace-target` permits overwriting the target server's data. The helper refuses a running console, restarts IAM after restoring its database, refreshes `trust` and explicitly waits for the restarted KSC instance before returning. Docker's previous healthy status can outlive an in-container service restart, so it is not used as the restore-completion signal. Never attach the source console volumes to the target.
 

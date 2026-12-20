@@ -50,6 +50,12 @@ def save_agreement(config, accepted):
         temporary.unlink(missing_ok=True)
 
 
+def check_ports(args, values):
+    if args.with_adapter and not args.file and str(values['KSCL_CONSOLE_PORT']) == '8443':
+        raise ValueError('Port 8443 is reserved for the adapter. Choose another console port '
+                         'or use --without-adapter.')
+
+
 def launch(args):
     adapter.validate(args)
     root = args.directory.resolve()
@@ -75,12 +81,14 @@ def launch(args):
             saved = model['name'] if option == 'project' else values[key]
             if requested is not None and str(requested) != str(saved):
                 raise ValueError(f'--{option} differs from the saved deployment; use a separate checkout with empty volumes')
+        check_ports(args, values)
         accepted = accept_terms(args, {**values, **consent})
         # Only explicit consent may change here; credentials and identity stay intact.
         save_agreement(config, accepted)
         environment.update(accepted)
     else:
         values = settings(args)
+        check_ports(args, values)
         values.update(accept_terms(args, values))
         create(root, values)
         # Persisted values and the first Compose invocation must agree, including

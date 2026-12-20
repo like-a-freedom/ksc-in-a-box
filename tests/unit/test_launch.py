@@ -13,11 +13,17 @@ DOCKER = '''import json, os, pathlib, sys
 args = sys.argv[1:]
 with open(os.environ['DOCKER_CALLS'], 'a') as f:
     f.write(json.dumps(args) + '\\n')
+if os.environ.get('EXPECT_IMAGE') and ('adapter' in args or 'up' in args and '--wait' not in args):
+    assert os.environ.get('KSCL_ADAPTER_IMAGE') == os.environ['EXPECT_IMAGE']
+    assert 'build' not in args
 if args[0] == 'run':
     mount = args[args.index('--mount') + 1]
     work = pathlib.Path(mount.split('src=')[1].split(',')[0])
     assert (work / 'ca.pem').read_text() == 'public cert'
-    assert (work / 'password').read_bytes() == (work.parent / 'admin_password').read_bytes()
+    if args[args.index('--account') + 1] == 'reader':
+        assert (work / 'password').read_text() == 'reader fixture'
+    else:
+        assert (work / 'password').read_bytes() == (work.parent / 'admin_password').read_bytes()
     (work / 'adapter').mkdir(mode=0o700)
     (work / 'adapter/operator.token').write_text('private-token')
     (work / 'adapter/operator.token').chmod(0o600)
@@ -222,6 +228,37 @@ class LaunchTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('--adapter-account', result.stderr)
         self.assertFalse(self.calls.exists())
+
+    def test_custom_image_survives_repeat_and_recreation(self):
+        self.assertEqual(self.accepted().returncode, 0)
+        self.env['EXPECT_IMAGE'] = 'localhost:5000/adapter:test'
+        for flags in [('--adapter-image', self.env['EXPECT_IMAGE']), ()]:
+            result = self.run_launch(*flags)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        result = subprocess.run([str(self.root / 'scripts/stack'), 'up', '-d'],
+                                env=self.env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_conflicting_console_port_is_rejected_before_setup(self):
+        result = self.accepted('--port', '8443')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.calls.exists())
+        self.assertFalse((self.root / 'stack.env').exists())
+
+    def test_existing_lab_can_add_reader_without_using_original_admin_password(self):
+        self.assertEqual(self.accepted('--without-adapter').returncode, 0)
+        password = self.base / 'reader'
+        password.write_text('reader fixture')
+        ca = self.base / 'cert'
+        ca.write_text('public cert')
+        result = self.run_launch('--adapter-account', 'reader', '--adapter-password-file',
+                                 str(password), '--adapter-ca-file', str(ca))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn('reader fixture', result.stdout + result.stderr + self.calls.read_text())
+        self.assertNotIn('kscadmin', self.calls.read_text())
+        self.assertEqual(self.run_launch().returncode, 0)
+        self.assertEqual(sum(json.loads(line)[0] == 'run'
+                             for line in self.calls.read_text().splitlines()), 1)
 
     def test_core_only_launch(self):
         result = self.accepted('--without-adapter')

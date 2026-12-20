@@ -55,11 +55,14 @@ def main():
     server = subprocess.check_output(stack + ['ps', '-q', 'server'], text=True).strip()
     if not server:
         raise RuntimeError('Server container is not running')
-    run(*stack, 'exec', '-T', 'server', 'install', '-d', '-o', '0', '-g', gid, '-m', '2770', staging)
     if args.action == 'restore':
         console = subprocess.check_output(stack + ['ps', '-q', 'console'], text=True).strip()
         if console:
             raise RuntimeError('Restore with Web Console stopped; install it on fresh volumes after certificate replacement')
+        if subprocess.check_output(stack + ['--profile', 'adapter', 'ps', '-q', 'adapter'], text=True).strip():
+            raise RuntimeError('Stop the target adapter before restoring server identity')
+    run(*stack, 'exec', '-T', 'server', 'install', '-d', '-o', '0', '-g', gid, '-m', '2770', staging)
+    if args.action == 'restore':
         run('docker', 'cp', str(path) + '/.', server + ':' + staging)
         run(*stack, 'exec', '-T', 'server', 'chown', '-R', '0:' + gid, staging)
         run(*stack, 'exec', '-T', 'server', 'chmod', '-R', 'g+rwX', staging)
