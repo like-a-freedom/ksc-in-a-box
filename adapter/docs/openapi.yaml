@@ -1,0 +1,450 @@
+openapi: 3.1.1
+info:
+  title: KSC API Adapter
+  version: 0.1.0
+  description: Standalone KSC Linux 17 read profile. Only direct members of the two root groups are searchable. Probes are outside this business contract.
+servers:
+  - url: https://adapter.example.invalid
+security:
+  - OperatorToken: []
+paths:
+  /v1/groups/roots:
+    get:
+      operationId: listGroupRoots
+      summary: Resolve the managed and unassigned roots
+      responses:
+        '200':
+          description: Both authorized roots, in role order
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RootPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        '405': {$ref: '#/components/responses/WrongMethod'}
+        '422': {$ref: '#/components/responses/Failure'}
+        '429': {$ref: '#/components/responses/Throttled'}
+        '500': {$ref: '#/components/responses/Failure'}
+        '502': {$ref: '#/components/responses/Failure'}
+        '503': {$ref: '#/components/responses/Failure'}
+        '504': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/fields:
+    get:
+      operationId: listDeviceFields
+      summary: Discover device search capabilities without contacting KSC
+      description: Exact name and use are combined. Unsupported fields and uses with no matching fields yield an empty list. No request body or repeated parameters.
+      parameters:
+        - name: name
+          in: query
+          schema: {type: string, minLength: 1, maxLength: 64}
+        - name: include
+          in: query
+          description: Requires name. Adds filter value rules when available.
+          schema: {type: string, const: constraints}
+        - name: use
+          in: query
+          schema: {type: string, enum: [select, filter, sort]}
+      responses:
+        '200':
+          description: Complete set of matching field definitions
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FieldPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Failure'}
+        '405': {$ref: '#/components/responses/WrongMethod'}
+        '422': {$ref: '#/components/responses/Failure'}
+        '503': {$ref: '#/components/responses/Failure'}
+        '504': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/search:
+    post:
+      operationId: searchDevices
+      summary: Read a bounded list of direct group members
+      description: Complete coverage applies only to direct members visible to the configured account.
+        KSC can return an empty visible result for a populated group. Descendants are excluded.
+        No query parameters, content coding or continuation. The body limit is 1 MiB.
+        Objects use unique, case-sensitive keys. Omit optional members instead of sending null.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Search'}
+      responses:
+        '200':
+          description: Inspect coverage before drawing conclusions about missing matches
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DevicePage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        '405': {$ref: '#/components/responses/WrongMethod'}
+        '413': {$ref: '#/components/responses/Failure'}
+        '415': {$ref: '#/components/responses/Failure'}
+        '422': {$ref: '#/components/responses/Failure'}
+        '429': {$ref: '#/components/responses/Throttled'}
+        '500': {$ref: '#/components/responses/Failure'}
+        '502': {$ref: '#/components/responses/Failure'}
+        '503': {$ref: '#/components/responses/Failure'}
+        '504': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/{ref}:
+    get:
+      operationId: getDevice
+      summary: Read one visible device with the default projection
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/DeviceRef'}
+      responses:
+        '200':
+          description: Resolved device
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/Device'}
+                  - required: [ref]
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        '405': {$ref: '#/components/responses/WrongMethod'}
+        '422': {$ref: '#/components/responses/Failure'}
+        '429': {$ref: '#/components/responses/Throttled'}
+        '500': {$ref: '#/components/responses/Failure'}
+        '502': {$ref: '#/components/responses/Failure'}
+        '503': {$ref: '#/components/responses/Failure'}
+        '504': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+components:
+  securitySchemes:
+    OperatorToken:
+      type: http
+      scheme: bearer
+      description: Opaque adapter credential for one operator. Never forwarded to KSC.
+  headers:
+    RequestId:
+      required: true
+      schema: {type: string, minLength: 1}
+    NoStore:
+      required: true
+      schema: {type: string, const: no-store}
+  responses:
+    Unauthorized:
+      description: Missing or invalid adapter credential
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema: {type: string, const: 'Bearer realm="ksc-api-adapter"'}
+        X-Request-ID: {$ref: '#/components/headers/RequestId'}
+        Cache-Control: {$ref: '#/components/headers/NoStore'}
+      content:
+        application/problem+json:
+          schema:
+            allOf:
+              - {$ref: '#/components/schemas/Problem'}
+              - properties: {status: {const: 401}}
+    WrongMethod:
+      description: This path supports a different method
+      headers:
+        Allow:
+          required: true
+          schema: {type: string, enum: [GET, POST]}
+        X-Request-ID: {$ref: '#/components/headers/RequestId'}
+        Cache-Control: {$ref: '#/components/headers/NoStore'}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    Throttled:
+      description: Insufficient operation budget
+      headers:
+        Retry-After:
+          required: true
+          schema: {type: integer, minimum: 1}
+        X-Request-ID: {$ref: '#/components/headers/RequestId'}
+        Cache-Control: {$ref: '#/components/headers/NoStore'}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    Failure:
+      description: Request failed without usable results. See device-search-http.md for status mapping.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/RequestId'}
+        Cache-Control: {$ref: '#/components/headers/NoStore'}
+        Retry-After:
+          description: Delay in seconds for transient 503 responses
+          schema: {type: integer, minimum: 1}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+  schemas:
+    GroupRef:
+      description: Return the entire string issued by this target. Examples show syntax only.
+      type: string
+      maxLength: 1024
+      pattern: '^grp_1_[A-Za-z0-9_-]+$'
+    DeviceRef:
+      description: Readable inventory identifiers with an integrity tag. Return the entire string issued by this target.
+      type: string
+      maxLength: 1024
+      pattern: '^dev_1_[A-Za-z0-9_-]+$'
+    Search:
+      type: object
+      additionalProperties: false
+      required: [group]
+      properties:
+        group: {$ref: '#/components/schemas/GroupRef'}
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+          description: A lower configured max_rows also limits the default. Explicit values above that cap are rejected.
+        sort:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [field, order]
+            properties:
+              field: {type: string, const: display_name}
+              order: {type: string, enum: [asc, desc]}
+        filter:
+          type: object
+          additionalProperties: false
+          required: [field, op, value]
+          properties:
+            field: {type: string, const: display_name}
+            op: {type: string, const: eq}
+            value:
+              type: string
+              minLength: 1
+              maxLength: 256
+              pattern: '^[^?*\[\]\x00-\x1f\x7f-\x9f]+$'
+        fields:
+          type: array
+          default: [display_name, fqdn, status, last_seen]
+          minItems: 1
+          maxItems: 4
+          uniqueItems: true
+          items: {type: string, enum: [display_name, fqdn, status, last_seen]}
+      examples:
+        - group: grp_1_WyJtYW5hZ2VkIl0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+          fields: [display_name]
+          limit: 1
+    Diagnostic:
+      type: object
+      required: [code, title, request_id]
+      properties:
+        code: {type: string, minLength: 1}
+        title: {type: string, minLength: 1}
+        request_id: {type: string, minLength: 1}
+        path: {type: string}
+        recovery: {type: string}
+    EmbeddedDiagnostic:
+      allOf:
+        - {$ref: '#/components/schemas/Diagnostic'}
+        - not: {required: [status]}
+    Problem:
+      allOf:
+        - {$ref: '#/components/schemas/Diagnostic'}
+        - type: object
+          required: [type, status]
+          properties:
+            type: {type: string, format: uri}
+            status: {type: integer, minimum: 400, maximum: 599}
+            warnings:
+              type: array
+              items: {$ref: '#/components/schemas/EmbeddedDiagnostic'}
+    Device:
+      type: object
+      additionalProperties: false
+      required: [origin]
+      oneOf:
+        - required: [ref]
+        - required: [unresolved]
+      anyOf:
+        - required: [display_name]
+        - required: [fqdn]
+        - required: [status]
+        - required: [last_seen]
+        - required: [issues]
+      allOf:
+        - if: {required: [display_name]}
+          then:
+            properties:
+              issues: {not: {contains: {properties: {field: {const: display_name}}}}}
+        - if: {required: [fqdn]}
+          then:
+            properties:
+              issues: {not: {contains: {properties: {field: {const: fqdn}}}}}
+        - if: {required: [status]}
+          then:
+            properties:
+              issues: {not: {contains: {properties: {field: {const: status}}}}}
+        - if: {required: [last_seen]}
+          then:
+            properties:
+              issues: {not: {contains: {properties: {field: {const: last_seen}}}}}
+      properties:
+        ref: {$ref: '#/components/schemas/DeviceRef'}
+        unresolved: {type: string, const: identity_unresolved}
+        origin: {type: string, const: standalone}
+        display_name: {type: string}
+        fqdn: {type: string}
+        last_seen: {type: string, format: date-time, pattern: 'Z$'}
+        status:
+          type: object
+          additionalProperties: false
+          required: [state]
+          properties:
+            state: {type: string, enum: [ok, warning, critical, unknown]}
+            raw_code: {type: integer}
+          if: {properties: {state: {const: unknown}}}
+          then: {required: [raw_code]}
+          else: {not: {required: [raw_code]}}
+        issues:
+          uniqueItems: true
+          allOf:
+            - {contains: {properties: {field: {const: display_name}}}, minContains: 0, maxContains: 1}
+            - {contains: {properties: {field: {const: fqdn}}}, minContains: 0, maxContains: 1}
+            - {contains: {properties: {field: {const: status}}}, minContains: 0, maxContains: 1}
+            - {contains: {properties: {field: {const: last_seen}}}, minContains: 0, maxContains: 1}
+          type: array
+          minItems: 1
+          maxItems: 4
+          items:
+            type: object
+            required: [field, reason]
+            additionalProperties: false
+            properties:
+              field: {type: string, enum: [display_name, fqdn, status, last_seen]}
+              reason: {type: string, enum: ['null', unknown]}
+    DevicePage:
+      type: object
+      additionalProperties: false
+      required: [items, returned, coverage]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: {$ref: '#/components/schemas/Device'}
+        returned: {type: integer, minimum: 0, maximum: 100}
+        coverage: {type: string, enum: [complete, truncated, partial, unknown]}
+        has_more: {type: boolean}
+        error: {$ref: '#/components/schemas/EmbeddedDiagnostic'}
+        warnings:
+          type: array
+          items: {$ref: '#/components/schemas/EmbeddedDiagnostic'}
+      oneOf:
+        - properties: {coverage: {const: complete}, has_more: {const: false}}
+          required: [has_more]
+          not: {required: [error]}
+        - properties:
+            coverage: {const: truncated}
+            has_more: {const: true}
+            returned: {minimum: 1}
+            items: {minItems: 1}
+          required: [has_more]
+          not: {required: [error]}
+        - properties: {coverage: {const: unknown}}
+          not: {anyOf: [{required: [error]}, {required: [has_more]}]}
+        - properties:
+            coverage: {const: partial}
+            items: {minItems: 1}
+            returned: {minimum: 1}
+          required: [error]
+          not: {required: [has_more]}
+      examples:
+        - {items: [], returned: 0, coverage: complete, has_more: false}
+        - items:
+            - origin: standalone
+              unresolved: identity_unresolved
+              issues: [{field: display_name, reason: 'null'}]
+          returned: 1
+          coverage: partial
+          error:
+            code: upstream_unavailable
+            request_id: req_example
+            title: Search results are incomplete
+    Root:
+      type: object
+      additionalProperties: false
+      required: [ref, origin, role, display_name]
+      properties:
+        ref: {$ref: '#/components/schemas/GroupRef'}
+        origin: {type: string, const: standalone}
+        role: {type: string, enum: [managed, unassigned]}
+        display_name: {type: string}
+    RootPage:
+      type: object
+      additionalProperties: false
+      required: [items, returned, coverage, has_more]
+      properties:
+        returned: {type: integer, const: 2}
+        coverage: {type: string, const: complete}
+        has_more: {type: boolean, const: false}
+        items:
+          type: array
+          minItems: 2
+          maxItems: 2
+          prefixItems:
+            - properties: {role: {const: managed}}
+              $ref: '#/components/schemas/Root'
+            - properties: {role: {const: unassigned}}
+              $ref: '#/components/schemas/Root'
+        warnings:
+          type: array
+          items: {$ref: '#/components/schemas/EmbeddedDiagnostic'}
+      examples:
+        - items:
+            - {ref: grp_1_WyJtYW5hZ2VkIl0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, origin: standalone, role: managed, display_name: Managed}
+            - {ref: grp_1_WyJ1bmFzc2lnbmVkIl0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, origin: standalone, role: unassigned, display_name: Unassigned}
+          returned: 2
+          coverage: complete
+          has_more: false
+
+    FieldPage:
+      type: object
+      additionalProperties: false
+      required: [items, returned, coverage, has_more]
+      properties:
+        coverage: {const: complete}
+        has_more: {const: false}
+        returned: {type: integer, minimum: 0}
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, type, operators, sortable]
+            properties:
+              id: {type: string, minLength: 1}
+              type: {type: string, minLength: 1}
+              operators: {type: array, uniqueItems: true, items: {type: string}}
+              sortable: {type: boolean}
+              constraints:
+                type: object
+                additionalProperties: false
+                required: [minLength, maxLength, pattern]
+                properties:
+                  minLength: {type: integer, minimum: 1}
+                  maxLength: {type: integer, minimum: 1}
+                  pattern: {type: string, minLength: 1}

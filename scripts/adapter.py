@@ -1,4 +1,4 @@
-"""Optional adapter setup using its own offline initializer and an explicit trust source."""
+"""Initialize the bundled REST adapter after the lab server is healthy."""
 import os
 import pathlib
 import shutil
@@ -7,7 +7,11 @@ import tempfile
 
 
 def add_options(parser):
-    parser.add_argument('--with-adapter', action='store_true', help='Start the optional local REST adapter')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--with-adapter', action='store_true', help='Start the REST adapter (default)')
+    mode.add_argument('--without-adapter', dest='with_adapter', action='store_false',
+                      help='Skip REST adapter setup for this launch')
+    parser.set_defaults(with_adapter=True)
     parser.add_argument('--adapter-image', help='Explicit local image tag or published digest (never pulled)')
     parser.add_argument('--adapter-account', help='Dedicated KSC reader account for first initialization')
     parser.add_argument('--adapter-password-file', type=pathlib.Path)
@@ -15,14 +19,21 @@ def add_options(parser):
 
 
 def validate(args):
+    custom = any((args.adapter_account, args.adapter_password_file, args.adapter_ca_file))
     if not args.with_adapter:
+        if custom or args.adapter_image:
+            raise ValueError('--without-adapter conflicts with adapter options')
         return
-    if not args.adapter_image:
-        raise ValueError('--with-adapter requires --adapter-image; no released image is assumed')
+    if args.adapter_image and args.adapter_image.startswith('-'):
+        raise ValueError('Invalid adapter image')
     target = args.directory.resolve() / 'secrets/adapter'
     if target.is_symlink():
         raise ValueError('secrets/adapter must be a directory, not a symlink')
+    if target.exists() and not target.is_dir():
+        raise ValueError('Expected a directory at secrets/adapter')
     if not target.exists():
+        if not custom and not args.adapter_image:
+            return
         if not all((args.adapter_account, args.adapter_password_file, args.adapter_ca_file)):
             raise ValueError('First adapter initialization requires --adapter-account, --adapter-password-file and --adapter-ca-file')
         if not args.adapter_password_file.is_file():
@@ -43,26 +54,42 @@ def start(args, command, environment, model):
     root = args.directory.resolve()
     target = root / 'secrets/adapter'
     identity = f'{os.getuid()}:{os.getgid()}'
+    overlay = command + ['--profile', 'adapter']
+    image = args.adapter_image
+    if not image:
+        image = model['name'] + '-adapter:local'
+        subprocess.run(overlay + ['build', 'adapter'], check=True,
+                       env=dict(environment, KSCL_ADAPTER_IMAGE=image))
     if not target.exists():
         # Only the disposable staging directory is writable by the offline init.
         with tempfile.TemporaryDirectory(prefix='.adapter-', dir=root / 'secrets') as temporary:
             work = pathlib.Path(temporary)
-            for source, name in ((args.adapter_password_file, 'password'), (args.adapter_ca_file, 'ca.pem')):
-                _copy_private(source, work / name)
+            if args.adapter_account:
+                account = args.adapter_account
+                _copy_private(args.adapter_password_file, work / 'password')
+                _copy_private(args.adapter_ca_file, work / 'ca.pem')
+            else:
+                account = 'kscadmin'
+                _copy_private(root / 'secrets/admin_password', work / 'password')
+                # Trust this project's own server container, never a network download.
+                with (work / 'ca.pem').open('xb') as cert:
+                    subprocess.run(command + ['exec', '-T', 'server', 'cat',
+                                   '/var/opt/kaspersky/klnagent_srv/1093/cert/klserver.cer'],
+                                   stdout=cert, env=environment, check=True)
+                (work / 'ca.pem').chmod(0o600)
             subprocess.run(['docker', 'run', '--rm', '--pull=never', '--network=none', '--read-only',
                             '--cap-drop=ALL', '--security-opt=no-new-privileges', '--user', identity,
-                            '--mount', f'type=bind,src={work},dst=/work', args.adapter_image,
+                            '--mount', f'type=bind,src={work},dst=/work', image,
                             'init', '--dir', '/work/adapter', '--listen', '0.0.0.0:8443',
                             '--endpoint', f'https://{model["services"]["server"]["environment"]["KSCL_SERVER_ADDRESS"]}:13299',
-                            '--account', args.adapter_account, '--password-file', '/work/password',
+                            '--account', account, '--password-file', '/work/password',
                             '--ca-file', '/work/ca.pem'], check=True, env=environment)
             os.rename(work / 'adapter', target)
     # Running as the host identity preserves strict secret ownership on bind mounts.
     # The adapter itself validates all files before its listener becomes healthy.
-    environment = dict(environment, KSCL_ADAPTER_IMAGE=args.adapter_image, KSCL_ADAPTER_USER=identity)
-    overlay = command + ['-f', str(root / 'docs/compose.adapter.example.yaml'), '--profile', 'adapter']
-    subprocess.run(overlay + ['up', '-d', '--no-deps', '--pull', 'never', '--wait',
+    environment = dict(environment, KSCL_ADAPTER_IMAGE=image, KSCL_ADAPTER_USER=identity)
+    subprocess.run(overlay + ['up', '-d', '--no-deps', '--no-build', '--pull', 'never', '--wait',
                               '--wait-timeout', '60', 'adapter'], check=True, env=environment)
-    print('Adapter is ready: https://127.0.0.1:8443')
+    print('Adapter is healthy on container port 8443 (default URL https://127.0.0.1:8443)')
     print(f'Adapter certificate: {target / "tls.crt"}')
     print(f'Adapter bearer token file: {target / "operator.token"}')

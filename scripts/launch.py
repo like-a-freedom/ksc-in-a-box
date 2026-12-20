@@ -63,7 +63,7 @@ def launch(args):
     # The launcher owns its saved configuration. Other stack commands retain
     # normal Compose precedence, but ambient defaults cannot retarget launch.
     environment = {key: value for key, value in os.environ.items()
-                   if not key.startswith('KSCL_') and key != 'COMPOSE_PROJECT_NAME'}
+                   if not key.startswith('KSCL_') and key not in ('COMPOSE_PROJECT_NAME', 'COMPOSE_PROFILES')}
     consent = {key: 'yes' for _, key, _ in TERMS if os.environ.get(key) == 'yes'}
     if present:
         if not config.is_file() or any(not (root / 'secrets' / name).is_file() for name in PASSWORDS):
@@ -91,7 +91,7 @@ def launch(args):
     start = ['up', '-d', '--wait', '--wait-timeout', '1800']
     if not present or args.build:
         start.append('--build')
-    if args.with_adapter and present:
+    if args.with_adapter and present and not args.build:
         start.append('--no-recreate')
     subprocess.run(command + start,
                    env=environment, check=True)

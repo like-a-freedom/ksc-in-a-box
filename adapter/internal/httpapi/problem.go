@@ -1,0 +1,53 @@
+package httpapi
+
+import (
+	"encoding/json"
+	"net/http"
+)
+
+type problem struct {
+	Type      string              `json:"type"`
+	Status    int                 `json:"status"`
+	Code      string              `json:"code"`
+	Title     string              `json:"title"`
+	RequestID string              `json:"request_id"`
+	Path      string              `json:"path,omitempty"`
+	Warnings  []problemDiagnostic `json:"warnings,omitempty"`
+}
+
+// WriteProblem writes one safe RFC 9457-compatible problem response.
+func WriteProblem(w http.ResponseWriter, status int, code, title, reqID, path string, extraHeaders http.Header) {
+	writeProblem(w, status, code, title, reqID, path, nil, extraHeaders)
+}
+
+func writeProblem(w http.ResponseWriter, status int, code, title, reqID, path string, warnings []problemDiagnostic, extraHeaders http.Header) {
+	if tracked, ok := w.(*responseWriter); ok && tracked.trace != nil {
+		tracked.trace.ErrorCode = code
+	}
+	for key, values := range extraHeaders {
+		for _, value := range values {
+			w.Header().Add(key, value)
+		}
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Content-Type", "application/problem+json")
+	if reqID != "" {
+		w.Header().Set("X-Request-ID", reqID)
+	}
+	w.WriteHeader(status)
+	body, err := json.Marshal(problem{
+		Type:      "urn:ksc-api-adapter:problem:" + code,
+		Status:    status,
+		Code:      code,
+		Title:     title,
+		RequestID: reqID,
+		Path:      path,
+		Warnings:  warnings,
+	})
+	if err != nil {
+		return
+	}
+	if _, err := w.Write(append(body, '\n')); err != nil {
+		return
+	}
+}

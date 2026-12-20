@@ -17,5 +17,6 @@ jobs:
             bash -n "$script"
           done
       - run: docker compose --env-file stack.env.example config --quiet
+      - run: docker compose --env-file stack.env.example --profile adapter config --quiet
       - run: docker compose --env-file stack.env.example -f compose.yaml -f tests/integration/compose.no-ports.yaml config --quiet
       - run: docker compose --env-file stack.env.example -f compose.yaml -f tests/integration/emulation/compose.yaml config --quiet

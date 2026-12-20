@@ -1,29 +1,60 @@
-# Optional REST adapter for the community lab
+# Bundled REST adapter
 
-19 December 2026. The launcher supports locally built unsigned adapter images. No published image is assumed. The default launch retains the three core services. Only `--with-adapter` loads the [optional profile](compose.adapter.example.yaml).
+The [quick start](../README.md#read-only-rest-api) uses the code in [adapter/](../adapter/).
+This directory contains the Go module, its Dockerfile, tests, [contract](../adapter/docs/openapi.yaml)
+and design documentation. It was imported from ksc-api-adapter revision
+`6297b66`. Maintain the lab implementation here. No sibling repository, external
+adapter image, host Go toolchain or Git submodule is required.
 
-Build an image in the sibling ksc-api-adapter checkout following its operations guide. Verify the KSC public certificate through a trusted channel and supply a dedicated reader account with Basic read access on the server. Account creation, permission grants and MFA policy remain operator tasks. Never reuse the lab administrator for normal operation.
+## Startup sequence
 
-```sh
-scripts/stack launch --with-adapter \
-  --adapter-image ksc-api-adapter:local-REVISION-arm64 \
-  --adapter-account reader \
+1. The launcher waits for the database, KSC and console. The [Compose profile](../compose.yaml)
+   keeps the adapter out of the initial startup until its files exist. A raw
+   Compose invocation alone does not provision these files.
+2. Compose builds the host-platform adapter from its own restricted build context.
+   The launcher stages the generated lab password and copies the public KSC
+   certificate from the project's running server through Docker. This trusts
+   the local Docker daemon and server container. The adapter never mounts
+   the server trust volume, console bootstrap token or Docker socket.
+3. An offline initializer creates the private configuration under
+   `secrets/adapter/`. The long-running service uses the launching UID and GID,
+   a read-only filesystem and config mount, no capabilities and no new privileges.
+   Port 8443 is bound to host loopback. Containers on the shared bridge can also
+   reach the internal listener. HTTPS and bearer authentication are required.
+4. Repeat launches preserve the configuration. The stack wrapper includes the
+   adapter profile for lifecycle commands once the directory exists. Use the same
+   user, project, Compose files and emulation settings. The legacy `--with-adapter`
+   flag remains accepted. `--without-adapter` skips setup without removing state.
+
+## Use a dedicated reader
+
+For a new installation first run `scripts/stack launch --without-adapter`.
+Create a dedicated internal reader in KSC with Basic read access on the
+Administration Server. The unattended service requires an account permitted
+to sign in without an interactive second factor. Do not disable global MFA.
+Obtain the public KSC certificate from the trusted installation and verify it.
+Use a private single-line password file and a PEM certificate.
+
+```bash
+scripts/stack launch --adapter-account reader \
   --adapter-password-file /private/path/reader-password \
   --adapter-ca-file /private/path/verified-ksc.pem
 ```
 
-Keep the same `-f` and `--emulation` options used for the existing lab. The image must already exist locally; startup never pulls it. A published digest may be supplied once available. The adapter architecture is independent of the server's amd64 requirement.
+Supply all three options together on first initialization only. Later launches
+reuse the copies. For an existing adapter stop it, change the account and
+password together following the [configuration guide](../adapter/docs/operations.md),
+then start it and check roots. The adapter never falls back to another identity.
 
-The launcher uses the image's offline `init` command once, with the actual server network alias and internal port 13299. Only a disposable private staging directory is writable. The resulting seven files are saved in `secrets/adapter`, excluded from Git. No server volume, bootstrap token or Docker socket is mounted in the adapter. The supplied public certificate is never fetched or trusted automatically.
+To use a trusted prebuilt local image, add `--adapter-image IMAGE` on each
+launch. First use of a custom image requires explicit credentials and CA.
+An image can read all mounted secrets. Verify its origin before use.
 
-The adapter runs with the host's numeric UID and GID so private bind-mounted files retain their owner; the default overlay user outside the launcher is 65532:65532. The image validates permissions at startup. Provision compatible ownership when operating the overlay directly. Do not relax secret permissions or add ACL readers to bypass checks.
+## Verification
 
-The service has a read-only root filesystem and config mount, no capabilities, no-new-privileges and a 30-second stop grace period. HTTPS is published only on 127.0.0.1:8443. Other trusted containers on the bridge can reach its internal listener; TLS and bearer authentication remain required. Startup prints certificate and bearer-token file paths, never their contents. Local health does not prove upstream authorization: follow the adapter's authenticated roots and device search example.
-
-Repeat with only `--with-adapter --adapter-image IMAGE` and the normal lab options. Initialization inputs are rejected once `secrets/adapter` exists. Files, tokens and references persist. Rotate files explicitly and restart; a CA replacement requires operator verification. A failed initialization or health check retains the running core services and reports a nonzero exit. Existing core services use `--no-recreate`; adapter startup uses `--no-deps`. Partial existing adapter state is preserved for diagnosis and rejected by the adapter.
-
-To disable, stop and remove only the adapter container using the same Compose files and profile. Keep `secrets/adapter` for reuse. Never remove lab volumes. A normal core-only launch can report the stopped sidecar as an orphan; do not use `--remove-orphans` when preserving it.
-
-## Local verification
-
-On 19 December 2026, OrbStack with adapter local image `4b126201f9a6-arm64` passed real launcher initialization, Compose health, anonymous 401 and an authenticated two-root response. Repeat launch reused the private configuration. The existing core containers remained running and were not recreated. This disposable check used the authorized lab administrator and the server's public certificate; it does not establish restricted-reader rights. Unit tests cover missing inputs before Docker calls, offline initialization boundaries and identity preservation. No image was published. Cross-platform production use and a signed release remain unverified.
+Run the [README example](../README.md#first-api-request) after launch. A healthy
+container establishes local readiness only. Run host tests with
+`python3 -B -m unittest discover -s tests/unit` from the checkout. Run
+[adapter tests](../adapter/docs/quality-and-release.md) from the adapter directory.
+The earlier [standalone evidence](../adapter/docs/standalone-validation.md)
+records the KSC version, identity checks and restricted-reader experiments.

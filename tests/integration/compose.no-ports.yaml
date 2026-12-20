@@ -4,3 +4,5 @@ services:
     ports: !reset []
   console:
     ports: !reset []
+  adapter:
+    ports: !reset []

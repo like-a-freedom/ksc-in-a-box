@@ -13,6 +13,15 @@ DOCKER = '''import json, os, pathlib, sys
 args = sys.argv[1:]
 with open(os.environ['DOCKER_CALLS'], 'a') as f:
     f.write(json.dumps(args) + '\\n')
+if args[0] == 'run':
+    mount = args[args.index('--mount') + 1]
+    work = pathlib.Path(mount.split('src=')[1].split(',')[0])
+    assert (work / 'ca.pem').read_text() == 'public cert'
+    assert (work / 'password').read_bytes() == (work.parent / 'admin_password').read_bytes()
+    (work / 'adapter').mkdir(mode=0o700)
+    (work / 'adapter/operator.token').write_text('private-token')
+    (work / 'adapter/operator.token').chmod(0o600)
+    sys.exit(0)
 if args[0] != 'compose':
     sys.exit(9)
 if 'config' in args:
@@ -20,6 +29,10 @@ if 'config' in args:
     values = dict(line.split('=', 1) for line in path.read_text().splitlines() if '=' in line and not line.startswith('#'))
     values.update({k: v for k, v in os.environ.items() if k.startswith('KSCL_')})
     print(json.dumps({'name': os.environ.get('COMPOSE_PROJECT_NAME', values['KSCL_PROJECT_NAME']), 'services': {'server': {'environment': values}}}))
+elif 'exec' in args:
+    print('public cert', end='')
+elif 'build' in args:
+    sys.exit(0)
 elif 'up' in args:
     sys.exit(int(os.environ.get('DOCKER_UP_EXIT', '0')))
 else:
@@ -66,10 +79,16 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(self.values()['KSCL_ACCEPT_PRIVACY'], 'yes')
         self.assertIn('https://console.localhost:8080', result.stdout)
         self.assertIn(str(self.root / 'secrets/admin_password'), result.stdout)
-        for password in (self.root / 'secrets').iterdir():
+        for password in (self.root / 'secrets').rglob('*'):
+            if password.is_dir():
+                continue
             self.assertEqual(password.stat().st_mode & 0o777, 0o600)
             self.assertNotIn(password.read_text().strip(), result.stdout + result.stderr)
-        up = json.loads(self.calls.read_text().splitlines()[-1])
+        calls = list(map(json.loads, self.calls.read_text().splitlines()))
+        self.assertIn(['build','adapter'], [c[-2:] for c in calls])
+        self.assertEqual(calls[-1][-1], 'adapter')
+        self.assertIn('kscadmin', next(c for c in calls if c[0]=='run'))
+        up = next(c for c in calls if 'up' in c)
         self.assertEqual(up[up.index('up'):], ['up', '-d', '--wait', '--wait-timeout', '1800', '--build'])
 
     def test_missing_consent_creates_nothing(self):
@@ -84,7 +103,7 @@ class LaunchTests(unittest.TestCase):
         first = self.accepted()
         self.assertEqual(first.returncode, 0, first.stderr)
         before = {p.relative_to(self.root): p.read_bytes() for p in
-                  [self.root / 'stack.env', *(self.root / 'secrets').iterdir()]}
+                  [self.root / 'stack.env', *(self.root / 'secrets').rglob('*')] if p.is_file()}
         second = self.run_launch()
         self.assertEqual(second.returncode, 0, second.stderr)
         self.assertEqual(before, {p: (self.root / p).read_bytes() for p in before})
@@ -195,14 +214,20 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(list(self.root.glob('.stack.env-*')), [])
 
     def test_adapter_missing_inputs_fail_before_touching_the_lab(self):
-        result = self.accepted('--with-adapter')
+        result = self.accepted('--without-adapter', '--adapter-image','invalid')
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('--adapter-image', result.stderr)
+        self.assertIn('--without-adapter', result.stderr)
         self.assertFalse(self.calls.exists())
         result = self.accepted('--with-adapter', '--adapter-image', 'local:test')
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('--adapter-account', result.stderr)
         self.assertFalse(self.calls.exists())
+
+    def test_core_only_launch(self):
+        result = self.accepted('--without-adapter')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn('adapter',self.calls.read_text())
+        self.assertFalse((self.root / 'secrets/adapter').exists())
 
     def test_help_has_no_setup_side_effects(self):
         result = self.run_launch('--help')

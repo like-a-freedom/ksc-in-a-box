@@ -17,3 +17,7 @@ These are unresolved checks and implementation limits for the [unofficial commun
 - Assess narrower privileges and a smaller persisted `/etc` based on observed vendor installer behavior, while retaining identity checks. Replacing the service manager or removing vendor payload solely to reduce image size is outside the current work.
 
 Migration of unrelated existing installations, HA, external PostgreSQL and reverse proxies are outside the validated workflow. Each needs its own design and tests.
+
+## REST API
+
+The [bundled adapter](adapter-sidecar.md) starts by default. Verify the complete first launch on native Linux amd64 and repeat the [inventory example](../README.md#first-api-request) after a restore.

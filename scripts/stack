@@ -5,4 +5,8 @@ if [[ ${1:-} == launch ]]; then
   shift
   exec python3 "$root/scripts/launch.py" --directory "$root" "$@"
 fi
+if [[ -d "$root/secrets/adapter" ]]; then
+  export COMPOSE_PROFILES="${COMPOSE_PROFILES:+$COMPOSE_PROFILES,}adapter"
+  export KSCL_ADAPTER_USER="$(id -u):$(id -g)"
+fi
 exec docker compose --project-directory "$root" --env-file "$root/stack.env" "$@"

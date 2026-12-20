@@ -1,0 +1,8 @@
+# Send only the Go module and production sources to the builder.
+**
+!go.mod
+!*.go
+!cmd/ksc-api-adapter/*.go
+!internal/*/*.go
+**/*_test.go
+internal/kscapitest/**

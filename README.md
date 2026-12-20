@@ -5,14 +5,14 @@
 >
 > This is an unofficial community project. This repository and its Docker installation method are not affiliated with, endorsed by, or maintained by Kaspersky. Do not use this deployment in production.
 
-Run the public KSC Linux 17 packages with Docker Compose: Administration Server and its bundled IAM, Web Console, and PostgreSQL. The images use DEB installers from Kaspersky Downloads and the product's own services.
+Run the public KSC Linux 17 packages with Docker Compose: Administration Server and its bundled IAM, Web Console, PostgreSQL and a bundled read-only HTTPS API for device inventory. The images use DEB installers from Kaspersky Downloads and the product's own services.
 
 Vendor downloads have pinned versions and SHA-256 checksums; base images are pinned by digest. The current stack uses KSC 17.0.0.3992, Web Console 17.0.14734 and PostgreSQL 18.7. See [versions and primary sources](docs/versions.md) for the full dependency reference.
 
 > [!NOTE]
 > Installation, browser login, separate Network Agent synchronization, recreation and backup restoration have been tested with amd64 emulation on ARM. Native Linux amd64, including AppArmor and SELinux, remains unverified. Read the [validation results and limits](docs/validation.md) before deploying. Kaspersky's support for an OS or database does not establish support for this Docker topology.
 
-[Requirements](#requirements) · [First start](#first-start) · [Credentials and 2FA](#sign-in-credentials-and-2fa) · [Operation](#persistent-state-and-operation) · [Images](#images-and-size) · [Documentation](#documentation-and-contributing)
+[Requirements](#requirements) · [First start](#first-start) · [REST API](#read-only-rest-api) · [Credentials and 2FA](#sign-in-credentials-and-2fa) · [Operation](#persistent-state-and-operation) · [Images](#images-and-size) · [Documentation](#documentation-and-contributing)
 
 ## Requirements
 
@@ -20,7 +20,7 @@ Vendor downloads have pinned versions and SHA-256 checksums; base images are pin
 |---|---|
 | Host | Linux amd64, rootful Docker Engine, cgroup v2 and a private cgroup namespace |
 | Tools | Docker Compose 2.24.4 or later, Python 3.12 or later and Bash |
-| Memory | At least 12 GB available for the container limits: server 6 GB, console 4 GB, PostgreSQL 2 GB; allow additional memory for the host OS |
+| Memory | At least 12 GB available for the container limits: server 6 GB, console 4 GB, PostgreSQL 2 GB; allow additional memory for the adapter and host OS |
 | CPU | Kaspersky specifies two cores at 2.5 GHz or higher for both the server and console |
 | Storage | At least 10 GB for server data and 40 GB for console data, plus PostgreSQL, images and backups |
 | Network | Default local names for a browser on the Docker host; reachable server and console DNS names or IPv4 addresses for remote access or a hierarchy |
@@ -30,6 +30,11 @@ Synchronize clocks for TLS and MFA. Configure host swap according to [Kaspersky'
 Rootless Docker, cgroup v1 and native ARM product containers are unsupported by this project. ARM hosts can run the optional [emulation tests](docs/operations.md#optional-amd64-emulation); those results do not verify native host compatibility.
 
 ## First start
+
+A default launch gives you the KSC Web Console and a [read-only inventory API](#read-only-rest-api).
+The API uses the lab administrator internally by default. To provision a separate
+reader first, start with `scripts/stack launch --without-adapter` and follow
+[reader setup](docs/adapter-sidecar.md).
 
 For a new installation, use a fresh checkout and empty named volumes. From the
 repository root, run:
@@ -55,13 +60,13 @@ is not yet automated.
 |---|---|
 | Server address | `ksc.localhost` |
 | Console address | `console.localhost` |
+| Read-only REST API | `https://127.0.0.1:8443` · [First request](#first-api-request) |
 | Console HTTPS port | `8080` |
 | Compose project | `kscl17` |
 | Configuration and credentials | Generated once in `stack.env` and `secrets/` |
 
 Run `scripts/stack launch` again to start the same installation. It reuses the
-saved agreement, deployment ID and passwords and does not request an image
-rebuild. `scripts/stack ps` shows service status. The wrapper locates files
+saved agreement, deployment ID and passwords and reuses the product images. The adapter build uses the Docker cache. `scripts/stack ps` shows service status. The wrapper locates files
 relative to its checkout, so it also works when called from another directory.
 
 > [!NOTE]
@@ -150,6 +155,95 @@ or select a virtualization platform. See `scripts/stack launch --help` for optio
 The non-TLS Network Agent port 14000 is closed by default and is not published; use Network Agent with TLS on 13000. PostgreSQL 5432 and IAM proxy 9050 stay within the Compose network. Local names such as `ksc.localhost` do not resolve from other devices: choose a reachable server DNS name or IPv4 address before installation, and restrict published ports with the host firewall. A second Administration Server needs its own Docker host, DNS name and empty volumes; see [network connectivity and hierarchy](docs/operations.md#network-connectivity-and-hierarchy). Managed devices also need local inbound UDP 15000 for management signals and UDP 15001 when receiving from a distribution point; distribution points need additional ports on the device itself. Other KSC features, such as mobile device management and remote device tunneling, may require additional [documented ports](https://support.kaspersky.com/ksc-linux/17/158830).
 
 </details>
+
+## Read-only REST API
+
+`scripts/stack launch` builds the [bundled Go adapter](adapter/) and starts it at
+**https://127.0.0.1:8443** after KSC is healthy. This also works when adding the
+API to an existing lab. One checkout is sufficient. Docker builds the binary,
+so the host needs neither Go nor a prebuilt adapter image. The first build
+needs access to the pinned Go builder image. Keep loopback port 8443 free.
+
+Use the [OpenAPI 3.1 contract](adapter/docs/openapi.yaml) to generate a client.
+The adapter handles KSC login, sessions, result handles and cleanup. Each
+request stands alone. The raw KSC OpenAPI remains available on port 13299.
+
+| Method and path | Result |
+|---|---|
+| `GET /v1/groups/roots` | Managed and unassigned roots. Select by role and keep the returned reference. |
+| `GET /v1/devices/fields` | Discover selectable fields, types, operators and sort support without querying inventory. |
+| `POST /v1/devices/search` | Search direct members of one root with a bounded JSON request. |
+| `GET /v1/devices/{ref}` | Read a device by its returned reference after checking its current identity and access. |
+
+> [!IMPORTANT]
+> The default lab uses the generated **kscadmin** password internally. The HTTP
+> contract exposes reads only, but the upstream account has administrative
+> privileges. The adapter holds a private copy of that password. Use only a
+> trusted local Docker host and trusted images. Anyone holding the operator
+> token can read the exposed inventory. Do not share the token, publish this
+> port externally or log device references. For a separate reader or a lab
+> with administrator MFA, follow [reader setup](docs/adapter-sidecar.md)
+> before first adapter initialization. No KSC account or MFA policy is changed
+> by the adapter.
+
+### First API request
+
+Run this Bash example from the checkout on the Docker host with curl and jq.
+It verifies the local server certificate and passes the token through stdin.
+The first request checks the actual KSC login. A new lab may have zero devices.
+
+```bash
+(
+  set -euo pipefail
+  set +x
+  api() {
+    local path=$1
+    shift
+    printf 'Authorization: Bearer %s\n' "$(cat secrets/adapter/operator.token)" |
+      curl --silent --show-error --fail-with-body --noproxy '*' \
+        --cacert secrets/adapter/tls.crt --header @- "$@" \
+        "https://127.0.0.1:8443/v1/$path"
+  }
+
+  group=$(api groups/roots | jq -er '.items[] | select(.role=="unassigned") | .ref')
+  api 'devices/fields?name=display_name&include=constraints' | jq .
+  body=$(jq -n --arg group "$group" \
+    '{group:$group, fields:["display_name","status","last_seen"],
+      sort:[{field:"display_name",order:"asc"}], limit:10}')
+  page=$(api devices/search -H 'Content-Type: application/json' --data-binary "$body")
+  printf '%s\n' "$page" | jq .
+  ref=$(printf '%s\n' "$page" | jq -r '.items[0].ref // empty')
+  if [[ -n "$ref" ]]; then api "devices/$ref" | jq .; fi
+)
+```
+
+Choose `managed` instead of `unassigned` for direct members of the managed
+root. Child groups are excluded. The default projection also includes `fqdn`.
+For exact name matching add `"filter":{"field":"display_name","op":"eq","value":"workstation-1"}`
+to the search object. KSC applies filtering and ordering. The default limit is
+50 and the maximum is 100. Check `coverage` even on HTTP 200. Only `complete`
+establishes exhaustion of the visible scope. For `truncated`, narrow the search.
+For `partial` or `unknown`, inspect diagnostics. There is no continuation token.
+Rows without verified identity have no usable `ref`. See [query semantics](adapter/docs/device-search-http.md).
+
+### Operation and troubleshooting
+
+- `scripts/stack ps` lists the adapter. `scripts/stack logs --tail 50 adapter`
+  shows JSON logs. Match the response's `X-Request-ID` with `request_id`.
+  `/livez` and `/readyz` check the local process only.
+- HTTP 401 means the operator token is missing or invalid. HTTP 404 can
+  mean a stale or inaccessible device. For 422 check the request against
+  OpenAPI. For 502 check KSC reachability, certificate, account and MFA.
+  For 503 reduce concurrency and check readiness.
+- Repeating `scripts/stack launch` reuses `secrets/adapter/`, including TLS
+  material, the operator token and reference key. Keep it private and back
+  it up with the matching installation. After changing the upstream password,
+  update the private copy and restart the adapter. Never carry the same
+  reference identity to a different KSC installation.
+- `scripts/stack launch --without-adapter` skips API setup for this invocation.
+  To stop an existing API use `scripts/stack stop adapter`. The default launch
+  starts it again. A failed API setup leaves the KSC services intact.
+  Fix the reported problem and rerun launch with the same lab options.
 
 ## Sign-in credentials and 2FA
 
@@ -242,7 +336,7 @@ Save the exact images, runtime secrets and a vendor KSC backup away from the Doc
 Use the same images, settings and complete set of volumes:
 
 ```bash
-scripts/stack stop console server
+scripts/stack stop adapter console server
 scripts/stack stop db
 scripts/stack up -d --force-recreate --wait --wait-timeout 1800
 ```

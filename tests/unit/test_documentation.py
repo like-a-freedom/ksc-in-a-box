@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 class DocumentationTests(unittest.TestCase):
     def test_local_links_stay_inside_the_repository_and_exist(self):
         documents = [*ROOT.glob('*.md')]
-        for directory in ('docs', 'container', 'scripts', 'tests', '.github'):
+        for directory in ('adapter', 'docs', 'container', 'scripts', 'tests', '.github'):
             documents.extend(ROOT.joinpath(directory).rglob('*.md'))
         for document in documents:
             for link in re.findall(r'\[[^\]]+\]\(([^)]+)\)', document.read_text()):

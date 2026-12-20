@@ -100,3 +100,19 @@ Native Linux amd64 with AppArmor or SELinux has not been tested. Other untested 
 The browser fixture accepts self-signed HTTPS. It does not establish that a user's browser trusts the PKI. OpenAPI tests and IAM readiness verify the certificate and server name. Health checks do not perform a user MFA login and cannot replace browser acceptance.
 
 Private logs, backups, local configuration, certificates and MFA seeds are excluded from published sources. Reproducible commands are in [operations](operations.md). A klbackup password does not encrypt the entire backup file set.
+
+## Bundled REST API
+
+20 December 2026. On OrbStack with the existing emulated KSC Linux 17.0.0.3992
+installation, the default launch built the local arm64 adapter, initialized
+its private directory and brought up four healthy services. No adapter image,
+reader or CA flags were supplied. The existing lab used the generated
+administrator with its original lab MFA policy.
+
+The [README example](../README.md#first-api-request) returned one expanded field
+definition, two unassigned devices and a matching device lookup. An anonymous
+roots request returned 401. On a repeat launch all adapter file hashes and
+the three core container IDs remained unchanged. The isolated no-ports
+override removed the API host binding. Fresh setup and consent paths were
+also exercised with a simulated Docker boundary. This run did not reinstall
+the vendor products, test a restore or verify native Linux amd64.

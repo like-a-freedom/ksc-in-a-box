@@ -1,13 +1,13 @@
 # Architecture and persistent state
 
-The stack consists of PostgreSQL, Administration Server with its bundled IAM, and a separate Web Console. Product containers run Linux amd64. See [versions](versions.md) for pinned dependencies and [README](../README.md) for startup instructions.
+The stack consists of PostgreSQL, Administration Server with its bundled IAM, a separate Web Console and the [read-only REST adapter](adapter-sidecar.md). Product containers run Linux amd64. See [versions](versions.md) for pinned dependencies and [README](../README.md) for startup instructions.
 
 ## Launch and defaults
 
 `scripts/stack launch` prepares a local lab and starts Compose in detached mode,
 waiting up to 1800 seconds for readiness. On a new checkout it generates a
 deployment ID and five private passwords, then builds the product images.
-Later launches retain those private files and reuse the images. The defaults are
+Later launches retain those private files and reuse the product images. The launcher builds the adapter from the local module with Docker caching. The defaults are
 `ksc.localhost`, `console.localhost`, console port 8080 and project `kscl17`.
 The browser runs on the Docker host; access from another machine requires
 explicit server and console addresses before installation.
