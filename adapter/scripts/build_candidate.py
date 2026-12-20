@@ -137,7 +137,7 @@ def finalize(out, destination, platforms):
 def main():
     os.chdir(Path(__file__).resolve().parents[1])
     revision, epoch = command("git", "show", "-s", "--format=%H %ct", "HEAD").split()
-    subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], check=True)
+    subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "."], check=True)
     dist = Path("dist").resolve()
     dist.mkdir(exist_ok=True)
     destination = dist / revision[:12]

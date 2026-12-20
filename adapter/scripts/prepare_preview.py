@@ -74,7 +74,7 @@ def main():
         raise ValueError("requires Syft 1.58.0")
     if json.loads(cosign_version)["gitVersion"] != "v3.1.7":
         raise ValueError("requires Cosign v3.1.7")
-    command("git", "diff", "--exit-code", "HEAD", "--")
+    command("git", "diff", "--exit-code", "HEAD", "--", ".")
     revision = command("git", "rev-parse", "HEAD")
     candidate = root / "dist" / revision[:12]
     destination = root / "dist" / f"{revision[:12]}-{VERSION}-local-preview"
