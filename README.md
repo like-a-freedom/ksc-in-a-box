@@ -156,9 +156,21 @@ The non-TLS Network Agent port 14000 is closed by default and is not published; 
 
 </details>
 
+## Why ksc-api-adapter?
+
+You asked KSC for a list of devices. It gave you a chunk accessor.
+
+If you miss the days before REST, you can still call `HostGroup.FindHosts`,
+fetch the results with `ChunkAccessor.GetItemsChunk` and remember to call
+`ChunkAccessor.Release` when you're done.
+
+Or give [`ksc-api-adapter`](adapter/) a group reference and send one
+`POST /v1/devices/search` request. You get JSON. We get to remember
+`ChunkAccessor.Release`. You're welcome.
+
 ## Read-only REST API
 
-`scripts/stack launch` builds the [bundled Go adapter](adapter/) and starts it at
+`scripts/stack launch` builds `ksc-api-adapter` and starts it at
 **https://127.0.0.1:8443** after KSC is healthy. This also works when adding the
 API to an existing lab. One checkout is sufficient. Docker builds the binary,
 so the host needs neither Go nor a prebuilt adapter image. The first build
