@@ -66,7 +66,7 @@ The [independent review](independent-technical-review.md) and [second-round tech
 
 ## Local Linux candidates
 
-Use a clean tracked checkout, Git, Go 1.27.5, Python 3.13 and a local Docker engine with Buildx. Run from the repository root. The [packager](../scripts/build_candidate.py) uses a Git archive of `HEAD`, which excludes untracked files. It checks that BuildKit exposes only `go.mod` and production Go sources to `COPY`, excluding test files and the controlled KSC peer.
+Use a clean tracked checkout, Git, Go 1.27.5, Python 3.13 and a local Docker engine with Buildx. Run from the `adapter/` directory. The [packager](../scripts/build_candidate.py) uses a Git archive of `HEAD`, which excludes untracked files. It checks that BuildKit exposes only `go.mod`, `NOTICES.txt` and production Go sources to `COPY`, excluding test files and the controlled KSC peer.
 
 The packager refuses to overwrite an existing output directory. It checks both local tags for conflicts before creating either. If tagging or the final directory rename fails, it attempts to remove only the tags it created that still point to the same images. Run one build at a time for a given revision on a shared daemon.
 
@@ -79,7 +79,7 @@ revision=$(git rev-parse HEAD | cut -c1-12)
 
 On Linux, `sha256sum --check SHA256SUMS` also works. The [Dockerfile](../Dockerfile) uses a digest-pinned Go builder for [cross-compilation](https://docs.docker.com/build/building/multi-platform/#cross-compilation). Compilation has no network access. The builder fixes runtime file and directory timestamps, and [SOURCE_DATE_EPOCH](https://github.com/moby/buildkit/blob/master/docs/build-repro.md#source_date_epoch) sets image metadata from the commit time.
 
-For each of `linux/amd64` and `linux/arm64`, two uncached builds must produce the same local image ID. The packager checks every saved layer and compares the embedded binary byte for byte with a separate host Go build. It creates local tags `ksc-api-adapter:local-<12-hex-commit>-<arch>` and writes two executable archives, `openapi.yaml`, `build.json` and `SHA256SUMS` in `dist/<12-hex-commit>/`. The manifest records local image IDs, binary and CA bundle hashes and the source revision. These are unsigned local results. A local image ID does not identify a published registry manifest.
+For each of `linux/amd64` and `linux/arm64`, two uncached builds must produce the same local image ID. The packager checks every saved layer and compares the embedded binary byte for byte with a separate host Go build. It creates local tags `ksc-api-adapter:local-<12-hex-commit>-<arch>` and writes two executable archives with license notices, `openapi.yaml`, `build.json` and `SHA256SUMS` in `dist/<12-hex-commit>/`. The manifest records local image IDs, binary and CA bundle hashes and the source revision. These are unsigned local results. A local image ID does not identify a published registry manifest.
 
 Run the image test once per executable platform. Use a matching host or configured emulation. Replace `amd64` with `arm64` for the other image.
 

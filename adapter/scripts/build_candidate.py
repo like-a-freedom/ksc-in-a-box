@@ -13,6 +13,7 @@ import tempfile
 
 BINARY = "ksc-api-adapter"
 BUNDLE = "etc/ssl/certs/ca-certificates.crt"
+NOTICES = "NOTICES.txt"
 GO_FLAGS = ["-mod=readonly", "-trimpath", "-buildvcs=false"]
 
 
@@ -27,7 +28,7 @@ def verify_context(src):
     expected = {
         p.relative_to(src).as_posix() for p in src.rglob("*.go")
         if not p.name.endswith("_test.go") and not p.is_relative_to(src / "internal/kscapitest")
-    } | {"go.mod"}
+    } | {"go.mod", NOTICES}
     data = subprocess.check_output(
         ["docker", "buildx", "build", "--progress=quiet", "--output", "type=tar,dest=-",
          "--file", "-", "."], cwd=src, input=b"FROM scratch\nCOPY . /\n",
@@ -50,13 +51,15 @@ def read_image(data):
                     if member.isdir() and member.name in {"etc", "etc/ssl", "etc/ssl/certs"}:
                         continue
                     name = member.name
-                    if not member.isfile() or name not in {BINARY, BUNDLE} or name in files:
+                    if not member.isfile() or name not in {BINARY, BUNDLE, NOTICES} or name in files:
                         raise ValueError(f"unexpected image entry {name!r}")
                     if member.size == 0 or member.mode != (0o755 if name == BINARY else 0o644):
                         raise ValueError(f"empty image file or wrong permissions for {name}")
                     files[name] = layer.extractfile(member).read()
-    if files.keys() != {BINARY, BUNDLE}:
-        raise ValueError("image must contain the adapter and the CA bundle")
+    if files.keys() != {BINARY, BUNDLE, NOTICES}:
+        raise ValueError("image must contain the adapter, notices and CA bundle")
+    if files[NOTICES] != Path(__file__).resolve().parents[1].joinpath(NOTICES).read_bytes():
+        raise ValueError("unexpected license notices")
     return files[BINARY], files[BUNDLE]
 
 
@@ -68,6 +71,11 @@ def archive_binary(path, binary):
         info.size = len(binary)
         info.mode = 0o755
         archive.addfile(info, io.BytesIO(binary))
+        notices = (Path(__file__).resolve().parents[1] / NOTICES).read_bytes()
+        info = tarfile.TarInfo(NOTICES)
+        info.size = len(notices)
+        info.mode = 0o644
+        archive.addfile(info, io.BytesIO(notices))
 
 
 def command(*args, **kwargs):

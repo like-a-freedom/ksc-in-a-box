@@ -11,6 +11,9 @@ from unittest.mock import patch
 from build_candidate import archive_binary, finalize, read_image
 
 
+NOTICES = (Path(__file__).resolve().parents[1] / "NOTICES.txt").read_bytes()
+
+
 def tar_bytes(entries):
     data = io.BytesIO()
     with tarfile.open(fileobj=data, mode="w") as archive:
@@ -26,6 +29,7 @@ def image_bytes(*extras):
     layer = tar_bytes([
         ("ksc-api-adapter", b"program"),
         ("etc/ssl/certs/ca-certificates.crt", b"bundle"),
+        ("NOTICES.txt", NOTICES),
         *extras,
     ])
     manifest = json.dumps([{"Layers": ["layer.tar"]}]).encode()
@@ -87,7 +91,8 @@ class CandidateTest(unittest.TestCase):
             archive_binary(b, b"program")
             self.assertEqual(a.read_bytes(), b.read_bytes())
             with tarfile.open(a) as archive:
-                self.assertEqual(archive.getnames(), ["ksc-api-adapter"])
+                self.assertEqual(archive.getnames(), ["ksc-api-adapter", "NOTICES.txt"])
+                self.assertEqual(archive.extractfile("NOTICES.txt").read(), NOTICES)
                 item = archive.getmembers()[0]
                 self.assertEqual((item.uid, item.gid, item.mtime, item.mode), (0, 0, 0, 0o755))
                 self.assertEqual(archive.extractfile(item).read(), b"program")

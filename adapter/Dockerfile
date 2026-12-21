@@ -1,5 +1,6 @@
 FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
 WORKDIR /src
+COPY --chmod=0644 NOTICES.txt /out/NOTICES.txt
 COPY go.mod *.go ./
 COPY cmd/ksc-api-adapter/ cmd/ksc-api-adapter/
 COPY internal/ internal/
