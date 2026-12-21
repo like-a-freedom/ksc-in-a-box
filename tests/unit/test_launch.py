@@ -13,6 +13,8 @@ DOCKER = '''import json, os, pathlib, sys
 args = sys.argv[1:]
 with open(os.environ['DOCKER_CALLS'], 'a') as f:
     f.write(json.dumps(args) + '\\n')
+if 'up' in args and '--wait' not in args and os.environ.get('EXPECT_BUNDLED'):
+    assert not os.environ.get('KSCL_ADAPTER_IMAGE')
 if os.environ.get('EXPECT_IMAGE') and ('adapter' in args or 'up' in args and '--wait' not in args):
     assert os.environ.get('KSCL_ADAPTER_IMAGE') == os.environ['EXPECT_IMAGE']
     assert 'build' not in args
@@ -34,7 +36,9 @@ if 'config' in args:
     path = pathlib.Path(args[args.index('--env-file') + 1])
     values = dict(line.split('=', 1) for line in path.read_text().splitlines() if '=' in line and not line.startswith('#'))
     values.update({k: v for k, v in os.environ.items() if k.startswith('KSCL_')})
-    print(json.dumps({'name': os.environ.get('COMPOSE_PROJECT_NAME', values['KSCL_PROJECT_NAME']), 'services': {'server': {'environment': values}}}))
+    ports = {'console': [{'published': values['KSCL_CONSOLE_PORT']}],
+             'adapter': [{'published': os.environ.get('API_PORT', '8443')}]}
+    print(json.dumps({'name': os.environ.get('COMPOSE_PROJECT_NAME', values['KSCL_PROJECT_NAME']), 'services': {**{k: {'ports': v} for k, v in ports.items()}, 'server': {'environment': values}}}))
 elif 'exec' in args:
     print('public cert', end='')
 elif 'build' in args:
@@ -237,6 +241,24 @@ class LaunchTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
         result = subprocess.run([str(self.root / 'scripts/stack'), 'up', '-d'],
                                 env=self.env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_lifecycle_ignores_ambient_adapter_image(self):
+        self.assertEqual(self.accepted().returncode, 0)
+        self.env.update(KSCL_ADAPTER_IMAGE='other:local', EXPECT_BUNDLED='yes')
+        result = subprocess.run([str(self.root / 'scripts/stack'), 'up', '-d'],
+                                env=self.env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_overlay_port_collision_fails_before_start(self):
+        files = ('-f', 'compose.yaml', '-f', 'api-port.yaml')
+        self.env['API_PORT'] = '18443'
+        result = self.accepted('--port', '18443', *files)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('18443', result.stderr)
+        self.assertFalse(any('up' in json.loads(line) for line in self.calls.read_text().splitlines()))
+        self.env['API_PORT'] = '28443'
+        result = self.accepted('--port', '18443', *files)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_conflicting_console_port_is_rejected_before_setup(self):

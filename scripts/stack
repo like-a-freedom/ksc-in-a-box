@@ -6,10 +6,12 @@ if [[ ${1:-} == launch ]]; then
   exec python3 "$root/scripts/launch.py" --directory "$root" "$@"
 fi
 if [[ -d "$root/secrets/adapter" ]]; then
+  # Only an explicit launch can select an image that receives lab credentials.
+  export KSCL_ADAPTER_IMAGE=''
   if [[ -f "$root/secrets/adapter.image" ]]; then
     [[ ! -L "$root/secrets/adapter.image" ]] || exit 1
     IFS= read -r KSCL_ADAPTER_IMAGE < "$root/secrets/adapter.image"
-    export KSCL_ADAPTER_IMAGE
+    [[ -n "$KSCL_ADAPTER_IMAGE" ]] || exit 1
   fi
   export COMPOSE_PROFILES="${COMPOSE_PROFILES:+$COMPOSE_PROFILES,}adapter"
   export KSCL_ADAPTER_USER="$(id -u):$(id -g)"

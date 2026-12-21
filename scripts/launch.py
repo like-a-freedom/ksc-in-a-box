@@ -56,6 +56,23 @@ def check_ports(args, values):
                          'or use --without-adapter.')
 
 
+def compose_model(command, environment, args):
+    profile = ['--profile', 'adapter'] if args.with_adapter and args.file else []
+    model = json.loads(subprocess.check_output(
+        command + profile + ['config', '--format', 'json'], env=environment))
+    if profile:
+        services = model['services']
+        for api in services['adapter'].get('ports', []):
+            for console in services['console'].get('ports', []):
+                if (api.get('published') and api['published'] == console.get('published')
+                        and api.get('protocol', 'tcp') == console.get('protocol', 'tcp')
+                        and (api.get('host_ip') == console.get('host_ip')
+                             or any(port.get('host_ip') in (None, '', '0.0.0.0', '::')
+                                    for port in (api, console)))):
+                    raise ValueError(f"Console and adapter both publish port {api['published']}")
+    return model
+
+
 def launch(args):
     adapter.validate(args)
     root = args.directory.resolve()
@@ -74,7 +91,7 @@ def launch(args):
     if present:
         if not config.is_file() or any(not (root / 'secrets' / name).is_file() for name in PASSWORDS):
             raise ValueError('Incomplete stack.env or secrets; preserve existing files and restore the matching configuration')
-        model = json.loads(subprocess.check_output(command + ['config', '--format', 'json'], env=environment))
+        model = compose_model(command, environment, args)
         values = model['services']['server']['environment']
         for option, key in OPTIONS.items():
             requested = getattr(args, option)
@@ -95,7 +112,7 @@ def launch(args):
         # explicit CLI settings that override this shell's environment defaults.
         environment.update(values)
         environment.pop('KSCL_DEPLOYMENT_ID', None)
-        model = json.loads(subprocess.check_output(command + ['config', '--format', 'json'], env=environment))
+        model = compose_model(command, environment, args)
     start = ['up', '-d', '--wait', '--wait-timeout', '1800']
     if not present or args.build:
         start.append('--build')
