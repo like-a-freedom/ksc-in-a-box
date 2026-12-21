@@ -168,6 +168,29 @@ Or give [`ksc-api-adapter`](adapter/) a group reference and send one
 `POST /v1/devices/search` request. You get JSON. We get to remember
 `ChunkAccessor.Release`. You're welcome.
 
+<details>
+<summary>What else have we been remembering for you?</summary>
+
+**What's the field for a device's display name?**
+
+`KLHST_WKS_DN`, obviously. We went with `display_name`.
+If you forget that one too, ask `GET /v1/devices/fields`.
+
+**Where do I find unassigned devices?**
+
+Your script looks for "Unassigned devices". The next server speaks German.
+`GET /v1/groups/roots` gives you the same `unassigned` role in every language.
+Use its `ref` to search the group.
+
+**Is that still the same laptop?**
+
+Yesterday's laptop was called `RECEPTION`. So is the one that arrived this
+morning. Try yesterday's `ref` with `GET /v1/devices/{ref}`. The adapter
+checks the host key and agent instance. If the device has been replaced,
+you get a 404. Even if both laptops answer to `RECEPTION`.
+
+</details>
+
 ## Read-only REST API
 
 `scripts/stack launch` builds `ksc-api-adapter` and starts it at
