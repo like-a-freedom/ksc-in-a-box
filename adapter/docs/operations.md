@@ -27,7 +27,7 @@ Run the [authenticated roots and search example](device-search-http.md#start-wit
 
 ## One configuration contract
 
-Serve and healthcheck select `--config`, then `KSC_ADAPTER_CONFIG`, then `./adapter/config.json`. Paths in the file resolve against its own directory. Serve rejects missing required settings, unknown or duplicate keys, explicit nulls, insecure origins and inconsistent limits before listening. The following illustrates the generated structure. Keep the actual random generation value.
+Serve and healthcheck select `--config`, then `KSC_API_ADAPTER_CONFIG`, then the legacy `KSC_ADAPTER_CONFIG`. Both commands default to `./adapter/config.json`. Paths in the file resolve against its own directory. Serve rejects missing required settings, unknown or duplicate keys, explicit nulls, insecure origins and inconsistent limits before listening. The following illustrates the generated structure. Keep the actual random generation value.
 
 ```json
 {
@@ -84,7 +84,7 @@ Linux checks effective POSIX ACL permissions against root, the runtime UID and t
 
 ### Run a local Linux image
 
-The [candidate build](quality-and-release.md#local-linux-candidates) loads an amd64 and an arm64 image into the local Docker engine. The [image](../Dockerfile) contains the static executable, license notices and system CA bundle. Its default user is `65532:65532`. The default command is `serve`, with `KSC_ADAPTER_CONFIG=/adapter/config.json`. Its [health check](https://docs.docker.com/reference/dockerfile/#healthcheck) runs the same executable every second during startup, then every 30 seconds.
+The [candidate build](quality-and-release.md#local-linux-candidates) loads an amd64 and an arm64 image into the local Docker engine. The [image](../Dockerfile) contains the static executable, license notices and system CA bundle. Its default user is `65532:65532`. The default command is `serve`. The image runs from `/`, so the default configuration path resolves to `/adapter/config.json`. Its [health check](https://docs.docker.com/reference/dockerfile/#healthcheck) runs the same executable every second during startup, then every 30 seconds.
 
 Use a local Linux container engine with [loopback port publishing](https://docs.docker.com/engine/network/port-publishing/) on Docker 28 or later. Select the local image from the `adapter/` directory after building it.
 
@@ -107,15 +107,15 @@ docker run --rm --pull=never --network=none --read-only \
 For startup and subsequent restarts, mount only the generated directory. The explicit wildcard listener is inside the container. Host access is published on loopback. Other containers on the same bridge can also reach the listener, so use a trusted network. If KSC is another container, add `--network <bridge-name>` to the following command and use a certificate-matching DNS name from that network during initialization.
 
 ```sh
-docker run --detach --rm --pull=never --name ksc-adapter \
+docker run --detach --rm --pull=never --name ksc-api-adapter \
   --read-only --cap-drop=ALL --security-opt=no-new-privileges \
   --user "$(id -u):$(id -g)" --stop-timeout=30 \
   --mount "type=bind,src=$PWD/adapter,dst=/adapter,readonly" \
   --publish 127.0.0.1:8443:8443 "$image"
-docker inspect --format '{{.State.Health.Status}}' ksc-adapter
+docker inspect --format '{{.State.Health.Status}}' ksc-api-adapter
 ```
 
-Wait for `healthy`. To check readiness immediately, run `docker exec ksc-adapter /ksc-api-adapter healthcheck`. Run the [authenticated example](device-search-http.md#start-with-a-scope) in the same directory. Stop the service with `docker stop ksc-adapter`. Reuse the directory on the next run. Do not run that wildcard configuration directly on the host.
+Wait for `healthy`. To check readiness immediately, run `docker exec ksc-api-adapter /ksc-api-adapter healthcheck`. Run the [authenticated example](device-search-http.md#start-with-a-scope) in the same directory. Stop the service with `docker stop ksc-api-adapter`. Reuse the directory on the next run. Do not run that wildcard configuration directly on the host.
 
 On mounts that remap identities, provision files with [supported permissions](#secret-checks-at-startup) for the actual container identity. To use the default image user, provision the directory and files for `65532:65532` or grant the runtime group read access to root-owned `0440` secrets. The process must also be able to traverse and read the private configuration directory. Keep the root filesystem and configuration read-only, drop all capabilities and leave the Docker socket unmounted.
 

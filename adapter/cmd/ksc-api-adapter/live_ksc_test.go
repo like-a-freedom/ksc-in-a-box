@@ -232,7 +232,7 @@ func checkLiveFilter(t *testing.T, client *http.Client, listen, token, ref strin
 		}
 	}
 	t.Log("verified direct lookup and ascending/descending searches")
-	for _, name := range []string{source.Name, `ksc-adapter-"missing"-165b8aaf`} {
+	for _, name := range []string{source.Name, `ksc-api-adapter-"missing"-165b8aaf`} {
 		request, err := json.Marshal(map[string]any{"group": ref, "fields": []string{"fqdn"}, "filter": adapter.DeviceFilter{Field: adapter.DisplayName, Op: "eq", Value: name}, "limit": limit})
 		if err != nil {
 			t.Fatal(err)

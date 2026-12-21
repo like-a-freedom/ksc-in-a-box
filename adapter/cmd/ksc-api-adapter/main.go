@@ -76,8 +76,10 @@ type runtimeOptions struct {
 func parseOptions(args []string, command string, output io.Writer) (runtimeOptions, error) {
 	var options runtimeOptions
 	flags := flag.NewFlagSet(command, flag.ContinueOnError)
-	flags.StringVar(&options.path, "config", "./adapter/config.json", "configuration file (overrides KSC_ADAPTER_CONFIG)")
-	if path := os.Getenv("KSC_ADAPTER_CONFIG"); path != "" {
+	flags.StringVar(&options.path, "config", "./adapter/config.json", "configuration file (overrides KSC_API_ADAPTER_CONFIG)")
+	if path := os.Getenv("KSC_API_ADAPTER_CONFIG"); path != "" {
+		options.path = path
+	} else if path := os.Getenv("KSC_ADAPTER_CONFIG"); path != "" {
 		options.path = path
 	}
 	if command == "serve" {

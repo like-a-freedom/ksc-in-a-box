@@ -10,7 +10,7 @@ import (
 
 func TestCommandUsageAndInvalidArguments(t *testing.T) {
 	const canary = "cli-secret-canary"
-	t.Setenv("KSC_ADAPTER_CONFIG", canary)
+	t.Setenv("KSC_API_ADAPTER_CONFIG", canary)
 	for _, tc := range []struct {
 		name string
 		args []string
@@ -48,15 +48,17 @@ func TestCommandUsageAndInvalidArguments(t *testing.T) {
 
 func TestRuntimeConfigPrecedence(t *testing.T) {
 	for _, tc := range []struct {
-		name, env, want string
-		args            []string
+		name, env, legacy, want string
+		args                    []string
 	}{
 		{name: "default", want: "./adapter/config.json"},
-		{name: "environment", env: "config-from-env", want: "config-from-env"},
+		{name: "legacy", legacy: "old", want: "old"},
+		{name: "environment", legacy: "old", env: "config-from-env", want: "config-from-env"},
 		{name: "explicit", env: "config-from-env", args: []string{"--config", "config-from-flag"}, want: "config-from-flag"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("KSC_ADAPTER_CONFIG", tc.env)
+			t.Setenv("KSC_ADAPTER_CONFIG", tc.legacy)
+			t.Setenv("KSC_API_ADAPTER_CONFIG", tc.env)
 			for _, command := range []string{"serve", "healthcheck"} {
 				options, err := parseOptions(tc.args, command, io.Discard)
 				if err != nil || options.path != tc.want {

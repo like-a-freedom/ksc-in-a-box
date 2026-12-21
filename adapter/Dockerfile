@@ -17,7 +17,7 @@ RUN --network=none GOTOOLCHAIN=local CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGET
 FROM scratch
 COPY --from=build /out/ /
 USER 65532:65532
-ENV KSC_ADAPTER_CONFIG=/adapter/config.json
+WORKDIR /
 EXPOSE 8443
 STOPSIGNAL SIGTERM
 HEALTHCHECK --start-period=10s --start-interval=1s --interval=30s --timeout=6s --retries=3 \
