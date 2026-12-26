@@ -293,6 +293,138 @@ func BaselineDescriptors() []OperationDescriptor {
 	return out
 }
 
+// W1Descriptors returns cloned descriptors for the core W1 Groups and Devices
+// operations. None are exposed on production HTTP routes until their route
+// binders, OpenAPI parity and live acceptance checks pass.
+func W1Descriptors() []OperationDescriptor {
+	raw := []OperationDescriptor{
+		{
+			ID:                 OpGetGroup,
+			OpenAPIOperationID: "getGroup",
+			Impact:             ImpactRead,
+			Replay:             ReplayIdempotent,
+			BlastRadius:        BlastRadiusTarget,
+			Precondition:       PreconditionFingerprint,
+			Guarantee:          GuaranteeVerified,
+			Duration:           DurationBounded,
+			Secrets:            SecretsNone,
+			Evidence:           EvidenceObserved,
+			NativeMethods:      []string{"HostGroup.GetGroupInfoEx"},
+		},
+		{
+			ID:                 OpListGroupChildren,
+			OpenAPIOperationID: "listGroupChildren",
+			Impact:             ImpactRead,
+			Replay:             ReplayIdempotent,
+			BlastRadius:        BlastRadiusTarget,
+			Precondition:       PreconditionNone,
+			Guarantee:          GuaranteeVerified,
+			Duration:           DurationBounded,
+			Secrets:            SecretsNone,
+			Evidence:           EvidenceObserved,
+			NativeMethods:      []string{"HostGroup.FindGroups", "ChunkAccessor.GetItemsChunk", "ChunkAccessor.Release"},
+		},
+		{
+			ID:                 OpCreateGroup,
+			OpenAPIOperationID: "createGroup",
+			Impact:             ImpactUpdate,
+			Replay:             ReplayIdempotent,
+			BlastRadius:        BlastRadiusTarget,
+			Precondition:       PreconditionNone,
+			Guarantee:          GuaranteeVerified,
+			Duration:           DurationBounded,
+			Secrets:            SecretsNone,
+			Evidence:           EvidenceObserved,
+			NativeMethods:      []string{"HostGroup.AddGroup", "HostGroup.GetGroupInfoEx"},
+		},
+		{
+			ID:                 OpUpdateGroup,
+			OpenAPIOperationID: "updateGroup",
+			Impact:             ImpactUpdate,
+			Replay:             ReplayIdempotent,
+			BlastRadius:        BlastRadiusTarget,
+			Precondition:       PreconditionFingerprint,
+			Guarantee:          GuaranteeVerified,
+			Duration:           DurationBounded,
+			Secrets:            SecretsNone,
+			Evidence:           EvidenceObserved,
+			NativeMethods:      []string{"HostGroup.UpdateGroup", "HostGroup.GetGroupInfoEx"},
+		},
+		{
+			ID:                 OpDeleteGroup,
+			OpenAPIOperationID: "deleteGroup",
+			Impact:             ImpactDestructive,
+			Replay:             ReplayNonIdempotent,
+			BlastRadius:        BlastRadiusTarget,
+			Precondition:       PreconditionFingerprint,
+			Guarantee:          GuaranteeVerified,
+			Duration:           DurationAsyncAction,
+			MaxWait:            30 * time.Second,
+			Secrets:            SecretsNone,
+			Evidence:           EvidenceObserved,
+			NativeMethods:      []string{"HostGroup.RemoveGroup", "AsyncActionStateChecker.CheckActionState"},
+		},
+		{
+			ID:                 OpMoveDevices,
+			OpenAPIOperationID: "moveDevices",
+			Impact:             ImpactUpdate,
+			Replay:             ReplayIdempotent,
+			BlastRadius:        BlastRadiusTarget,
+			Precondition:       PreconditionFingerprint,
+			Guarantee:          GuaranteePersisted,
+			Duration:           DurationBounded,
+			MaxTargets:         100,
+			Secrets:            SecretsNone,
+			Evidence:           EvidenceDocumented,
+			NativeMethods:      []string{"HostGroup.MoveHostsToGroup"},
+		},
+		{
+			ID:                 OpUpdateDevice,
+			OpenAPIOperationID: "updateDevice",
+			Impact:             ImpactUpdate,
+			Replay:             ReplayIdempotent,
+			BlastRadius:        BlastRadiusTarget,
+			Precondition:       PreconditionFingerprint,
+			Guarantee:          GuaranteePersisted,
+			Duration:           DurationBounded,
+			Secrets:            SecretsNone,
+			Evidence:           EvidenceDocumented,
+			NativeMethods:      []string{"HostGroup.UpdateHost"},
+		},
+		{
+			ID:                 OpDeleteDevice,
+			OpenAPIOperationID: "deleteDevice",
+			Impact:             ImpactDestructive,
+			Replay:             ReplayNonIdempotent,
+			BlastRadius:        BlastRadiusTarget,
+			Precondition:       PreconditionFingerprint,
+			Guarantee:          GuaranteePersisted,
+			Duration:           DurationBounded,
+			Secrets:            SecretsNone,
+			Evidence:           EvidenceDocumented,
+			NativeMethods:      []string{"HostGroup.RemoveHosts"},
+		},
+		{
+			ID:                 OpSendDeviceWOL,
+			OpenAPIOperationID: "sendDeviceWol",
+			Impact:             ImpactExecute,
+			Replay:             ReplayIdempotent,
+			BlastRadius:        BlastRadiusTarget,
+			Precondition:       PreconditionNone,
+			Guarantee:          GuaranteeAccepted,
+			Duration:           DurationBounded,
+			Secrets:            SecretsNone,
+			Evidence:           EvidenceObserved,
+			NativeMethods:      []string{"WolSender.SendWolSignal"},
+		},
+	}
+	out := make([]OperationDescriptor, len(raw))
+	for i, d := range raw {
+		out[i] = d.Clone()
+	}
+	return out
+}
+
 // DescriptorByOpenAPIID looks up a baseline descriptor by its OpenAPI operationId.
 func DescriptorByOpenAPIID(openAPIID string) (OperationDescriptor, bool) {
 	for _, d := range BaselineDescriptors() {

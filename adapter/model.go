@@ -181,10 +181,19 @@ type CredentialProvider func(context.Context) (Credentials, error)
 type Operation string
 
 const (
-	OpGetDevice        Operation = "devices.get"
-	OpListDeviceFields Operation = "devices.fields.list"
-	OpListGroupRoots   Operation = "groups.roots.list"
-	OpSearchDevices    Operation = "devices.search"
+	OpGetDevice         Operation = "devices.get"
+	OpListDeviceFields  Operation = "devices.fields.list"
+	OpListGroupRoots    Operation = "groups.roots.list"
+	OpSearchDevices     Operation = "devices.search"
+	OpGetGroup          Operation = "groups.get"
+	OpListGroupChildren Operation = "groups.children.list"
+	OpCreateGroup       Operation = "groups.create"
+	OpUpdateGroup       Operation = "groups.update"
+	OpDeleteGroup       Operation = "groups.delete"
+	OpMoveDevices       Operation = "devices.move"
+	OpUpdateDevice      Operation = "devices.update"
+	OpDeleteDevice      Operation = "devices.delete"
+	OpSendDeviceWOL     Operation = "devices.wol.send"
 )
 
 // Intent is a normalized, authorized request passing from the boundary to the
