@@ -131,7 +131,23 @@ func businessRoutes() []route {
 		{method: http.MethodGet, path: "/v1/devices/fields", operationID: "listDeviceFields", acceptsQuery: true, serve: (*Handler).serveFields},
 		{method: http.MethodGet, path: "/v1/groups/roots", operationID: "listGroupRoots", serve: (*Handler).serveRoots},
 		{method: http.MethodPost, path: "/v1/devices/search", operationID: "searchDevices", serve: (*Handler).serveDeviceSearch},
+		{method: http.MethodPost, path: "/v1/devices/move", operationID: "moveDevices", serve: (*Handler).serveDevicesMove},
+		{method: http.MethodPost, path: "/v1/devices/move/preview", operationID: "previewMoveDevices", serve: (*Handler).serveDevicesMovePreview},
+		{method: http.MethodPost, path: "/v1/groups", operationID: "createGroup", serve: (*Handler).serveGroupCreate},
+		{method: http.MethodPost, path: "/v1/groups/preview", operationID: "previewCreateGroup", serve: (*Handler).serveGroupCreatePreview},
+		{method: http.MethodGet, path: "/v1/groups/{ref}/children", operationID: "listGroupChildren", serve: (*Handler).serveGroupChildren},
+		{method: http.MethodGet, path: "/v1/groups/{ref}", operationID: "getGroup", serve: (*Handler).serveGroupGet},
+		{method: http.MethodPatch, path: "/v1/groups/{ref}", operationID: "updateGroup", serve: (*Handler).serveGroupUpdate},
+		{method: http.MethodPatch, path: "/v1/groups/{ref}/preview", operationID: "previewUpdateGroup", serve: (*Handler).serveGroupUpdatePreview},
+		{method: http.MethodDelete, path: "/v1/groups/{ref}", operationID: "deleteGroup", serve: (*Handler).serveGroupDelete},
+		{method: http.MethodDelete, path: "/v1/groups/{ref}/preview", operationID: "previewDeleteGroup", serve: (*Handler).serveGroupDeletePreview},
 		{method: http.MethodGet, path: "/v1/devices/{ref}", operationID: "getDevice", serve: (*Handler).serveDevice},
+		{method: http.MethodPatch, path: "/v1/devices/{ref}", operationID: "updateDevice", serve: (*Handler).serveDeviceUpdate},
+		{method: http.MethodPatch, path: "/v1/devices/{ref}/preview", operationID: "previewUpdateDevice", serve: (*Handler).serveDeviceUpdatePreview},
+		{method: http.MethodDelete, path: "/v1/devices/{ref}", operationID: "deleteDevice", serve: (*Handler).serveDeviceDelete},
+		{method: http.MethodDelete, path: "/v1/devices/{ref}/preview", operationID: "previewDeleteDevice", serve: (*Handler).serveDeviceDeletePreview},
+		{method: http.MethodPost, path: "/v1/devices/{ref}/wol", operationID: "sendDeviceWol", serve: (*Handler).serveDeviceWOL},
+		{method: http.MethodPost, path: "/v1/devices/{ref}/wol/preview", operationID: "previewSendDeviceWol", serve: (*Handler).serveDeviceWOLPreview},
 	}
 }
 

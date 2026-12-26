@@ -143,6 +143,44 @@ func (c *Client) Devices() *Devices { return &Devices{client: c} }
 // Descriptors returns cloned descriptors for all registered operations.
 func (c *Client) Descriptors() []OperationDescriptor { return BaselineDescriptors() }
 
+// TargetGeneration returns the client's fixed target generation identifier.
+func (c *Client) TargetGeneration() string {
+	if c == nil {
+		return ""
+	}
+	return c.generation
+}
+
+// VerifyGroupRef checks syntax and constant-time HMAC tag for a group reference.
+func (c *Client) VerifyGroupRef(raw string) (GroupRef, bool) {
+	if c == nil {
+		return GroupRef{}, false
+	}
+	ref, err := ParseGroupRef(raw)
+	if err != nil {
+		return GroupRef{}, false
+	}
+	if _, _, _, err := decodeGroupRef(c.key, c.generation, ref); err != nil {
+		return GroupRef{}, false
+	}
+	return ref, true
+}
+
+// VerifyDeviceRef checks syntax and constant-time HMAC tag for a device reference.
+func (c *Client) VerifyDeviceRef(raw string) (DeviceRef, bool) {
+	if c == nil {
+		return DeviceRef{}, false
+	}
+	ref, err := ParseDeviceRef(raw)
+	if err != nil {
+		return DeviceRef{}, false
+	}
+	if _, _, err := decodeDeviceRef(c.key, c.generation, ref); err != nil {
+		return DeviceRef{}, false
+	}
+	return ref, true
+}
+
 // AuditSink returns the configured optional write audit callback.
 func (c *Client) AuditSink() AuditSink {
 	if c == nil {

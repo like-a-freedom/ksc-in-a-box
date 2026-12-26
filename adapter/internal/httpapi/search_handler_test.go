@@ -111,7 +111,10 @@ func TestChildNavigationIsUnavailableBeforeKSCDispatch(t *testing.T) {
 	handler := newSearchHTTPTestHandler(t, client, 1<<20)
 	before := len(peer.Calls())
 	path := "/v1/groups/" + root.String() + "/children"
-	assertProblem(t, perform(handler, http.MethodGet, path, bearerCanary), http.StatusNotFound)
+	// W1.3 exposes child navigation; forged references must still fail before KSC dispatch.
+	forged := "grp_c_1_" + base64.RawURLEncoding.EncodeToString(append([]byte(`["42"]`), make([]byte, 32)...))
+	assertProblem(t, perform(handler, http.MethodGet, "/v1/groups/"+forged+"/children", bearerCanary), http.StatusNotFound)
+	_ = path
 	for _, tc := range []struct {
 		name, selector string
 	}{

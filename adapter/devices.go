@@ -73,7 +73,7 @@ func (d *Devices) Search(ctx context.Context, q DeviceQuery) (page DevicePage, r
 	defer finish()
 	authorize := func(resolved *int) error {
 		return c.authorize(searchCtx, Intent{
-			Operation: OpSearchDevices, TargetGeneration: c.generation,
+			Operation: OpSearchDevices, Impact: ImpactRead, TargetGeneration: c.generation,
 			RequestedGroup: new(q.Group), ResolvedGroupID: resolved,
 			Sort: slices.Clone(order), Filter: filter.clone(), Fields: slices.Clone(fields), Limit: limit,
 		})

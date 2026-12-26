@@ -40,16 +40,11 @@ func (c *Client) resolveGroupID(ctx context.Context, budget *kscapi.Budget, trac
 }
 
 func (c *Client) buildGroupView(det kscapi.GroupDetails) (GroupView, error) {
-	ref, err := encodeGroupChildRef(c.key, c.generation, det.ID)
-	if err != nil {
-		return GroupView{}, apiError(ErrInternalError, "could not encode group reference", err)
-	}
 	etag, err := GroupFingerprintETag(det.ParentID, det.Name)
 	if err != nil {
 		return GroupView{}, apiError(ErrInternalError, "could not compute group ETag", err)
 	}
 	view := GroupView{
-		Ref:             ref,
 		Name:            det.Name,
 		ChildGroupCount: det.ChildGroupCount,
 		ChildHostCount:  det.ChildHostCount,
@@ -57,8 +52,21 @@ func (c *Client) buildGroupView(det kscapi.GroupDetails) (GroupView, error) {
 		UpdatedAt:       det.LastUpdate,
 		ETag:            etag.HeaderValue(),
 	}
-	if det.ParentID >= 0 {
+	// Root group 0 (Managed devices) uses grp_1_ root refs, supplied by Get.
+	if det.ID > 0 {
+		ref, err := encodeGroupChildRef(c.key, c.generation, det.ID)
+		if err != nil {
+			return GroupView{}, apiError(ErrInternalError, "could not encode group reference", err)
+		}
+		view.Ref = ref
+	}
+	if det.ParentID > 0 {
 		parentRef, pErr := encodeGroupChildRef(c.key, c.generation, det.ParentID)
+		if pErr == nil {
+			view.ParentRef = &parentRef
+		}
+	} else if det.ParentID == 0 {
+		parentRef, pErr := encodeGroupRootRef(c.key, c.generation, RoleManaged)
 		if pErr == nil {
 			view.ParentRef = &parentRef
 		}

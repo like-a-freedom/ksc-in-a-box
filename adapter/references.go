@@ -60,6 +60,52 @@ func (r GroupRef) IsChild() bool   { return r.isChild }
 func (r DeviceRef) String() string { return r.text }
 func (r DeviceRef) IsZero() bool   { return r.text == "" }
 
+// MarshalJSON encodes GroupRef as its canonical opaque string token.
+func (r GroupRef) MarshalJSON() ([]byte, error) {
+	return json.Marshal(r.text)
+}
+
+// UnmarshalJSON parses a canonical GroupRef string without checking authority.
+func (r *GroupRef) UnmarshalJSON(data []byte) error {
+	var s string
+	if err := json.Unmarshal(data, &s); err != nil {
+		return err
+	}
+	if s == "" {
+		*r = GroupRef{}
+		return nil
+	}
+	parsed, err := ParseGroupRef(s)
+	if err != nil {
+		return err
+	}
+	*r = parsed
+	return nil
+}
+
+// MarshalJSON encodes DeviceRef as its canonical opaque string token.
+func (r DeviceRef) MarshalJSON() ([]byte, error) {
+	return json.Marshal(r.text)
+}
+
+// UnmarshalJSON parses a canonical DeviceRef string without checking authority.
+func (r *DeviceRef) UnmarshalJSON(data []byte) error {
+	var s string
+	if err := json.Unmarshal(data, &s); err != nil {
+		return err
+	}
+	if s == "" {
+		*r = DeviceRef{}
+		return nil
+	}
+	parsed, err := ParseDeviceRef(s)
+	if err != nil {
+		return err
+	}
+	*r = parsed
+	return nil
+}
+
 func (role RootRole) valid() bool { return role == RoleManaged || role == RoleUnassigned }
 
 // ParseGroupRef validates the canonical encoding for either a root group ref

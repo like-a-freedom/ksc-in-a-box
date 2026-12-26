@@ -32,7 +32,7 @@ func (g *Groups) Roots(ctx context.Context) (page RootPage, resultErr error) {
 		return RootPage{}, err
 	}
 	defer finish()
-	if err := c.authorize(opCtx, Intent{Operation: OpListGroupRoots, TargetGeneration: c.generation}); err != nil {
+	if err := c.authorize(opCtx, Intent{Operation: OpListGroupRoots, Impact: ImpactRead, TargetGeneration: c.generation}); err != nil {
 		return RootPage{}, err
 	}
 	traceID := trace.ID
@@ -58,7 +58,7 @@ func (g *Groups) Roots(ctx context.Context) (page RootPage, resultErr error) {
 	items := make([]GroupRoot, 0, len(roots))
 	for _, root := range roots {
 		resolvedID := root.id
-		intent := Intent{Operation: OpListGroupRoots, TargetGeneration: c.generation, ResolvedGroupID: &resolvedID}
+		intent := Intent{Operation: OpListGroupRoots, Impact: ImpactRead, TargetGeneration: c.generation, ResolvedGroupID: &resolvedID}
 		if err := c.authorize(opCtx, intent); err != nil {
 			return RootPage{}, err
 		}

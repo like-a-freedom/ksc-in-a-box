@@ -7,6 +7,46 @@ import (
 	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/telemetry"
 )
 
+// Fingerprint returns the current strong fp1: ETag for ref using the live group ID
+// and display name without exposing raw native group IDs to callers.
+func (d *Devices) Fingerprint(ctx context.Context, ref DeviceRef) (ETag, error) {
+	if d == nil || d.client == nil {
+		return ETag{}, configError("device operations require a configured client", nil)
+	}
+	c := d.client
+	if ctx == nil {
+		return ETag{}, apiError(ErrInvalidRequest, "context is required", nil)
+	}
+	ctx, trace := telemetry.Operation(ctx)
+	opCtx, finish, err := c.begin(ctx)
+	if err != nil {
+		return ETag{}, err
+	}
+	defer finish()
+	if err := c.authorize(opCtx, Intent{Operation: OpGetDevice, Impact: ImpactRead, TargetGeneration: c.generation, RequestedDevice: new(ref)}); err != nil {
+		return ETag{}, err
+	}
+	host, instance, err := decodeDeviceRef(c.key, c.generation, ref)
+	if err != nil {
+		return ETag{}, err
+	}
+	row, err := c.native.GetHostInfo(opCtx, c.budget(), trace.ID, host, []string{"KLHST_WKS_DN", "KLHST_WKS_GROUPID", "KLHST_INSTANCEID", "KLVSRV_ID"})
+	if err != nil {
+		return ETag{}, upstreamError("could not read device fingerprint", err)
+	}
+	if row.HostName != host || row.InstanceID == nil || *row.InstanceID != instance || row.GroupID == nil || *row.GroupID < 0 || row.VServerID == nil || *row.VServerID != 0 {
+		return ETag{}, apiError(ErrNotFound, "requested resource is unavailable", nil)
+	}
+	if err := c.authorize(opCtx, Intent{Operation: OpGetDevice, Impact: ImpactRead, TargetGeneration: c.generation, RequestedDevice: new(ref), ResolvedGroupID: new(*row.GroupID)}); err != nil {
+		return ETag{}, err
+	}
+	dn := ""
+	if row.DisplayName != nil {
+		dn = *row.DisplayName
+	}
+	return DeviceFingerprintETag(*row.GroupID, dn)
+}
+
 // Update modifies writable metadata attributes on a single device.
 func (d *Devices) Update(ctx context.Context, ref DeviceRef, input DeviceUpdateInput, opts WriteOptions) (out WriteOutcome[Device], resultErr error) {
 	if d == nil || d.client == nil {

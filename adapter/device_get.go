@@ -44,7 +44,7 @@ func (d *Devices) Get(ctx context.Context, ref DeviceRef, fields []DeviceField) 
 	}
 	defer finish()
 	authorize := func(group *int) error {
-		return c.authorize(op, Intent{Operation: OpGetDevice, TargetGeneration: c.generation, RequestedDevice: new(ref), Fields: slices.Clone(fields), ResolvedGroupID: group})
+		return c.authorize(op, Intent{Operation: OpGetDevice, Impact: ImpactRead, TargetGeneration: c.generation, RequestedDevice: new(ref), Fields: slices.Clone(fields), ResolvedGroupID: group})
 	}
 	if err := authorize(nil); err != nil {
 		return device, err

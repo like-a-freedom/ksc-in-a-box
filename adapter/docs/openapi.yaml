@@ -131,6 +131,350 @@ paths:
         '503': {$ref: '#/components/responses/Failure'}
         '504': {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: updateDevice
+      summary: Update writable metadata on one device
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/DeviceRef'}
+        - name: If-Match
+          in: header
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateDeviceRequest'}
+      responses:
+        '200':
+          description: Updated device write outcome
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WriteOutcome'}
+        '400': {$ref: '#/components/responses/Failure'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        '412': {$ref: '#/components/responses/Failure'}
+        '428': {$ref: '#/components/responses/Failure'}
+        '502': {$ref: '#/components/responses/Failure'}
+        '504': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: deleteDevice
+      summary: Delete a device residing in Unassigned group
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/DeviceRef'}
+        - name: If-Match
+          in: header
+          schema: {type: string}
+      responses:
+        '200':
+          description: Deleted device write outcome
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WriteOutcome'}
+        '400': {$ref: '#/components/responses/Failure'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        '409': {$ref: '#/components/responses/Failure'}
+        '412': {$ref: '#/components/responses/Failure'}
+        '428': {$ref: '#/components/responses/Failure'}
+        '502': {$ref: '#/components/responses/Failure'}
+        '504': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/{ref}/preview:
+    patch:
+      operationId: previewUpdateDevice
+      summary: Side-effect-free preview for updateDevice
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/DeviceRef'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateDeviceRequest'}
+      responses:
+        '200':
+          description: Preview outcome
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Preview'}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: previewDeleteDevice
+      summary: Side-effect-free preview for deleteDevice
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/DeviceRef'}
+      responses:
+        '200':
+          description: Preview outcome
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Preview'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/{ref}/wol:
+    post:
+      operationId: sendDeviceWol
+      summary: Send Wake-on-LAN signal to one device
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/DeviceRef'}
+      responses:
+        '202':
+          description: Wake-on-LAN signal accepted
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WriteOutcome'}
+        '400': {$ref: '#/components/responses/Failure'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        '502': {$ref: '#/components/responses/Failure'}
+        '504': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/{ref}/wol/preview:
+    post:
+      operationId: previewSendDeviceWol
+      summary: Side-effect-free preview for sendDeviceWol
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/DeviceRef'}
+      responses:
+        '200':
+          description: Preview outcome
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Preview'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/move:
+    post:
+      operationId: moveDevices
+      summary: Move 1..100 devices into a target group with optional per-ref ETag precheck
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MoveDevicesRequest'}
+      responses:
+        '200':
+          description: Bulk move outcome
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BulkWriteOutcome'}
+        '400': {$ref: '#/components/responses/Failure'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        '412': {$ref: '#/components/responses/Failure'}
+        '502': {$ref: '#/components/responses/Failure'}
+        '504': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/move/preview:
+    post:
+      operationId: previewMoveDevices
+      summary: Side-effect-free preview for moveDevices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MoveDevicesRequest'}
+      responses:
+        '200':
+          description: Preview outcome
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Preview'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups:
+    post:
+      operationId: createGroup
+      summary: Create a child group under a parent group
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateGroupRequest'}
+      responses:
+        '201':
+          description: Created group write outcome with strong fp1 ETag
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WriteOutcome'}
+        '400': {$ref: '#/components/responses/Failure'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        '502': {$ref: '#/components/responses/Failure'}
+        '504': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/preview:
+    post:
+      operationId: previewCreateGroup
+      summary: Side-effect-free preview for createGroup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateGroupRequest'}
+      responses:
+        '200':
+          description: Preview outcome
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Preview'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/{ref}:
+    get:
+      operationId: getGroup
+      summary: Read one group and its strong fp1 ETag
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/GroupAnyRef'}
+      responses:
+        '200':
+          description: Resolved group
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GroupView'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: updateGroup
+      summary: Rename an existing child group
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/GroupAnyRef'}
+        - name: If-Match
+          in: header
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateGroupRequest'}
+      responses:
+        '200':
+          description: Updated group write outcome
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WriteOutcome'}
+        '400': {$ref: '#/components/responses/Failure'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        '412': {$ref: '#/components/responses/Failure'}
+        '428': {$ref: '#/components/responses/Failure'}
+        '502': {$ref: '#/components/responses/Failure'}
+        '504': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: deleteGroup
+      summary: Delete an empty child group via async action runner
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/GroupAnyRef'}
+        - name: If-Match
+          in: header
+          schema: {type: string}
+        - name: Prefer
+          in: header
+          schema: {type: string}
+      responses:
+        '200':
+          description: Deleted group write outcome
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WriteOutcome'}
+        '400': {$ref: '#/components/responses/Failure'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        '409': {$ref: '#/components/responses/Failure'}
+        '412': {$ref: '#/components/responses/Failure'}
+        '428': {$ref: '#/components/responses/Failure'}
+        '502': {$ref: '#/components/responses/Failure'}
+        '504': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/{ref}/preview:
+    patch:
+      operationId: previewUpdateGroup
+      summary: Side-effect-free preview for updateGroup
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/GroupAnyRef'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateGroupRequest'}
+      responses:
+        '200':
+          description: Preview outcome
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Preview'}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: previewDeleteGroup
+      summary: Side-effect-free preview for deleteGroup
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/GroupAnyRef'}
+      responses:
+        '200':
+          description: Preview outcome
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Preview'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/{ref}/children:
+    get:
+      operationId: listGroupChildren
+      summary: List bounded direct child groups
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/GroupAnyRef'}
+      responses:
+        '200':
+          description: Bounded direct child group page
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GroupChildrenPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
 components:
   securitySchemes:
     OperatorToken:
@@ -448,3 +792,92 @@ components:
                   minLength: {type: integer, minimum: 1}
                   maxLength: {type: integer, minimum: 1}
                   pattern: {type: string, minLength: 1}
+    GroupAnyRef:
+      type: string
+      pattern: '^(grp_1_|grp_c_1_)[A-Za-z0-9_-]+$'
+    GroupView:
+      type: object
+      required: [ref, name, etag]
+      properties:
+        ref: {$ref: '#/components/schemas/GroupAnyRef'}
+        parent_ref: {$ref: '#/components/schemas/GroupAnyRef'}
+        name: {type: string}
+        child_group_count: {type: integer, minimum: 0}
+        child_host_count: {type: integer, minimum: 0}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+        etag: {type: string}
+    GroupChildrenPage:
+      type: object
+      required: [items, coverage]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/GroupView'}
+        coverage: {type: string, enum: [complete, partial, unknown]}
+        has_more: {type: boolean}
+        warnings:
+          type: array
+          items: {$ref: '#/components/schemas/EmbeddedDiagnostic'}
+    CreateGroupRequest:
+      type: object
+      additionalProperties: false
+      required: [parent_ref, name]
+      properties:
+        parent_ref: {$ref: '#/components/schemas/GroupAnyRef'}
+        name: {type: string, minLength: 1}
+    UpdateGroupRequest:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1}
+    UpdateDeviceRequest:
+      type: object
+      additionalProperties: false
+      required: [display_name]
+      properties:
+        display_name: {type: string, minLength: 1}
+    MoveDevicesRequest:
+      type: object
+      additionalProperties: false
+      required: [target_group_ref, device_refs]
+      properties:
+        target_group_ref: {$ref: '#/components/schemas/GroupAnyRef'}
+        device_refs:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: {$ref: '#/components/schemas/DeviceRef'}
+        expected_etags:
+          type: object
+          additionalProperties: {type: string}
+    WriteOutcome:
+      type: object
+      required: [operation, outcome, guarantee]
+      properties:
+        operation: {type: string}
+        outcome: {type: string}
+        guarantee: {type: string}
+        etag: {type: string}
+        resource: {type: object}
+    BulkWriteOutcome:
+      type: object
+      required: [operation, outcome, guarantee, targets, counts]
+      properties:
+        operation: {type: string}
+        outcome: {type: string}
+        guarantee: {type: string}
+        targets: {type: array, items: {type: object}}
+        counts: {type: object}
+    Preview:
+      type: object
+      required: [operation, would_be_allowed, blast_radius]
+      properties:
+        operation: {type: string}
+        would_be_allowed: {type: boolean}
+        etag: {type: string}
+        blast_radius: {type: string}
+        affected_count: {type: integer, minimum: 0}
+        risks: {type: array, items: {type: object}}
+        unknowns: {type: array, items: {type: string}}

@@ -140,7 +140,7 @@ func (d *Devices) DescribeFields(ctx context.Context, q FieldQuery) (page FieldP
 	}
 	defer finish()
 	// Authorize the same candidate set even for an unknown name.
-	if err := c.authorize(opCtx, Intent{Operation: OpListDeviceFields, TargetGeneration: c.generation, Fields: deviceFields()}); err != nil {
+	if err := c.authorize(opCtx, Intent{Operation: OpListDeviceFields, Impact: ImpactRead, TargetGeneration: c.generation, Fields: deviceFields()}); err != nil {
 		return page, err
 	}
 	page = FieldPage{Items: make([]FieldDefinition, 0, len(deviceFields())), Coverage: CoverageComplete, HasMore: boolValue(false)}
