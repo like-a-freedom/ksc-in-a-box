@@ -1177,6 +1177,36 @@ paths:
         '415':
           {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
+    post:
+      operationId: previewCreateMoveRule
+      summary: Preview creating a host move rule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: Preview creating a host move rule
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        '405': {$ref: '#/components/responses/WrongMethod'}
+        '422': {$ref: '#/components/responses/Failure'}
+        '429': {$ref: '#/components/responses/Throttled'}
+        '500': {$ref: '#/components/responses/Failure'}
+        '502': {$ref: '#/components/responses/Failure'}
+        '503': {$ref: '#/components/responses/Failure'}
+        '504': {$ref: '#/components/responses/Failure'}
+        '413': {$ref: '#/components/responses/Failure'}
+        '415': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/move-rules/{ref}:
     parameters:
       - name: ref
@@ -3743,6 +3773,12 @@ paths:
         '503': {$ref: '#/components/responses/Failure'}
         '504': {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/info2:
+    parameters:
+      - name: ref
+        in: path
+        required: true
+        schema: {type: string}
     get:
       operationId: getPackageInfo2
       summary: Get installation package details (v2)
@@ -3776,6 +3812,12 @@ paths:
         '504':
           {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/rename:
+    parameters:
+      - name: ref
+        in: path
+        required: true
+        schema: {type: string}
     patch:
       operationId: renamePackage
       summary: Rename an installation package
@@ -6245,37 +6287,6 @@ paths:
         '502': {$ref: '#/components/responses/Failure'}
         '503': {$ref: '#/components/responses/Failure'}
         '504': {$ref: '#/components/responses/Failure'}
-        default: {$ref: '#/components/responses/Failure'}
-  /v1/move-rules/preview:
-    post:
-      operationId: previewCreateMoveRule
-      summary: Preview creating a host move rule
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: {type: object, additionalProperties: true}
-      responses:
-        '200':
-          description: Preview creating a host move rule
-          headers:
-            X-Request-ID: {$ref: '#/components/headers/RequestId'}
-            Cache-Control: {$ref: '#/components/headers/NoStore'}
-          content:
-            application/json:
-              schema: {type: object, additionalProperties: true}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Failure'}
-        '404': {$ref: '#/components/responses/Failure'}
-        '405': {$ref: '#/components/responses/WrongMethod'}
-        '422': {$ref: '#/components/responses/Failure'}
-        '429': {$ref: '#/components/responses/Throttled'}
-        '500': {$ref: '#/components/responses/Failure'}
-        '502': {$ref: '#/components/responses/Failure'}
-        '503': {$ref: '#/components/responses/Failure'}
-        '504': {$ref: '#/components/responses/Failure'}
-        '413': {$ref: '#/components/responses/Failure'}
-        '415': {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
   /v1/move-rules/order:
     post:
@@ -16390,6 +16401,11 @@ paths:
     post:
       operationId: export
       summary: export
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
       responses:
         '200':
           description: export
@@ -16409,6 +16425,8 @@ paths:
         '502': {$ref: '#/components/responses/Failure'}
         '503': {$ref: '#/components/responses/Failure'}
         '504': {$ref: '#/components/responses/Failure'}
+        '413': {$ref: '#/components/responses/Failure'}
+        '415': {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
   /v1/server/migration/cancel_export:
     post:
@@ -16445,6 +16463,11 @@ paths:
     post:
       operationId: import
       summary: import
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
       responses:
         '200':
           description: import
@@ -16464,6 +16487,8 @@ paths:
         '502': {$ref: '#/components/responses/Failure'}
         '503': {$ref: '#/components/responses/Failure'}
         '504': {$ref: '#/components/responses/Failure'}
+        '413': {$ref: '#/components/responses/Failure'}
+        '415': {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
   /v1/server/oauth2/update_clients:
     post:
@@ -19134,6 +19159,11 @@ paths:
     post:
       operationId: recallCommand
       summary: recallCommand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
       responses:
         '200':
           description: recallCommand
@@ -19153,6 +19183,8 @@ paths:
         '502': {$ref: '#/components/responses/Failure'}
         '503': {$ref: '#/components/responses/Failure'}
         '504': {$ref: '#/components/responses/Failure'}
+        '413': {$ref: '#/components/responses/Failure'}
+        '415': {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
   /v1/mobile/devices/get_commands:
     get:
