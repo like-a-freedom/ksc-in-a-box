@@ -36,6 +36,16 @@ func AllDescriptors() []OperationDescriptor {
 // AllDescriptors returns all registered operation descriptors for this client.
 func (c *Client) AllDescriptors() []OperationDescriptor { return AllDescriptors() }
 
+// LookupDescriptor resolves any registered descriptor by its canonical dotted Operation ID.
+func LookupDescriptor(op Operation) (OperationDescriptor, bool) {
+	for _, d := range AllDescriptors() {
+		if d.ID == op {
+			return d, true
+		}
+	}
+	return OperationDescriptor{}, false
+}
+
 // LookupDescriptorByOpenAPIID resolves any registered descriptor by its
 // camelCase OpenAPI operationId.
 func LookupDescriptorByOpenAPIID(openAPIID string) (OperationDescriptor, bool) {

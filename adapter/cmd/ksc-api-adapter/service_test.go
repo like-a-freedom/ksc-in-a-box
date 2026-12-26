@@ -86,3 +86,23 @@ func TestAuthorizeServiceIntentValidatesSortOrder(t *testing.T) {
 		})
 	}
 }
+
+func TestAuthorizeServiceIntentAllowsRegisteredReadsAndBlocksWrites(t *testing.T) {
+	for _, op := range []adapter.Operation{adapter.OpListPackages, adapter.OpGetAssignUasAutomatically, adapter.OpGetDBSize} {
+		if err := authorizeServiceIntent("gen-1", adapter.Intent{Operation: op, Impact: adapter.ImpactRead, TargetGeneration: "gen-1"}); err != nil {
+			t.Errorf("read op %s rejected: %v", op, err)
+		}
+	}
+	for _, tc := range []struct {
+		op     adapter.Operation
+		impact adapter.Impact
+	}{
+		{adapter.OpSetAssignUasAutomatically, adapter.ImpactUpdate},
+		{adapter.OpDeletePolicy, adapter.ImpactDestructive},
+		{adapter.OpRunTask, adapter.ImpactExecute},
+	} {
+		if err := authorizeServiceIntent("gen-1", adapter.Intent{Operation: tc.op, Impact: tc.impact, TargetGeneration: "gen-1"}); err == nil {
+			t.Errorf("mutating op %s allowed under read-only service policy", tc.op)
+		}
+	}
+}

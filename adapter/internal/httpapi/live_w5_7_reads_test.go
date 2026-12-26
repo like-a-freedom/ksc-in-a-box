@@ -52,7 +52,9 @@ func TestLiveReadRoutesW5ToW7(t *testing.T) {
 		ReferenceKey:     key,
 		RootCAs:          roots,
 		Authorize:        policy.Authorize,
-		Credentials:      func(context.Context) (adapter.Credentials, error) { return adapter.PasswordCredentials(user, pass), nil },
+		Credentials: func(context.Context) (adapter.Credentials, error) {
+			return adapter.PasswordCredentials(user, pass), nil
+		},
 	})
 	if err != nil {
 		t.Fatal(err)

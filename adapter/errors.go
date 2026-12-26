@@ -96,6 +96,10 @@ const (
 // upstreamError gives direct and HTTP callers the same primary classification.
 // A cleanup failure never replaces a confirmed read or its original error.
 func upstreamError(message string, err error) *Error {
+	var existing *Error
+	if errors.As(err, &existing) && existing != nil {
+		return existing
+	}
 	e := &Error{Code: ErrUpstreamError, Message: message, Err: err}
 	var native *kscapi.TransportError
 	switch {

@@ -130,6 +130,9 @@ func authorizeServiceIntent(targetGeneration string, intent adapter.Intent) erro
 		}
 		return nil
 	default:
+		if desc, ok := adapter.LookupDescriptor(intent.Operation); ok && desc.Impact == adapter.ImpactRead && intent.Impact == adapter.ImpactRead {
+			return nil
+		}
 		return errors.New("operation is outside the configured read-only service policy")
 	}
 }
