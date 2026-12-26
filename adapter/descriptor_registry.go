@@ -23,6 +23,7 @@ func init() {
 	registerDescriptors(W5ClosureDescriptors)
 	registerDescriptors(W6ClosureDescriptors)
 	registerDescriptors(W7ClosureDescriptors)
+	registerDescriptors(W1RemainderDescriptors)
 	registerDescriptors(W5To6Descriptors)
 	registerDescriptors(W7Descriptors)
 }

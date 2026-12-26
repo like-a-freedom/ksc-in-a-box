@@ -2,27 +2,29 @@ package kscapiadapter
 
 // W3 closure canonical dotted Operation IDs.
 const (
-	OpGetExtAudRevision        Operation = "ext_aud.revision.get"
-	OpUpdateExtAudRevisionDesc Operation = "ext_aud.revision.update_desc"
-	OpFinalDeleteExtAud        Operation = "ext_aud.objects.delete"
-	OpCreatePolicy             Operation = "policies.create"
-	OpUpdatePolicy             Operation = "policies.update"
-	OpCopyOrMovePolicy         Operation = "policies.copy_move"
-	OpSetOutbreakPolicies      Operation = "policies.outbreak.set"
-	OpGetPolicyContents        Operation = "policies.contents.get"
-	OpRevertPolicy             Operation = "policies.revert"
-	OpImportPolicy             Operation = "policies.import"
-	OpExportPolicyURI          Operation = "policies.export_uri"
-	OpImportPolicyByURI        Operation = "policies.import_uri"
-	OpGetPolicyProfile         Operation = "policies.profiles.get"
-	OpCreatePolicyProfile      Operation = "policies.profiles.create"
-	OpUpdatePolicyProfile      Operation = "policies.profiles.update"
-	OpRenamePolicyProfile      Operation = "policies.profiles.rename"
-	OpGetPolicyProfileSettings Operation = "policies.profiles.settings.get"
-	OpSetPolicyProfilePriority Operation = "policies.profiles.priorities.set"
-	OpGetEffectiveContents     Operation = "policies.effective_contents.get"
-	OpExportPolicyProfile      Operation = "policies.profiles.export"
-	OpImportPolicyProfile      Operation = "policies.profiles.import"
+	OpGetExtAudRevision          Operation = "ext_aud.revision.get"
+	OpUpdateExtAudRevisionDesc   Operation = "ext_aud.revision.update_desc"
+	OpFinalDeleteExtAud          Operation = "ext_aud.objects.delete"
+	OpCreatePolicy               Operation = "policies.create"
+	OpUpdatePolicy               Operation = "policies.update"
+	OpCopyOrMovePolicy           Operation = "policies.copy_move"
+	OpSetOutbreakPolicies        Operation = "policies.outbreak.set"
+	OpGetPolicyContents          Operation = "policies.contents.get"
+	OpRevertPolicy               Operation = "policies.revert"
+	OpImportPolicy               Operation = "policies.import"
+	OpExportPolicyURI            Operation = "policies.export_uri"
+	OpImportPolicyByURI          Operation = "policies.import_uri"
+	OpGetPolicyProfile           Operation = "policies.profiles.get"
+	OpCreatePolicyProfile        Operation = "policies.profiles.create"
+	OpUpdatePolicyProfile        Operation = "policies.profiles.update"
+	OpRenamePolicyProfile        Operation = "policies.profiles.rename"
+	OpGetPolicyProfileSettings   Operation = "policies.profiles.settings.get"
+	OpSetPolicyProfilePriority   Operation = "policies.profiles.priorities.set"
+	OpGetEffectiveContents       Operation = "policies.effective_contents.get"
+	OpExportPolicyProfile        Operation = "policies.profiles.export"
+	OpImportPolicyProfile        Operation = "policies.profiles.import"
+	OpExportPolicyBlob           Operation = "policies.export"
+	OpGetPolicyProfilePriorities Operation = "policies.profiles.priorities.get"
 )
 
 // W3ClosureDescriptors returns descriptors for W3 closure methods.
@@ -49,6 +51,8 @@ func W3ClosureDescriptors() []OperationDescriptor {
 		readDesc(OpGetEffectiveContents, "getEffectivePolicyContents", "PolicyProfiles.GetEffectivePolicyContents"),
 		readDesc(OpExportPolicyProfile, "exportPolicyProfile", "PolicyProfiles.ExportProfile"),
 		updateDesc(OpImportPolicyProfile, "importPolicyProfile", BlastRadiusGroupSubtree, "PolicyProfiles.ImportProfile"),
+		readDesc(OpExportPolicyBlob, "exportPolicy", "Policy.ExportPolicy"),
+		readDesc(OpGetPolicyProfilePriorities, "getPolicyProfilePriorities", "PolicyProfiles.GetPriorities"),
 	}
 	out := make([]OperationDescriptor, len(raw))
 	for i, d := range raw {

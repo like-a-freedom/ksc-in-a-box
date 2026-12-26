@@ -871,6 +871,17 @@ paths:
       responses:
         '200': {description: Observed app list}
         default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: setObservedApps
+      summary: Set observed applications
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Set observed applications}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/inventory/competitor-inis:
     get:
       operationId: listCompetitorInis
@@ -885,12 +896,34 @@ paths:
       responses:
         '200': {description: Processing rules}
         default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: setProcessingRules
+      summary: Set hardware processing rules
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Set hardware processing rules}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/inventory/hardware/columns:
     get:
       operationId: listHardwareInventoryColumns
       summary: List hardware inventory dynamic columns
       responses:
         '200': {description: Dynamic columns}
+        default: {$ref: '#/components/responses/Failure'}
+    post:
+      operationId: addDynColumn
+      summary: Add dynamic column
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Add dynamic column}
         default: {$ref: '#/components/responses/Failure'}
   /v1/devices/{ref}/inventory/products:
     get:
@@ -2141,6 +2174,30 @@ paths:
       responses:
         '200': {description: Read one hardware inventory object}
         default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: setHWInvObject
+      summary: Set hardware inventory object
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Set hardware inventory object}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: delHWInvObject
+      summary: Delete hardware inventory object
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Delete hardware inventory object}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/tasks/statistics/request:
     post:
       operationId: requestTaskStatistics
@@ -2449,6 +2506,13 @@ paths:
       responses:
         '200': {description: Export policy to URI}
         default: {$ref: '#/components/responses/Failure'}
+    get:
+      operationId: exportPolicy
+      summary: Export policy blob
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Export policy blob}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/policies/import-uri:
     post:
       operationId: importPolicyByUri
@@ -2527,6 +2591,13 @@ paths:
             schema: {type: object, additionalProperties: true}
       responses:
         '200': {description: Set policy profile priorities}
+        default: {$ref: '#/components/responses/Failure'}
+    get:
+      operationId: getPolicyProfilePriorities
+      summary: Read profile priorities
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read profile priorities}
         default: {$ref: '#/components/responses/Failure'}
   /v1/policies/{ref}/effective-contents:
     get:
@@ -6606,6 +6677,516 @@ paths:
       summary: getHostsUmdmInfo
       responses:
         '200': {description: getHostsUmdmInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/ad/ous/{ref}/computer:
+    get:
+      operationId: getChildComputer
+      summary: getChildComputer
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: getChildComputer}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/super-id:
+    get:
+      operationId: groupIdSuper
+      summary: groupIdSuper
+      responses:
+        '200': {description: groupIdSuper}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/{ref}/info:
+    get:
+      operationId: getGroupInfo
+      summary: getGroupInfo
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: getGroupInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/{ref}/subgroups:
+    get:
+      operationId: getSubgroups
+      summary: getSubgroups
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: getSubgroups}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/resolve:
+    post:
+      operationId: getGroupId
+      summary: getGroupId
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: getGroupId}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/move-hosts:
+    post:
+      operationId: moveHostsFromGroupToGroup
+      summary: moveHostsFromGroupToGroup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: moveHostsFromGroupToGroup}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/resolve-move:
+    post:
+      operationId: resolveAndMoveToGroup
+      summary: resolveAndMoveToGroup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: resolveAndMoveToGroup}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/domains:
+    get:
+      operationId: getDomains
+      summary: getDomains
+      responses:
+        '200': {description: getDomains}
+        default: {$ref: '#/components/responses/Failure'}
+    post:
+      operationId: addDomain
+      summary: addDomain
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: addDomain}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: delDomain
+      summary: delDomain
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: delDomain}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/domain-hosts:
+    get:
+      operationId: getDomainHosts
+      summary: getDomainHosts
+      responses:
+        '200': {description: getDomainHosts}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/restart-scanning:
+    post:
+      operationId: restartNetworkScanning
+      summary: restartNetworkScanning
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: restartNetworkScanning}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices:
+    post:
+      operationId: addHost
+      summary: addHost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: addHost}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/multiple:
+    patch:
+      operationId: updateHostsMultiple
+      summary: updateHostsMultiple
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: updateHostsMultiple}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/{ref}/host:
+    delete:
+      operationId: removeHost
+      summary: removeHost
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: removeHost}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/search-async:
+    post:
+      operationId: findHostsAsync
+      summary: findHostsAsync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: findHostsAsync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/search-async/cancel:
+    post:
+      operationId: findHostsAsyncCancel
+      summary: findHostsAsyncCancel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: findHostsAsyncCancel}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/{ref}/zero-virus-count:
+    post:
+      operationId: zeroVirusCountForGroup
+      summary: zeroVirusCountForGroup
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: zeroVirusCountForGroup}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/zero-virus-count:
+    post:
+      operationId: zeroVirusCountForHosts
+      summary: zeroVirusCountForHosts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: zeroVirusCountForHosts}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/sync:
+    post:
+      operationId: addHostsForSync
+      summary: addHostsForSync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: addHostsForSync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/{ref}/sync-hosts:
+    post:
+      operationId: addGroupHostsForSync
+      summary: addGroupHostsForSync
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: addGroupHostsForSync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/{ref}/products:
+    get:
+      operationId: getHostProducts
+      summary: getHostProducts
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: getHostProducts}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/{ref}/settings:
+    get:
+      operationId: groupSettingsRead
+      summary: sS_Read
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: sS_Read}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: groupSettingsWrite
+      summary: sS_Write
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: sS_Write}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/{ref}/settings/sections:
+    post:
+      operationId: groupSettingsCreateSection
+      summary: sS_CreateSection
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: sS_CreateSection}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: groupSettingsDeleteSection
+      summary: sS_DeleteSection
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: sS_DeleteSection}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/{ref}/settings/names:
+    get:
+      operationId: groupSettingsGetNames
+      summary: sS_GetNames
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: sS_GetNames}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/runtime-info:
+    post:
+      operationId: getRunTimeInfo
+      summary: getRunTimeInfo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: getRunTimeInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/static-info:
+    get:
+      operationId: getStaticInfo
+      summary: getStaticInfo
+      responses:
+        '200': {description: getStaticInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/next-mode:
+    post:
+      operationId: setNextMode
+      summary: setNextMode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setNextMode}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/{ref}/hostfixes/product:
+    get:
+      operationId: getHostfixesForProductOnHost
+      summary: getHostfixesForProductOnHost
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: getHostfixesForProductOnHost}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/hostfixes:
+    get:
+      operationId: getAllHostfixes
+      summary: getAllHostfixes
+      responses:
+        '200': {description: getAllHostfixes}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/groups/users/find:
+    post:
+      operationId: findUsers
+      summary: findUsers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: findUsers}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/{ref}/loc-info:
+    patch:
+      operationId: setLocInfo
+      summary: setLocInfo
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setLocInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/{ref}/host-tasks:
+    get:
+      operationId: getHostTasks
+      summary: getHostTasks
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: getHostTasks}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/{ref}/components:
+    get:
+      operationId: getComponentsForProductOnHost
+      summary: getComponentsForProductOnHost
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: getComponentsForProductOnHost}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/instance-stats:
+    post:
+      operationId: getInstanceStatistics
+      summary: getInstanceStatistics
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: getInstanceStatistics}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/hardware/objects:
+    post:
+      operationId: addHWInvObject
+      summary: addHWInvObject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: addHWInvObject}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/hardware/objects/{ref}/write-off:
+    post:
+      operationId: setWriteOffFlag
+      summary: setWriteOffFlag
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setWriteOffFlag}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/hardware/export/cancel:
+    post:
+      operationId: exportHWInvStorageCancel
+      summary: exportHWInvStorageCancel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: exportHWInvStorageCancel}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/hardware/import:
+    post:
+      operationId: importHWInvStorage2
+      summary: importHWInvStorage2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: importHWInvStorage2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/hardware/import/cancel:
+    post:
+      operationId: importHWInvStorageCancel
+      summary: importHWInvStorageCancel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: importHWInvStorageCancel}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/hardware/objects/delete-many:
+    post:
+      operationId: delHWInvObject2
+      summary: delHWInvObject2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: delHWInvObject2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/hardware/objects/{ref}/corp:
+    post:
+      operationId: setCorpFlag2
+      summary: setCorpFlag2
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setCorpFlag2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/hardware/objects/{ref}/write-off2:
+    post:
+      operationId: setWriteOffFlag2
+      summary: setWriteOffFlag2
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setWriteOffFlag2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/hardware/columns/{ref}:
+    delete:
+      operationId: delDynColumn
+      summary: delDynColumn
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: delDynColumn}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/uninstalled-apps/delete:
+    post:
+      operationId: deleteUninstalledApps
+      summary: deleteUninstalledApps
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: deleteUninstalledApps}
         default: {$ref: '#/components/responses/Failure'}
 components:
   securitySchemes:

@@ -231,3 +231,29 @@ func (p *Policies) ImportProfile(ctx context.Context, policyID int64, data []byt
 	}
 	return out, nil
 }
+
+func (p *Policies) Export(ctx context.Context, policyID int64) ([]byte, error) {
+	var out []byte
+	err := p.client.runExtOp(ctx, OpExportPolicyBlob, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		var rerr error
+		out, rerr = p.client.native.ExportPolicy(ctx, b, policyID)
+		return rerr
+	})
+	if err != nil {
+		return nil, upstreamError("could not export policy", err)
+	}
+	return out, nil
+}
+
+func (p *Policies) ProfilePriorities(ctx context.Context, policyID, revision int64) ([]string, error) {
+	var out []string
+	err := p.client.runExtOp(ctx, OpGetPolicyProfilePriorities, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		var rerr error
+		out, rerr = p.client.native.GetPolicyProfilePriorities(ctx, b, policyID, revision)
+		return rerr
+	})
+	if err != nil {
+		return nil, upstreamError("could not read profile priorities", err)
+	}
+	return out, nil
+}

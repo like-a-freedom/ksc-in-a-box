@@ -25,6 +25,7 @@ func init() {
 	registerMethodPolicies(w5DeliveryMethodPolicies())
 	registerMethodPolicies(w6AccessTopoMethodPolicies())
 	registerMethodPolicies(w7ServerMethodPolicies())
+	registerMethodPolicies(w1RemainderMethodPolicies())
 }
 
 // registerMethodPolicies inserts method policies into the transport allowlist.

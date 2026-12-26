@@ -21,6 +21,8 @@ func w3ClosureRoutes() []route {
 		{method: http.MethodPost, path: "/v1/policies/{ref}/revert", operationID: "revertPolicy", serve: (*Handler).servePolicyRevert},
 		{method: http.MethodPost, path: "/v1/policies/import", operationID: "importPolicy", serve: (*Handler).servePolicyImport},
 		{method: http.MethodGet, path: "/v1/policies/{ref}/export-uri", operationID: "exportPolicyUri", serve: (*Handler).servePolicyExportURI},
+		{method: http.MethodGet, path: "/v1/policies/{ref}/export", operationID: "exportPolicy", serve: (*Handler).servePolicyExport},
+		{method: http.MethodGet, path: "/v1/policies/{ref}/profiles/priorities", operationID: "getPolicyProfilePriorities", serve: (*Handler).servePolicyProfilePrioritiesGet},
 		{method: http.MethodPost, path: "/v1/policies/import-uri", operationID: "importPolicyByUri", serve: (*Handler).servePolicyImportURI},
 		{method: http.MethodGet, path: "/v1/policies/{ref}/profiles/{name}", operationID: "getPolicyProfile", serve: (*Handler).servePolicyProfileGet},
 		{method: http.MethodPost, path: "/v1/policies/{ref}/profiles", operationID: "createPolicyProfile", serve: (*Handler).servePolicyProfileCreate},
@@ -570,5 +572,33 @@ func (h *Handler) serveExtAudFinalDelete(w *responseWriter, r *http.Request, req
 			return nil, 0, err
 		}
 		return map[string]any{"deleted": len(objects)}, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) servePolicyExport(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/policies/{ref}/export", r.URL.Path)
+	id, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+		blob, err := h.client.Policies().Export(ctx, int64(id))
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"size_bytes": len(blob), "data_base64": base64.StdEncoding.EncodeToString(blob)}, nil
+	})
+}
+
+func (h *Handler) servePolicyProfilePrioritiesGet(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/policies/{ref}/profiles/priorities", r.URL.Path)
+	id, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Policies().ProfilePriorities(ctx, int64(id), 0)
 	})
 }
