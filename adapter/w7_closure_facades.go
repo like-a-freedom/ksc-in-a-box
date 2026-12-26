@@ -390,7 +390,7 @@ func (s *Server) W7IWebSrvSettingsSetCustomPkgHttpFqdnGeneric(ctx context.Contex
 
 func (s *Server) W7KeyService2ExportDpeKeysGeneric(ctx context.Context, params map[string]any) (jsontext.Value, error) {
 	var out jsontext.Value
-	err := s.client.runExtOp(ctx, OpW7KeyService2ExportDpeKeys, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	err := s.client.runExtOp(ctx, OpW7KeyService2ExportDpeKeys, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = s.client.native.W7KeyService2ExportDpeKeys(ctx, b, params)
 		return rerr
@@ -409,7 +409,7 @@ func (s *Server) W7KeyService2ImportDpeKeysGeneric(ctx context.Context, params m
 
 func (s *Server) W7KsnInternalVerifyNKsnSettingsGeneric(ctx context.Context, params map[string]any) (jsontext.Value, error) {
 	var out jsontext.Value
-	err := s.client.runExtOp(ctx, OpW7KsnInternalVerifyNKsnSettings, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	err := s.client.runExtOp(ctx, OpW7KsnInternalVerifyNKsnSettings, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = s.client.native.W7KsnInternalVerifyNKsnSettings(ctx, b, params)
 		return rerr
@@ -454,7 +454,7 @@ func (s *Server) W7KsnInternalSendKsnStatisticsGeneric(ctx context.Context, para
 
 func (s *Server) W7KsnInternalVerifyKpsnConfigLocGeneric(ctx context.Context, params map[string]any) (jsontext.Value, error) {
 	var out jsontext.Value
-	err := s.client.runExtOp(ctx, OpW7KsnInternalVerifyKpsnConfigLoc, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	err := s.client.runExtOp(ctx, OpW7KsnInternalVerifyKpsnConfigLoc, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = s.client.native.W7KsnInternalVerifyKpsnConfigLoc(ctx, b, params)
 		return rerr

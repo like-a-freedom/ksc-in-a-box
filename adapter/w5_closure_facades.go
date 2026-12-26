@@ -251,7 +251,7 @@ func (d *Delivery) SetPackageLicenseKey(ctx context.Context, packageID int64, ke
 
 func (d *Delivery) ReadPkgCfgFile(ctx context.Context, packageID int64, fileName string) ([]byte, error) {
 	var out []byte
-	err := d.client.runExtOp(ctx, OpW5PackagesReadPkgCfgFile, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	err := d.client.runExtOp(ctx, OpW5PackagesReadPkgCfgFile, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = d.client.native.ReadPkgCfgFile(ctx, b, packageID, fileName)
 		return rerr
@@ -270,7 +270,7 @@ func (d *Delivery) WritePkgCfgFile(ctx context.Context, packageID int64, fileNam
 
 func (d *Delivery) ReadKpdFile(ctx context.Context, packageID int64) ([]byte, error) {
 	var out []byte
-	err := d.client.runExtOp(ctx, OpW5PackagesReadKpdFile, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	err := d.client.runExtOp(ctx, OpW5PackagesReadKpdFile, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = d.client.native.ReadKpdFile(ctx, b, packageID)
 		return rerr
@@ -512,7 +512,7 @@ func (d *Delivery) GetPackageInfo3(ctx context.Context, packageID int64) (map[st
 
 func (d *Delivery) PackageSSRead(ctx context.Context, storageDescr, name, version, section string, timeoutMsec int) (map[string]jsontext.Value, error) {
 	var out map[string]jsontext.Value
-	err := d.client.runExtOp(ctx, OpW5PackagesSS_Read, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	err := d.client.runExtOp(ctx, OpW5PackagesSS_Read, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = d.client.native.PackageSSRead(ctx, b, storageDescr, name, version, section, timeoutMsec)
 		return rerr
@@ -537,7 +537,7 @@ func (d *Delivery) PackageSSSectionOperation(ctx context.Context, storageDescr, 
 
 func (d *Delivery) PackageSSGetNames(ctx context.Context, storageDescr, name, version string, timeoutMsec int) ([]string, error) {
 	var out []string
-	err := d.client.runExtOp(ctx, OpW5PackagesSS_GetNames, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	err := d.client.runExtOp(ctx, OpW5PackagesSS_GetNames, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = d.client.native.PackageSSGetNames(ctx, b, storageDescr, name, version, timeoutMsec)
 		return rerr
@@ -1085,7 +1085,7 @@ func (l *Licensing) IsPCloudKey2(ctx context.Context, keyInfo map[string]any) (b
 
 func (l *Licensing) AcquireKeysForProductOnHost(ctx context.Context, hostName, product, version string) (HostProductKeys, error) {
 	var out HostProductKeys
-	err := l.client.runExtOp(ctx, OpW5LicenseInfoSyncAcquireKeysForProductOnHost, ImpactExecute, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	err := l.client.runExtOp(ctx, OpW5LicenseInfoSyncAcquireKeysForProductOnHost, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = l.client.native.AcquireKeysForProductOnHost(ctx, b, hostName, product, version)
 		return rerr
@@ -1098,7 +1098,7 @@ func (l *Licensing) AcquireKeysForProductOnHost(ctx context.Context, hostName, p
 
 func (l *Licensing) AcquireKeysForProductOnHost2(ctx context.Context, hostName, product, version string) (HostProductKeys, error) {
 	var out HostProductKeys
-	err := l.client.runExtOp(ctx, OpW5LicenseInfoSyncAcquireKeysForProductOnHost2, ImpactExecute, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	err := l.client.runExtOp(ctx, OpW5LicenseInfoSyncAcquireKeysForProductOnHost2, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = l.client.native.AcquireKeysForProductOnHost2(ctx, b, hostName, product, version)
 		return rerr

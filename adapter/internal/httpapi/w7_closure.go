@@ -54,9 +54,9 @@ func w7ClosureRoutes() []route {
 		{method: http.MethodGet, path: "/v1/server/ksn/get_n_ksn_eulas", operationID: "getNKsnEulas", serve: (*Handler).serveW7W7KsnInternalGetNKsnEulasGeneric},
 		{method: http.MethodPost, path: "/v1/server/ksn/send_ksn_statistics", operationID: "sendKsnStatistics", serve: (*Handler).serveW7W7KsnInternalSendKsnStatisticsGeneric},
 		{method: http.MethodGet, path: "/v1/server/ksn/verify_kpsn_config_loc", operationID: "verifyKpsnConfigLoc", serve: (*Handler).serveW7W7KsnInternalVerifyKpsnConfigLocGeneric},
-		{method: http.MethodGet, path: "/v1/server/migration/export", operationID: "export", serve: (*Handler).serveW7W7MigrationDataExportGeneric},
+		{method: http.MethodPost, path: "/v1/server/migration/export", operationID: "export", serve: (*Handler).serveW7W7MigrationDataExportGeneric},
 		{method: http.MethodPost, path: "/v1/server/migration/cancel_export", operationID: "cancelExport", serve: (*Handler).serveW7W7MigrationDataCancelExportGeneric},
-		{method: http.MethodGet, path: "/v1/server/migration/import", operationID: "import", serve: (*Handler).serveW7W7MigrationDataImportGeneric},
+		{method: http.MethodPost, path: "/v1/server/migration/import", operationID: "import", serve: (*Handler).serveW7W7MigrationDataImportGeneric},
 		{method: http.MethodPost, path: "/v1/server/oauth2/update_clients", operationID: "updateClients", serve: (*Handler).serveW7W7OAuth2UpdateClientsGeneric},
 		{method: http.MethodDelete, path: "/v1/server/oauth2/delete_clients", operationID: "deleteClients", serve: (*Handler).serveW7W7OAuth2DeleteClientsGeneric},
 		{method: http.MethodGet, path: "/v1/server/oauth2/get_new_clients", operationID: "getNewClients", serve: (*Handler).serveW7W7OAuth2GetNewClientsGeneric},
@@ -153,7 +153,7 @@ func w7ClosureRoutes() []route {
 		{method: http.MethodGet, path: "/v1/mobile/devices/get_enrollment_package_file_data", operationID: "getEnrollmentPackageFileData", serve: (*Handler).serveW7W7UserDevicesGetEnrollmentPackageFileDataGeneric},
 		{method: http.MethodPost, path: "/v1/mobile/devices/post_command", operationID: "postCommand", serve: (*Handler).serveW7W7UserDevicesPostCommandGeneric},
 		{method: http.MethodPost, path: "/v1/mobile/devices/post_command2", operationID: "postCommand2", serve: (*Handler).serveW7W7UserDevicesPostCommand2Generic},
-		{method: http.MethodGet, path: "/v1/mobile/devices/recall_command", operationID: "recallCommand", serve: (*Handler).serveW7W7UserDevicesRecallCommandGeneric},
+		{method: http.MethodPost, path: "/v1/mobile/devices/recall_command", operationID: "recallCommand", serve: (*Handler).serveW7W7UserDevicesRecallCommandGeneric},
 		{method: http.MethodGet, path: "/v1/mobile/devices/get_commands", operationID: "getCommands", serve: (*Handler).serveW7W7UserDevicesGetCommandsGeneric},
 		{method: http.MethodGet, path: "/v1/mobile/devices/get_commands_all", operationID: "getCommandsAll", serve: (*Handler).serveW7W7UserDevicesGetCommandsAllGeneric},
 		{method: http.MethodDelete, path: "/v1/mobile/devices/delete_command", operationID: "deleteCommand", serve: (*Handler).serveW7W7UserDevicesDeleteCommandGeneric},
@@ -854,13 +854,19 @@ func (h *Handler) serveW7W7KsnInternalVerifyKpsnConfigLocGeneric(w *responseWrit
 
 func (h *Handler) serveW7W7MigrationDataExportGeneric(w *responseWriter, r *http.Request, requestID string) {
 	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
+	decode := func() bool {
+		if r.ContentLength == 0 {
+			body = map[string]any{}
+			return true
 		}
+		return h.decodeStrictBody(w, r, requestID, &body)
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7MigrationDataExportGeneric(ctx, body)
+	h.serveWriteBody(w, r, requestID, "export", decode, func(ctx context.Context) (any, int, error) {
+		out, err := h.client.Server().W7MigrationDataExportGeneric(ctx, body)
+		if err != nil {
+			return nil, 0, err
+		}
+		return out, http.StatusOK, nil
 	})
 }
 
@@ -883,13 +889,19 @@ func (h *Handler) serveW7W7MigrationDataCancelExportGeneric(w *responseWriter, r
 
 func (h *Handler) serveW7W7MigrationDataImportGeneric(w *responseWriter, r *http.Request, requestID string) {
 	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
+	decode := func() bool {
+		if r.ContentLength == 0 {
+			body = map[string]any{}
+			return true
 		}
+		return h.decodeStrictBody(w, r, requestID, &body)
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7MigrationDataImportGeneric(ctx, body)
+	h.serveWriteBody(w, r, requestID, "import", decode, func(ctx context.Context) (any, int, error) {
+		out, err := h.client.Server().W7MigrationDataImportGeneric(ctx, body)
+		if err != nil {
+			return nil, 0, err
+		}
+		return out, http.StatusOK, nil
 	})
 }
 
@@ -2257,13 +2269,19 @@ func (h *Handler) serveW7W7UserDevicesPostCommand2Generic(w *responseWriter, r *
 
 func (h *Handler) serveW7W7UserDevicesRecallCommandGeneric(w *responseWriter, r *http.Request, requestID string) {
 	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
+	decode := func() bool {
+		if r.ContentLength == 0 {
+			body = map[string]any{}
+			return true
 		}
+		return h.decodeStrictBody(w, r, requestID, &body)
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesRecallCommandGeneric(ctx, body)
+	h.serveWriteBody(w, r, requestID, "recallCommand", decode, func(ctx context.Context) (any, int, error) {
+		out, err := h.client.Mobile().W7UserDevicesRecallCommandGeneric(ctx, body)
+		if err != nil {
+			return nil, 0, err
+		}
+		return out, http.StatusOK, nil
 	})
 }
 

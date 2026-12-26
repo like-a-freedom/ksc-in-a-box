@@ -1,11 +1,14 @@
 package httpapi
 
 import (
+	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"testing"
+
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func TestBusinessRoutesMatchOpenAPIOperationIDs(t *testing.T) {
@@ -31,5 +34,24 @@ func TestBusinessRoutesMatchOpenAPIOperationIDs(t *testing.T) {
 
 	if !slices.Equal(routeIDs, specIDs) {
 		t.Fatalf("businessRoutes operationIds != openapi.yaml operationIds\nroutes: %v\nspec:   %v", routeIDs, specIDs)
+	}
+}
+
+// TestGetRoutesHaveReadImpact guards the read-only service mode contract:
+// every GET business route must resolve to a descriptor with ImpactRead,
+// otherwise a read-only CapabilityPolicy would wrongly reject a safe read
+// with 403. Preview routes (no descriptor) are exempt.
+func TestGetRoutesHaveReadImpact(t *testing.T) {
+	for _, r := range businessRoutes() {
+		if r.method != http.MethodGet {
+			continue
+		}
+		desc, ok := adapter.LookupDescriptorByOpenAPIID(r.operationID)
+		if !ok {
+			continue
+		}
+		if desc.Impact != adapter.ImpactRead {
+			t.Errorf("GET %s (%s) has impact %s, want read", r.path, r.operationID, desc.Impact)
+		}
 	}
 }

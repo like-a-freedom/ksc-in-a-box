@@ -16301,7 +16301,7 @@ paths:
         '504': {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
   /v1/server/migration/export:
-    get:
+    post:
       operationId: export
       summary: export
       responses:
@@ -16356,7 +16356,7 @@ paths:
         '415': {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
   /v1/server/migration/import:
-    get:
+    post:
       operationId: import
       summary: import
       responses:
@@ -19045,7 +19045,7 @@ paths:
         '415': {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
   /v1/mobile/devices/recall_command:
-    get:
+    post:
       operationId: recallCommand
       summary: recallCommand
       responses:

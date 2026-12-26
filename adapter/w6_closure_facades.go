@@ -232,7 +232,7 @@ func (a *Access) SavePerUserData(ctx context.Context, userData map[string]any) e
 
 func (a *Access) LoadPerUserData(ctx context.Context) (map[string]jsontext.Value, error) {
 	var out map[string]jsontext.Value
-	err := a.client.runExtOp(ctx, OpW6SecurityPolicyLoadPerUserData, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	err := a.client.runExtOp(ctx, OpW6SecurityPolicyLoadPerUserData, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = a.client.native.LoadPerUserData(ctx, b)
 		return rerr
@@ -251,7 +251,7 @@ func (a *Access) SavePerUserData2(ctx context.Context, userID int, binUserID str
 
 func (a *Access) LoadPerUserData2(ctx context.Context, userID int, binUserID string, vserverID int) (map[string]jsontext.Value, error) {
 	var out map[string]jsontext.Value
-	err := a.client.runExtOp(ctx, OpW6SecurityPolicyLoadPerUserData2, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	err := a.client.runExtOp(ctx, OpW6SecurityPolicyLoadPerUserData2, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = a.client.native.LoadPerUserData2(ctx, b, userID, binUserID, vserverID)
 		return rerr
