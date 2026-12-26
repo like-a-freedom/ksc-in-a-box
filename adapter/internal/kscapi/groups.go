@@ -208,14 +208,13 @@ func (c *Client) UpdateGroup(ctx context.Context, budget *Budget, traceID [16]by
 	return err
 }
 
-// RemoveGroup deletes an empty group using live-verified nGroup and nFlags=1,
-// polling strActionGuid via runner. Non-empty groups return ErrGroupNotEmpty.
-func (c *Client) RemoveGroup(ctx context.Context, budget *Budget, traceID [16]byte, runner *AsyncActionRunner, groupID int) error {
-	if groupID < 0 || runner == nil {
-		return transportErr(MethodRemoveGroup, "validation", true, ErrMalformedResponse)
+// StartRemoveGroup initiates HostGroup.RemoveGroup and returns the action GUID
+// and owning session ID so callers can release the ordinary gate before polling.
+func (c *Client) StartRemoveGroup(ctx context.Context, budget *Budget, traceID [16]byte, groupID int) (actionGUID, sessionID string, err error) {
+	if groupID < 0 {
+		return "", "", transportErr(MethodRemoveGroup, "validation", true, ErrMalformedResponse)
 	}
-	var actionGUID string
-	_, err := c.call(ctx, budget, traceID, rpcRequest{
+	_, err = c.call(ctx, budget, traceID, rpcRequest{
 		method:       MethodRemoveGroup,
 		replayUnsafe: true,
 		payload: map[string]any{
@@ -232,9 +231,28 @@ func (c *Client) RemoveGroup(ctx context.Context, budget *Budget, traceID [16]by
 		},
 	})
 	if err != nil {
+		return "", "", err
+	}
+	return actionGUID, c.sessionID, nil
+}
+
+// IsGroupNotEmptyState reports whether finalized RemoveGroup pStateData carries
+// KSC KLBLAG_ERROR_CODE 1219 ("Directory not empty").
+func IsGroupNotEmptyState(raw jsontext.Value) bool {
+	return isGroupNotEmptyState(raw)
+}
+
+// RemoveGroup deletes an empty group using live-verified nGroup and nFlags=1,
+// polling strActionGuid via runner. Non-empty groups return ErrGroupNotEmpty.
+func (c *Client) RemoveGroup(ctx context.Context, budget *Budget, traceID [16]byte, runner *AsyncActionRunner, groupID int) error {
+	if groupID < 0 || runner == nil {
+		return transportErr(MethodRemoveGroup, "validation", true, ErrMalformedResponse)
+	}
+	actionGUID, sessionID, err := c.StartRemoveGroup(ctx, budget, traceID, groupID)
+	if err != nil {
 		return err
 	}
-	res, err := runner.Poll(ctx, c.sessionID, actionGUID, nil)
+	res, err := runner.Poll(ctx, sessionID, actionGUID, nil)
 	if err != nil {
 		return err
 	}

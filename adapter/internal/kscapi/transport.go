@@ -96,6 +96,16 @@ func NewClient(cfg TransportConfig) (*Client, error) {
 	}, nil
 }
 
+// NewAsyncActionRunner returns an isolated single-connection action poller
+// targeting the client's verified KSC origin and trust roots.
+func (c *Client) NewAsyncActionRunner() *AsyncActionRunner {
+	return NewAsyncActionRunner(AsyncActionConfig{
+		Endpoint:       c.endpoint,
+		RootCAs:        c.cfg.RootCAs,
+		CleanupTimeout: c.cfg.CleanupTimeout,
+	})
+}
+
 // call starts or reuses a session only before an accessor has been acquired.
 // Only explicit scalar and metadata reads may be replayed after expiry.
 func (c *Client) call(ctx context.Context, budget *Budget, traceID [16]byte, rpc rpcRequest) (rpcResult, error) {

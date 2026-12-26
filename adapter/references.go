@@ -37,15 +37,18 @@ func (k ReferenceKey) GoString() string { return "[REDACTED]" }
 
 const (
 	groupPrefix        = "grp_1_"
+	childGroupPrefix   = "grp_c_1_"
 	devicePrefix       = "dev_1_"
 	maxReferenceLength = 1024
 )
 
-// GroupRef is an immutable reference to a root role. Parsing checks syntax.
-// Only a client with the configured key and generation can verify its tag.
+// GroupRef is an immutable reference to a root role or child group ID. Parsing
+// checks syntax. Only a client with the configured key and generation can verify its tag.
 type GroupRef struct {
-	text string
-	role RootRole
+	text    string
+	role    RootRole
+	childID int
+	isChild bool
 }
 
 // DeviceRef identifies a device record by its host key and agent ID.
@@ -53,13 +56,26 @@ type DeviceRef struct{ text string }
 
 func (r GroupRef) String() string  { return r.text }
 func (r GroupRef) IsZero() bool    { return r.text == "" }
+func (r GroupRef) IsChild() bool   { return r.isChild }
 func (r DeviceRef) String() string { return r.text }
 func (r DeviceRef) IsZero() bool   { return r.text == "" }
 
 func (role RootRole) valid() bool { return role == RoleManaged || role == RoleUnassigned }
 
-// ParseGroupRef validates the canonical encoding without checking authority.
+// ParseGroupRef validates the canonical encoding for either a root group ref
+// (grp_1_) or a child group ref (grp_c_1_) without checking authority.
 func ParseGroupRef(s string) (GroupRef, error) {
+	if strings.HasPrefix(s, childGroupPrefix) {
+		selector, err := parseReference(s, childGroupPrefix, 1)
+		if err != nil {
+			return GroupRef{}, err
+		}
+		id, err := strconv.Atoi(selector[0])
+		if err != nil || id <= 0 || strconv.Itoa(id) != selector[0] {
+			return GroupRef{}, invalidReference()
+		}
+		return GroupRef{text: s, childID: id, isChild: true}, nil
+	}
 	selector, err := parseReference(s, groupPrefix, 1)
 	if err != nil {
 		return GroupRef{}, err
@@ -118,6 +134,35 @@ func encodeGroupRootRef(key ReferenceKey, generation string, role RootRole) (Gro
 		return GroupRef{}, err
 	}
 	return GroupRef{text: value, role: role}, nil
+}
+
+func encodeGroupChildRef(key ReferenceKey, generation string, id int) (GroupRef, error) {
+	if id <= 0 {
+		return GroupRef{}, invalidReference()
+	}
+	value, err := encodeRef(key, childGroupPrefix, generation, []string{strconv.Itoa(id)})
+	if err != nil {
+		return GroupRef{}, err
+	}
+	return GroupRef{text: value, childID: id, isChild: true}, nil
+}
+
+func decodeGroupRef(key ReferenceKey, generation string, r GroupRef) (role RootRole, childID int, isChild bool, err error) {
+	if r.isChild {
+		expected, err := encodeGroupChildRef(key, generation, r.childID)
+		if err != nil {
+			return "", 0, false, err
+		}
+		if !hmac.Equal([]byte(r.text), []byte(expected.text)) {
+			return "", 0, false, apiError(ErrNotFound, "requested group is unavailable", nil)
+		}
+		return "", r.childID, true, nil
+	}
+	role, err = decodeGroupRootRef(key, generation, r)
+	if err != nil {
+		return "", 0, false, err
+	}
+	return role, 0, false, nil
 }
 
 func decodeGroupRootRef(key ReferenceKey, generation string, r GroupRef) (RootRole, error) {
