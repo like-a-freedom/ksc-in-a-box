@@ -123,7 +123,7 @@ func (r *AsyncActionRunner) Poll(ctx context.Context, sessionID, actionGUID stri
 		if ctx.Err() != nil {
 			return r.handleCancel(ctx, cancelFn)
 		}
-		body, err := json.Marshal(map[string]string{"strActionGuid": actionGUID})
+		body, err := json.Marshal(map[string]string{"wstrActionGuid": actionGUID})
 		if err != nil {
 			r.Close()
 			return ActionResult{Outcome: ActionUnknown}, err
@@ -160,7 +160,8 @@ func (r *AsyncActionRunner) Poll(ctx context.Context, sessionID, actionGUID stri
 		var state struct {
 			Error          *PxgError      `json:"PxgError"`
 			Finalized      bool           `json:"bFinalized"`
-			SucceededFinal bool           `json:"bSuccededFinal"`
+			SucceededFinal bool           `json:"bSuccededFinalized"`
+			StateCode      int            `json:"lStateCode"`
 			NextCheckDelay int            `json:"lNextCheckDelay"`
 			StateData      jsontext.Value `json:"pStateData"`
 		}
