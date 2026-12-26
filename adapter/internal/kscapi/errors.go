@@ -131,11 +131,20 @@ func (e *TransportError) Unavailable() bool {
 		(e.PxgError != nil && e.PxgError.Module == "KLSTD" && e.PxgError.Code == 1195)
 }
 
+// IsUnsupportedMethod reports an unimplemented native OpenAPI method.
+// Live KSC Linux 17.0.0.3992 returns HTTP 200 with KLSTD 1194 (rather than
+// HTTP 404 as documented) for unknown methods on authenticated calls.
+func (e *TransportError) IsUnsupportedMethod() bool {
+	return e.HTTPStatus == http.StatusNotFound ||
+		(e.PxgError != nil && e.PxgError.Module == "KLSTD" && e.PxgError.Code == 1194)
+}
+
 // ResourceUnavailable identifies missing or inaccessible groups and devices.
 // A missing native method or an invalid chunk accessor is not a missing group.
 func (e *TransportError) ResourceUnavailable() bool {
 	switch e.Method {
-	case MethodGetHostInfo, MethodGetGroupInfoEx, MethodGroupIdGroups, MethodGroupIdUnassigned, MethodFindHosts:
+	case MethodGetHostInfo, MethodGetGroupInfoEx, MethodGroupIdGroups, MethodGroupIdUnassigned, MethodFindHosts,
+		MethodFindGroups, MethodUpdateGroup, MethodRemoveGroup, MethodUpdateHost, MethodMoveHostsToGroup, MethodRemoveHosts:
 		return e.HTTPStatus == http.StatusForbidden || (e.PxgError != nil && e.PxgError.Module == "KLSTD" &&
 			(e.PxgError.Code == 1184 || e.PxgError.Code == 1186))
 	default:

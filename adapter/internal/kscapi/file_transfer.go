@@ -35,10 +35,14 @@ type UploadConfig struct {
 	CancelUpload   func(context.Context) error
 }
 
-// UploadResult reports the total bytes sent and verified SHA-256 digest.
+// UploadResult reports the total bytes sent and the client-computed SHA-256 digest.
+// ServerIntegrityVerified is always false because live KSC Linux 17.0.0.3992
+// returns HTTP 201 Created even when Sha256 is omitted, wrong or partial, and
+// does not invalidate the upload URL after completion.
 type UploadResult struct {
-	BytesSent int64
-	SHA256    string
+	BytesSent               int64
+	SHA256                  string
+	ServerIntegrityVerified bool
 }
 
 // UploadChunked streams Reader directly to KSC via partial PUT requests with

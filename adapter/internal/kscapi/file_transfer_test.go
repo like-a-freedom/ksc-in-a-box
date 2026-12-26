@@ -61,6 +61,9 @@ func TestUploadTransferSends100ContinueChunksAndSHA256(t *testing.T) {
 	if got, _ := sawHash.Load().(string); got != wantHash {
 		t.Fatalf("Sha256 header = %q, want %q", got, wantHash)
 	}
+	if res.ServerIntegrityVerified {
+		t.Fatal("HTTP 201 Created alone must not claim server-side SHA-256 verification")
+	}
 }
 
 func TestUploadTransferHalvesChunkOn413AndCancelsOnAbort(t *testing.T) {
