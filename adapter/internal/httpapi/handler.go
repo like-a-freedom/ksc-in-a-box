@@ -178,6 +178,9 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	opTimeout := h.client.OperationTimeout()
+	if matched.operationID == "deleteGroup" && h.asyncActionMaxWait > opTimeout {
+		opTimeout = h.asyncActionMaxWait
+	}
 	opCtx, cancel := context.WithDeadline(ctx, start.Add(opTimeout))
 	defer cancel()
 	r = r.WithContext(opCtx)
