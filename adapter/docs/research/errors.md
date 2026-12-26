@@ -16,6 +16,16 @@ Native bulk mutation signatures vary widely: [HostGroup::MoveHostsToGroup](https
 
 Classify a failure using the native module, code, available subcode, method and operation phase. A failed status check alone cannot establish that the action failed. If the final reply is lost, a subsequent missing identifier cannot tell the caller whether the action succeeded. HTTP 200 without `PxgError` never proves by itself that a safety or scope parameter was recognized and enforced. Retrying `RemoveHosts` after an uncertain outcome can escalate a move into irreversible deletion.
 
+## Observed on KSC Linux 17.0.0.3992 (26 December 2026)
+
+See the [standalone verification record](../standalone-validation.md#live-w0-protocol-and-gate-checks-26-december-2026) for full test inputs.
+
+- **Unimplemented methods returned HTTP `200`, not `404`.** Calling `POST /api/v1.0/NoSuchClass.NoSuchMethod` returned HTTP `401` (`WWW-Authenticate: KSCBasic`) when unauthenticated and HTTP `200` with JSON `PxgError` `KLSTD 1194` (`subcode 0`) when authenticated. Capability probes must check `PxgError` (`KLSTD 1194`) as well as HTTP `404`.
+- **`X-KSC-RequestId` echo.** The server echoed the supplied `X-KSC-RequestId` header verbatim on both unauthenticated `401` and authenticated `200` responses. Server-side log correlation remains unverified.
+- **Silent ignore and default traps confirmed live.** `HostGroup.GroupIdGroups` silently ignored an unknown parameter and returned `200 {"PxgRetVal": 0}`. `FilesAcceptor.InitiateFileUpload` silently defaulted an omitted `qwFileSize` (when `nFileSize` was passed) to `0`, failing later during `PUT` with HTTP `500` (`FT 1717`).
+- **Action and CRUD parameter mismatches.** `CheckActionState` required `wstrActionGuid` (`KLSTD 1187` on `strActionGuid`), `UpdateGroup` required `nGroup` (`KLSTD 1193` on `nGroupId`), `RemoveGroup` required `nGroup` and `nFlags: 1` (`KLSTD 1187` on `nGroupId` or `nFlags: 0`), and `EventProcessingFactory.CreateEventProcessing2` required `lifetimeSec` (`KLSTD 1187` on `lMaxLifeTime`).
+- **Method parity.** `WolSender.SendWolSignal` is present on Linux `17.0.0.3992` (returned `KLSTD 1186` for an empty host list).
+
 ## Unknown
 
-The [standalone transport checks](../standalone-validation.md#transport-and-concurrency) cover a released accessor, ended session and aborted MFA. Test the metadata available for denied access, naturally expired sessions, bulk mutation partial failures, Linux-build HTTP `404` capability parity, `X-KSC-RequestId` log correlation and a lost final reply on the target build. Determine which operations offer independent evidence of the original outcome.
+The [standalone transport checks](../standalone-validation.md#transport-and-concurrency) cover a released accessor, ended session and aborted MFA. Test the metadata available for denied access, naturally expired sessions, bulk mutation partial failures, `X-KSC-RequestId` server-side log correlation and a lost final reply on the target build. Determine which operations offer independent evidence of the original outcome.

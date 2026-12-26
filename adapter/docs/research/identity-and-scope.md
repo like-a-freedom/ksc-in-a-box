@@ -24,6 +24,8 @@ The later [standalone identity check](../standalone-validation.md#identity-round
 
 The [child-group experiment](../standalone-validation.md#child-group-identity) found a creation-time collision and different visibility for direct lookup and search. See the [release decision](../resource-references.md#child-group-release-gate).
 
+The [26 December 2026 group CRUD checks](../standalone-validation.md#hostgroup-crud-wire-format-and-child-group-identity-gate) confirmed idempotent `AddGroup` on duplicate names under the same parent, monotonic IDs across delete/recreate (`28 -> 30 -> 31 -> 32`), and absence of any GUID/UUID in `GetGroupInfoEx`. Non-reuse across restarts and restores remains unproven.
+
 ## Identifier availability in search results
 
 **Documented.** The [host](https://support.kaspersky.com/help/KSC/17/KSCAPI/a00012.html) and [group](https://support.kaspersky.com/help/KSC/17/KSCAPI/a00006.html) attribute lists expose the secondary server display name (`KLSRVH_SRV_DN`) and virtual server ID and display name (`KLVSRV_ID`, `KLVSRV_DN`) through search. The [virtual server reference](https://support.kaspersky.com/help/KSC/17/KSCAPI/a00021.html) separately defines a globally unique string, `KLVSRV_UID`. [ServerHierarchy](https://support.kaspersky.com/help/KSC/17/KSCAPI/a00618.html) addresses a secondary server by an integer when requesting its attributes.

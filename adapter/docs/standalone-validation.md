@@ -1,6 +1,6 @@
 # Standalone KSC Linux 17 verification
 
-18–19 December 2026 · Administration Server `17.0.0.3992` · Web Console `17.0.14734`
+18–26 December 2026 · Administration Server `17.0.0.3992` · Web Console `17.0.14734`
 
 ## Adapter verification
 
@@ -220,15 +220,17 @@ Both storage variants passed health checks, anonymous rejection, roots, a trunca
 
 ## Live W0 protocol and gate checks (26 December 2026)
 
-26 December 2026 · OrbStack against `kscl17-server-1` · KSC Linux `17.0.0.3992` · TLS verified via `/trust/klserver.cer` · `kscadmin` password-only session · Clean baseline restored
+26 December 2026 · OrbStack against `kscl17-server-1` · KSC Linux `17.0.0.3992` · TLS verified via `/trust/klserver.cer` · `kscadmin` password-only session · Disposable objects cleaned up
+
+These checks exercised native wire behavior for asynchronous actions, group CRUD, task run tracking, chunked uploads, event history iterators, unimplemented methods and request tracing. Sessions, disposable groups, event iterators and test uploads were cleaned up. No credentials, session IDs or upload tokens were recorded.
 
 ### AsyncActionStateChecker.CheckActionState wire format
 
-- The request key is `wstrActionGuid`. Sending `strActionGuid` returned `KLSTD 1187: Bad parameter "wstrActionGuid"`.
-- The response keys are `bFinalized`, `bSuccededFinalized` (not `bSuccededFinal`), `lStateCode`, `pStateData` and `lNextCheckDelay`.
-- Cross-session polling returned `KLSTD 1184: Access denied` (`STDE_NOACCESS`).
-- Same-session polling over a second TCP connection succeeded in this test (`bFinalized: false, lNextCheckDelay: 569`). The adapter still keeps dedicated-connection affinity per vendor documentation.
-- Re-polling after `bFinalized: true` returned `KLSTD 1186: Object not found`, confirming single consumption.
+- The request key is `wstrActionGuid`. Sending `strActionGuid` returned HTTP `200` with `KLSTD 1187: Bad parameter "wstrActionGuid"`.
+- The response keys are `bFinalized`, `bSuccededFinalized` (not `bSuccededFinal`), `lStateCode` (`1` on success, `0` on failure), `pStateData` (`null` when empty) and `lNextCheckDelay` (`0` when finalized).
+- Cross-session polling returned HTTP `200` with `KLSTD 1184: Access denied` (`STDE_NOACCESS`).
+- Same-session polling over a second TLS connection (distinct local TCP port) succeeded for `HostGroup.RemoveGroup`, returning both non-final (`bFinalized: false, lNextCheckDelay: 569`) and finalized states, and consumed the action so the originating connection subsequently received `KLSTD 1186`. The adapter still keeps dedicated-connection affinity per vendor documentation, which also warns that accumulated finalized actions can close a connection.
+- Re-polling a missing or already-finalized GUID returned HTTP `200` with `KLSTD 1186: Object not found`, confirming single consumption.
 - `FindHostsAsyncCancel` (`{"strRequestId": ...}`) returned `200 {}`. A subsequent `CheckActionState` returned `KLSTD 1186`.
 
 ### Async action after session closure (D3 rule 7)
@@ -237,10 +239,10 @@ The probe started `HostGroup.RemoveGroup({"nGroup": <id>, "nFlags": 1})`, receiv
 
 ### HostGroup CRUD wire format and child-group identity gate
 
-- `HostGroup.AddGroup({"pInfo": {"name": ..., "parentId": ...}})` returned `{"PxgRetVal": <id>}`. Submitting a duplicate name under the same parent returned the existing `<id>` (idempotent, HTTP 200).
+- `HostGroup.AddGroup({"pInfo": {"name": ..., "parentId": ...}})` returned `{"PxgRetVal": <id>}`. Submitting a duplicate name under the same parent returned the existing `<id>` (idempotent, HTTP `200`).
 - `HostGroup.UpdateGroup` requires `nGroup`. Sending `nGroupId` failed with `KLSTD 1193`.
-- `HostGroup.RemoveGroup` requires `nGroup` and `nFlags: 1`. Sending `nGroupId` failed with `KLSTD 1187`. Sending `nFlags: 0` also failed with `KLSTD 1187`.
-- On a non-empty group with `nFlags: 1`, the async action finalized with `bSuccededFinalized: false` and `pStateData.KLBLAG_ERROR_INFO.value.KLBLAG_ERROR_CODE: 1219` ("Directory not empty"), preserving both parent and child.
+- `HostGroup.RemoveGroup` requires `nGroup` and `nFlags: 1`. Sending `nGroupId` failed with `KLSTD 1187`. Sending `nFlags: 0` also failed synchronously with `KLSTD 1187: Bad parameter "nFlags"`.
+- On a non-empty group with `nFlags: 1`, the async action finalized with `bSuccededFinalized: false`, `lStateCode: 0`, `lNextCheckDelay: 0` and `pStateData` containing `GNRL_EA_DESCRIPTION: "Directory not empty"` plus `KLBLAG_ERROR_INFO.value.KLBLAG_ERROR_CODE: 1219` (`KLSTD`, `subcode 0`), preserving both parent and child.
 - `GetGroupInfoEx` returned `KLGRP_CHLDGRP_CNT`, `KLGRP_CHLDHST_CNT`, `id`, `parentId`, `name`, `creationDate` and `lastUpdate` (1-second precision, no GUID or UUID).
 - A delete and recreate sequence assigned monotonic IDs (`28 -> 30 -> 31 -> 32`). Non-reuse across restarts and restores remains unproven, so the child-group identity gate remains conservative for W1 unless an identity decision explicitly accepts the server-generated ID with caveat.
 
@@ -255,12 +257,31 @@ The probe started `HostGroup.RemoveGroup({"nGroup": <id>, "nFlags": 1})`, receiv
 
 ### FilesAcceptor chunked upload
 
-- `FilesAcceptor.InitiateFileUpload({"bIsArchive": false, "qwFileSize": <n>})` returned `{"wstrFileId", "wstrUploadURL": "/FTFU/<id>"}`. Omitting `qwFileSize` caused `PUT` to fail with HTTP 500 `FT 1717: Checksum verification failure`.
-- Raw `PUT /FTFU/<id>` with `Expect: 100-continue`, `Content-Range: bytes 0-<n-1>/<n>`, `Content-Length`, `Sha256: <hex>` and `X-KSC-Session` received `HTTP/1.1 100 Continue` followed by `HTTP/1.1 201 Created`.
-- `FilesAcceptor.CancelFileUpload({"wstrFileId": <id>})` returned `{}`. Unfinished uploads also disappeared on session closure (`FT 1681`).
+- `FilesAcceptor.InitiateFileUpload({"bIsArchive": false, "qwFileSize": <n>})` returned `{"wstrFileId", "wstrUploadURL": "/FTFU/<32-hex-id>"}`.
+- Omitting `qwFileSize` (for example sending `nFileSize` instead) returned HTTP `200` with an upload URL and silently defaulted size to `0`. Subsequent `PUT` calls failed with HTTP `500`, `X-KSC-ErrorModule: FT`, `X-KSC-ErrorId: 1717` (`Checksum verification failure`), even after `100 Continue`.
+- Raw `PUT /FTFU/<id>` with `Expect: 100-continue`, `Content-Range`, `Content-Length`, `Sha256: <hex>` and `X-KSC-Session` received `HTTP/1.1 100 Continue` followed by `HTTP/1.1 201 Created` (`Content-Length: 0`).
+- Omitting `X-KSC-Session` on `PUT` still returned `HTTP/1.1 100 Continue`, read the body and then returned HTTP `401 Authentication required`.
+- Two-part upload (`0-1023/2048`, `1024-2047/2048`) returned `HTTP/1.1 201 Created` for both parts. Replaying `0-1023/2048` after all `2048` bytes were uploaded still returned HTTP `201 Created` (the URL was not invalidated on completion).
+- A wrong whole-file `Sha256` (all zeros), a chunk-only `Sha256` on part 1 of 2 and an omitted `Sha256` header all returned HTTP `201 Created` when `qwFileSize` matched.
+- A single `PUT` of `1 MiB + 1` byte (`1,048,577` bytes) returned HTTP `201 Created` with no HTTP `413` disconnect. Any server-side chunk ceiling lies above `1,048,577` bytes on this build.
+- `FilesAcceptor.CancelFileUpload({"wstrFileId": <id>})` returned HTTP `200` `{}`. A subsequent `PUT` with `Expect: 100-continue` was rejected with HTTP `403 Forbidden` (`Content-Length: 0`) before `100 Continue`. Unfinished uploads also disappeared on session closure (`FT 1681`).
+- HTTP `201 Created` on `PUT` therefore establishes neither digest verification nor URL invalidation on completion. Downstream verification (`SaveFile` or package import) and the exact HTTP `413` threshold remain unverified. One early probe sent `nFileSize` and exited before recording `wstrFileId`; that zero-byte temp upload relies on KSC expiry or session cleanup.
 
-### Method parity and baseline cleanup
+### Event history (`EventProcessingFactory.CreateEventProcessing2`)
 
+Read-only queries used `EVP_INCLUDE_VS: false`, `EVP_INCL_GNRL_EVENTS: true`, `EVP_INCL_TASK_STATES: false`, explicit `event_db_id` ordering and `ReleaseIterator`.
+
+- Lifetime parameter is `lifetimeSec`. Sending `lMaxLifeTime` returned HTTP `200` with `KLSTD 1187: Bad parameter "lifetimeSec"`.
+- `vecFieldsToOrder` requires typed `params` entries (`{"type": "params", "value": {"Name": ..., "Asc": ...}}`). Untyped objects returned `KLSTD 1192: Field 'type' is not found`.
+- `CreateEventProcessing2` returned `strIteratorId`. `EventProcessing.GetRecordCount`, `GetRecordRange` and `ReleaseIterator` all require `strIteratorId` (`wstrIteratorId` returned `KLSTD 1187`).
+- `GetRecordRange` returned `pParamsEvents.KLEVP_EVENT_RANGE_ARRAY`. `event_db_id` used `{"type": "long", "value": <int>}`; `rise_time` and `registration_time` used `{"type": "datetime", "value": "...Z"}`.
+- With `819` total events and `EVP_MAX_EVENTS_COUNT: 5`, ascending `event_db_id` returned `[2, 3, 4, 5, 6]` and descending returned `[2478, 2477, 2476, 2475, 2474]`. The cap applied after sorting on this fixture, and non-contiguous IDs confirm gaps exist between stored `event_db_id` values.
+
+### Method parity, errors, tracing and baseline cleanup
+
+- Unimplemented method `POST /api/v1.0/NoSuchClass.NoSuchMethod`: unauthenticated returned HTTP `401` (`text/plain`, `WWW-Authenticate: KSCBasic`, body `Authentication required`); authenticated returned HTTP `200` with JSON `PxgError` `KLSTD 1194` (`subcode 0`, `Call NoSuchClass.NoSuchMethod for the instance '' (listener '') does not exist (any more?)`), not HTTP `404 Not Found`.
+- `X-KSC-RequestId` was echoed verbatim in response headers on both unauthenticated `401` and authenticated `200` responses. Server-side log correlation was not inspected.
+- Unknown input parameter tolerance: `HostGroup.GroupIdGroups` with `{"__nonexistent_safety_flag__": true}` returned HTTP `200` and `{"PxgRetVal": 0}`.
 - `WolSender.SendWolSignal` exists and returned `KLSTD 1186` for an empty host list.
 - `Policy.GetPoliciesForGroup` returned `{"PxgRetVal": []}` on group 0.
 - Final baseline check: managed root children count was `0` after cleanup.
