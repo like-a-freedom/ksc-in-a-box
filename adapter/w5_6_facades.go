@@ -60,8 +60,8 @@ func (d *Delivery) GetPackageInfo(ctx context.Context, id int64) (map[string]jso
 	return out, nil
 }
 
-func (d *Delivery) ListExecutablePackages(ctx context.Context) ([]map[string]jsontext.Value, error) {
-	var out []map[string]jsontext.Value
+func (d *Delivery) ListExecutablePackages(ctx context.Context) (map[string]jsontext.Value, error) {
+	var out map[string]jsontext.Value
 	err := d.client.runExtOp(ctx, OpListExecutablePackages, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = d.client.native.ListExecutablePackages(ctx, b)

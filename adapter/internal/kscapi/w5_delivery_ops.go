@@ -53,11 +53,11 @@ func (c *Client) GetPackageInfo2(ctx context.Context, budget *Budget, packageID 
 	return out, err
 }
 
-func (c *Client) ListExecutablePackages(ctx context.Context, budget *Budget) ([]map[string]jsontext.Value, error) {
-	var out []map[string]jsontext.Value
+func (c *Client) ListExecutablePackages(ctx context.Context, budget *Budget) (map[string]jsontext.Value, error) {
+	var out map[string]jsontext.Value
 	err := c.CallEnvelope(ctx, budget, W5MethodPackagesGetExecutablePackages, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodePackagesList(env)
+		out, derr = DecodePackageParams(env)
 		return derr
 	})
 	return out, err

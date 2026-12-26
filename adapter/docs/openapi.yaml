@@ -1225,6 +1225,191 @@ paths:
       summary: Get virtual server statistics
       parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
       responses: {'200': {description: Statistics}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/shared-folder:
+    get:
+      operationId: getAdmSharedFolder
+      summary: Get Administration Server shared folder path
+      responses: {'200': {description: Shared folder}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/database/size:
+    get:
+      operationId: getDatabaseSize
+      summary: Get database size in bytes
+      responses: {'200': {description: Database size}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/database/data-size:
+    get:
+      operationId: getDatabaseDataSize
+      summary: Get database data size in bytes
+      responses: {'200': {description: Database data size}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/database/events-count:
+    get:
+      operationId: getDatabaseEventsCount
+      summary: Get database events count
+      responses: {'200': {description: Events count}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/database/is-cloud-sql:
+    get:
+      operationId: getDatabaseIsCloudSql
+      summary: Check whether database is cloud SQL
+      responses: {'200': {description: Flag}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/database/is-linux-sql:
+    get:
+      operationId: getDatabaseIsLinuxSql
+      summary: Check whether database runs on Linux SQL
+      responses: {'200': {description: Flag}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/sso/entra-id/enabled:
+    get:
+      operationId: getEntraIdEnabled
+      summary: Get Entra ID SSO enabled flag
+      responses: {'200': {description: Flag}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/sso/entra-id/settings:
+    get:
+      operationId: getEntraIdSettings
+      summary: Get Entra ID SSO settings (secrets redacted)
+      responses: {'200': {description: Settings}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/sso/entra-id/scanning-enabled:
+    get:
+      operationId: getEntraIdScanningEnabled
+      summary: Get Entra ID scanning enabled flag
+      responses: {'200': {description: Flag}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/gcm/present:
+    get:
+      operationId: getGcmSettingsPresent
+      summary: Check whether GCM server settings are present
+      responses: {'200': {description: Flag}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/gcm/propagation-2vs:
+    get:
+      operationId: getGcmPropagation2Vs
+      summary: Get GCM propagation to virtual servers flag
+      responses: {'200': {description: Flag}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/gcm/settings:
+    get:
+      operationId: getGcmServerSettings
+      summary: Get GCM server settings (API key redacted)
+      responses: {'200': {description: Settings}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/web/custom-pkg-fqdn:
+    get:
+      operationId: getWebServerCustomPkgFqdn
+      summary: Get custom HTTP package FQDN
+      responses: {'200': {description: FQDN}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/web/remote-hosts:
+    get:
+      operationId: listRemoteWebServerHosts
+      summary: List remote web server hosts
+      responses: {'200': {description: Hosts}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/ksn/settings:
+    get:
+      operationId: getKsnSettings
+      summary: Get KSN proxy settings
+      responses: {'200': {description: Settings}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/ksn/connection:
+    get:
+      operationId: checkKsnConnection
+      summary: Check KSN connectivity
+      responses: {'200': {description: Status}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/ksn/stats-needed:
+    get:
+      operationId: getKsnNeedToSendStats
+      summary: Check whether KSN statistics should be sent
+      responses: {'200': {description: Flag}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/migration/products:
+    get:
+      operationId: listMigrationProducts
+      summary: List known migration products
+      responses: {'200': {description: Products}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/integrity:
+    get:
+      operationId: getModulesIntegrityInfo
+      summary: Get modules integrity check info
+      responses: {'200': {description: Integrity info}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/oauth2/clients:
+    get:
+      operationId: listOAuth2Clients
+      summary: List registered OAuth2 clients
+      responses: {'200': {description: Clients}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/oauth2/resource-servers:
+    get:
+      operationId: listOAuth2ResourceServers
+      summary: List registered OAuth2 resource servers
+      responses: {'200': {description: Resource servers}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/transport/managed-ksm:
+    get:
+      operationId: getManagedDevicesKsm
+      summary: Get count of KSM-managed devices
+      responses: {'200': {description: Count}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/server/transport/managed-agentless:
+    get:
+      operationId: getManagedDevicesAgentless
+      summary: Get count of agentless managed devices
+      responses: {'200': {description: Count}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/app-control/categories/mod-counter:
+    get:
+      operationId: getFileCategoriesModCounter
+      summary: Get file categories modification counter
+      responses: {'200': {description: Counter}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/app-control/categories/sync-id:
+    get:
+      operationId: getFileCategoriesSyncId
+      summary: Get file categorizer sync ID
+      responses: {'200': {description: Sync ID}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/app-control/categories/{ref}/ref-policies:
+    get:
+      operationId: getFileCategoryRefPolicies
+      summary: Get policies referencing a file category
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Policies}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/app-control/categories/{ref}:
+    delete:
+      operationId: deleteFileCategory
+      summary: Delete a file category
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/app-control/categories/{ref}/preview:
+    delete:
+      operationId: previewDeleteFileCategory
+      summary: Preview deleting a file category
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/mobile/pki/enabled:
+    get:
+      operationId: getMdmPkiEnabled
+      summary: Check whether MDM PKI is enabled
+      responses: {'200': {description: Flag}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/mobile/pki/issuance-settings:
+    get:
+      operationId: listMdmIssuanceSettings
+      summary: List MDM certificate issuance settings
+      responses: {'200': {description: Issuance settings}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/mobile/commands/library:
+    get:
+      operationId: listMobileCommandsLibrary
+      summary: List mobile device commands library
+      responses: {'200': {description: Commands}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/mobile/safe-browser-autoinstall:
+    get:
+      operationId: getMobileSafeBrowserAutoinstall
+      summary: Get safe browser autoinstall flag
+      responses: {'200': {description: Flag}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/mobile/eulas/unaccepted:
+    get:
+      operationId: listMobileUnacceptedEulas
+      summary: List unaccepted mobile EULA IDs
+      responses: {'200': {description: EULAs}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/mobile/devices:
+    get:
+      operationId: listMobileDevices
+      summary: List mobile user devices
+      responses: {'200': {description: Devices}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/mobile/devices/{ref}:
+    delete:
+      operationId: deleteMobileDevice
+      summary: Delete a mobile user device
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/mobile/devices/{ref}/preview:
+    delete:
+      operationId: previewDeleteMobileDevice
+      summary: Preview deleting a mobile user device
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
 components:
   securitySchemes:
     OperatorToken:

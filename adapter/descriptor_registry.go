@@ -17,6 +17,7 @@ func init() {
 	registerDescriptors(W1ExtDescriptors)
 	registerDescriptors(W2To4Descriptors)
 	registerDescriptors(W5To6Descriptors)
+	registerDescriptors(W7Descriptors)
 }
 
 // AllDescriptors returns cloned descriptors for baseline, W1, W1.4, and every
