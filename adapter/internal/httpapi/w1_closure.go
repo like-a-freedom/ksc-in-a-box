@@ -76,6 +76,26 @@ func (h *Handler) serveWriteBody(w *responseWriter, r *http.Request, requestID, 
 	if !decode() {
 		return
 	}
+	// POST-body reads (ImpactRead descriptors served via serveWriteBody):
+	// a failed read has no ambiguous write outcome, so surface the honest
+	// mapped problem instead of the write pipeline's outcome_unknown.
+	if desc.Impact == adapter.ImpactRead {
+		release, ok := h.acquire(w, r, requestID)
+		if !ok {
+			return
+		}
+		payload, status, err := mutate(r.Context())
+		release()
+		if err != nil {
+			h.writeOperationError(w, requestID, err)
+			return
+		}
+		if status == 0 {
+			status = http.StatusOK
+		}
+		h.writeJSONResult(w, requestID, status, payload)
+		return
+	}
 	executeWritePipeline(w, r, requestID, "", WritePipelineConfig{
 		TargetGeneration: h.client.TargetGeneration(), KSCAccount: h.kscAccount,
 		Descriptor: desc, Policy: h.effectivePolicy(), AuditSink: h.auditSink, Logger: h.logger,
