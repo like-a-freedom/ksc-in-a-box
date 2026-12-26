@@ -19,6 +19,8 @@ var (
 func init() {
 	registerMethodPolicies(baseMethodPolicies())
 	registerMethodPolicies(w1ExtMethodPolicies())
+	registerMethodPolicies(w2TaskMethodPolicies())
+	registerMethodPolicies(w3PolicyMethodPolicies())
 }
 
 // registerMethodPolicies inserts method policies into the transport allowlist.

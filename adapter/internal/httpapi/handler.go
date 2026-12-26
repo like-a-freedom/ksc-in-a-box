@@ -127,7 +127,7 @@ type route struct {
 
 // Use one list for dispatch, safe telemetry and OpenAPI parity tests.
 func businessRoutes() []route {
-	return []route{
+	routes := []route{
 		{method: http.MethodGet, path: "/v1/devices/fields", operationID: "listDeviceFields", acceptsQuery: true, serve: (*Handler).serveFields},
 		{method: http.MethodGet, path: "/v1/groups/roots", operationID: "listGroupRoots", serve: (*Handler).serveRoots},
 		{method: http.MethodPost, path: "/v1/devices/search", operationID: "searchDevices", serve: (*Handler).serveDeviceSearch},
@@ -149,6 +149,8 @@ func businessRoutes() []route {
 		{method: http.MethodPost, path: "/v1/devices/{ref}/wol", operationID: "sendDeviceWol", serve: (*Handler).serveDeviceWOL},
 		{method: http.MethodPost, path: "/v1/devices/{ref}/wol/preview", operationID: "previewSendDeviceWol", serve: (*Handler).serveDeviceWOLPreview},
 	}
+	routes = append(routes, w1ExtRoutes()...)
+	return routes
 }
 
 // ServeHTTP routes probes before bearer authentication and secures every /v1 path.

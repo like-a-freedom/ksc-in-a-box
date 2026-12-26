@@ -475,6 +475,234 @@ paths:
         '403': {$ref: '#/components/responses/Failure'}
         '404': {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
+  /v1/tags:
+    get:
+      operationId: listTags
+      summary: List all host tags
+      responses:
+        '200': {description: Tag list}
+        default: {$ref: '#/components/responses/Failure'}
+    post:
+      operationId: createTag
+      summary: Add a host tag
+      responses:
+        '201': {description: Tag added}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tags/preview:
+    post:
+      operationId: previewCreateTag
+      summary: Preview adding a host tag
+      responses:
+        '200': {description: Preview}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tags/rename:
+    post:
+      operationId: renameTag
+      summary: Rename a host tag
+      responses:
+        '200': {description: Tag renamed}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tags/rename/preview:
+    post:
+      operationId: previewRenameTag
+      summary: Preview renaming a host tag
+      responses:
+        '200': {description: Preview}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tags/delete:
+    post:
+      operationId: deleteTags
+      summary: Delete host tags
+      responses:
+        '200': {description: Tags deleted}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tags/delete/preview:
+    post:
+      operationId: previewDeleteTags
+      summary: Preview deleting host tags
+      responses:
+        '200': {description: Preview}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/{ref}/tags:
+    get:
+      operationId: getDeviceTags
+      summary: Read tags for a verified existing device
+      parameters: [{name: ref, in: path, required: true, schema: {$ref: '#/components/schemas/DeviceRef'}}]
+      responses:
+        '200': {description: Device tags}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tag-rules:
+    get:
+      operationId: listTagRules
+      summary: List host tagging rules
+      responses:
+        '200': {description: Tag rule list}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tag-rules/{ref}:
+    delete:
+      operationId: deleteTagRule
+      summary: Delete a host tagging rule
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Rule deleted}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tag-rules/{ref}/preview:
+    delete:
+      operationId: previewDeleteTagRule
+      summary: Preview deleting a host tagging rule
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Preview}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/move-rules:
+    get:
+      operationId: listMoveRules
+      summary: List host move rules
+      responses:
+        '200': {description: Move rules}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/move-rules/{ref}:
+    get:
+      operationId: getMoveRule
+      summary: Read one host move rule
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Move rule}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: deleteMoveRule
+      summary: Delete a host move rule
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Move rule deleted}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/move-rules/{ref}/preview:
+    delete:
+      operationId: previewDeleteMoveRule
+      summary: Preview deleting a host move rule
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Preview}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/scan-ranges/{ref}:
+    get:
+      operationId: getScanRange
+      summary: Read one scan range including intervals
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Scan range}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: deleteScanRange
+      summary: Delete a scan range
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Scan range deleted}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/scan-ranges/{ref}/preview:
+    delete:
+      operationId: previewDeleteScanRange
+      summary: Preview deleting a scan range
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Preview}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/networks:
+    get:
+      operationId: listNetworks
+      summary: List NLA defined networks
+      responses:
+        '200': {description: Network list}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/networks/{ref}:
+    get:
+      operationId: getNetwork
+      summary: Read one NLA defined network
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Network}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: deleteNetwork
+      summary: Delete an NLA defined network
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Network deleted}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/networks/{ref}/preview:
+    delete:
+      operationId: previewDeleteNetwork
+      summary: Preview deleting an NLA defined network
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Preview}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/ad/ous/{ref}:
+    get:
+      operationId: getAdOU
+      summary: Read one AD OU node
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: AD OU}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/products:
+    get:
+      operationId: listInventoryProducts
+      summary: List discovered inventory products
+      responses:
+        '200': {description: Product list}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/patches:
+    get:
+      operationId: listInventoryPatches
+      summary: List discovered inventory patches
+      responses:
+        '200': {description: Patch list}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/observed-apps:
+    get:
+      operationId: listObservedApps
+      summary: List observed applications
+      responses:
+        '200': {description: Observed app list}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/competitor-inis:
+    get:
+      operationId: listCompetitorInis
+      summary: List competitor cleaner INI descriptors
+      responses:
+        '200': {description: Competitor INI list}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/hardware/rules:
+    get:
+      operationId: getHardwareInventoryRules
+      summary: Read hardware inventory processing rules
+      responses:
+        '200': {description: Processing rules}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/hardware/columns:
+    get:
+      operationId: listHardwareInventoryColumns
+      summary: List hardware inventory dynamic columns
+      responses:
+        '200': {description: Dynamic columns}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/{ref}/inventory/products:
+    get:
+      operationId: listDeviceInventoryProducts
+      summary: List inventory products for one device
+      parameters: [{name: ref, in: path, required: true, schema: {$ref: '#/components/schemas/DeviceRef'}}]
+      responses:
+        '200': {description: Device products}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/{ref}/inventory/patches:
+    get:
+      operationId: listDeviceInventoryPatches
+      summary: List inventory patches for one device
+      parameters: [{name: ref, in: path, required: true, schema: {$ref: '#/components/schemas/DeviceRef'}}]
+      responses:
+        '200': {description: Device patches}
+        default: {$ref: '#/components/responses/Failure'}
 components:
   securitySchemes:
     OperatorToken:
