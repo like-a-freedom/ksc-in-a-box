@@ -614,6 +614,25 @@ paths:
       responses:
         '200': {description: Rule deleted}
         default: {$ref: '#/components/responses/Failure'}
+    get:
+      operationId: getTagRule
+      summary: Read one host tagging rule
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read one host tagging rule}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: updateTagRule
+      summary: Update a host tagging rule
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update a host tagging rule}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/tag-rules/{ref}/preview:
     delete:
       operationId: previewDeleteTagRule
@@ -622,12 +641,35 @@ paths:
       responses:
         '200': {description: Preview}
         default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: previewUpdateTagRule
+      summary: Preview updating a host tagging rule
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Preview updating a host tagging rule}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/move-rules:
     get:
       operationId: listMoveRules
       summary: List host move rules
       responses:
         '200': {description: Move rules}
+        default: {$ref: '#/components/responses/Failure'}
+    post:
+      operationId: createMoveRule
+      summary: Create a host move rule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Create a host move rule}
         default: {$ref: '#/components/responses/Failure'}
   /v1/move-rules/{ref}:
     get:
@@ -644,6 +686,18 @@ paths:
       responses:
         '200': {description: Move rule deleted}
         default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: updateMoveRule
+      summary: Update a host move rule
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update a host move rule}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/move-rules/{ref}/preview:
     delete:
       operationId: previewDeleteMoveRule
@@ -651,6 +705,18 @@ paths:
       parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
       responses:
         '200': {description: Preview}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: previewUpdateMoveRule
+      summary: Preview updating a host move rule
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Preview updating a host move rule}
         default: {$ref: '#/components/responses/Failure'}
   /v1/scan-ranges/{ref}:
     get:
@@ -667,6 +733,18 @@ paths:
       responses:
         '200': {description: Scan range deleted}
         default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: updateScanRange
+      summary: Update a scan range
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update a scan range}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/scan-ranges/{ref}/preview:
     delete:
       operationId: previewDeleteScanRange
@@ -675,12 +753,35 @@ paths:
       responses:
         '200': {description: Preview}
         default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: previewUpdateScanRange
+      summary: Preview updating a scan range
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Preview updating a scan range}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/networks:
     get:
       operationId: listNetworks
       summary: List NLA defined networks
       responses:
         '200': {description: Network list}
+        default: {$ref: '#/components/responses/Failure'}
+    post:
+      operationId: createNetwork
+      summary: Create an NLA defined network
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Create an NLA defined network}
         default: {$ref: '#/components/responses/Failure'}
   /v1/networks/{ref}:
     get:
@@ -697,6 +798,18 @@ paths:
       responses:
         '200': {description: Network deleted}
         default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: updateNetwork
+      summary: Update an NLA defined network
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update an NLA defined network}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/networks/{ref}/preview:
     delete:
       operationId: previewDeleteNetwork
@@ -705,6 +818,18 @@ paths:
       responses:
         '200': {description: Preview}
         default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: previewUpdateNetwork
+      summary: Preview updating an NLA defined network
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Preview updating an NLA defined network}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/ad/ous/{ref}:
     get:
       operationId: getAdOU
@@ -712,6 +837,18 @@ paths:
       parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
       responses:
         '200': {description: AD OU}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: updateAdOU
+      summary: Update AD OU scan flag
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update AD OU scan flag}
         default: {$ref: '#/components/responses/Failure'}
   /v1/inventory/products:
     get:
@@ -1535,6 +1672,289 @@ paths:
       summary: Preview deleting a mobile user device
       parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
       responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/move-rules/preview:
+    post:
+      operationId: previewCreateMoveRule
+      summary: Preview creating a host move rule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Preview creating a host move rule}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/move-rules/order:
+    post:
+      operationId: setMoveRuleOrder
+      summary: Set host move rule order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Set host move rule order}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/move-rules/execute:
+    post:
+      operationId: executeMoveRulesNow
+      summary: Execute host move rules now
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '202': {description: Execute host move rules now}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/scan-ranges:
+    get:
+      operationId: listScanRanges
+      summary: List scan ranges
+      responses:
+        '200': {description: List scan ranges}
+        default: {$ref: '#/components/responses/Failure'}
+    post:
+      operationId: createScanRange
+      summary: Create a scan range
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Create a scan range}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/scan-ranges/preview:
+    post:
+      operationId: previewCreateScanRange
+      summary: Preview creating a scan range
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Preview creating a scan range}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/scan-ranges/notify:
+    post:
+      operationId: notifyScanTask
+      summary: Notify scan ranges task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Notify scan ranges task}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/networks/preview:
+    post:
+      operationId: previewCreateNetwork
+      summary: Preview creating an NLA defined network
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Preview creating an NLA defined network}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/subnets:
+    post:
+      operationId: createSubnet
+      summary: Create a subnet mask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Create a subnet mask}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: updateSubnet
+      summary: Update a subnet mask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update a subnet mask}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: deleteSubnet
+      summary: Delete a subnet mask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Delete a subnet mask}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/subnets/preview:
+    post:
+      operationId: previewCreateSubnet
+      summary: Preview creating a subnet mask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Preview creating a subnet mask}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/ad/ous:
+    post:
+      operationId: createAdOU
+      summary: Add an AD OU by GUID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Add an AD OU by GUID}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/ad/ous/delete:
+    post:
+      operationId: deleteAdOU
+      summary: Remove an AD OU by GUID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Remove an AD OU by GUID}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/ad/ous/{ref}/children:
+    get:
+      operationId: listAdChildOUs
+      summary: List child AD OUs
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: List child AD OUs}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/ad/ous/{ref}/computers:
+    get:
+      operationId: listAdChildComputers
+      summary: List child AD computers
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: List child AD computers}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/ad/groups:
+    get:
+      operationId: listAdGroups
+      summary: Find AD groups
+      responses:
+        '200': {description: Find AD groups}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tag-rules/{ref}/execute:
+    post:
+      operationId: executeTagRule
+      summary: Execute a host tagging rule
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '202': {description: Execute a host tagging rule}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tag-rules/cancel:
+    post:
+      operationId: cancelTagRuleAction
+      summary: Cancel a tagging rule action
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Cancel a tagging rule action}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/tags:
+    post:
+      operationId: getHostsTags
+      summary: Read tags for multiple devices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Read tags for multiple devices}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/custom-params/{ref}:
+    get:
+      operationId: getCustomParams
+      summary: Read custom params settings for OS type
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read custom params settings for OS type}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: setCustomParams
+      summary: Set custom params settings for OS type
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Set custom params settings for OS type}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/{ref}/custom-params:
+    get:
+      operationId: getCustomParamValues
+      summary: Read mobile device custom param values
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read mobile device custom param values}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: setCustomParamValues
+      summary: Set mobile device custom param values
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Set mobile device custom param values}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/{ref}/keys:
+    get:
+      operationId: getDeviceKeys
+      summary: Read device encryption keys
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read device encryption keys}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/removed-device-keys:
+    get:
+      operationId: listRemovedDeviceKeys
+      summary: List removed-host device keys
+      responses:
+        '200': {description: List removed-host device keys}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/hardware/objects/{ref}:
+    get:
+      operationId: getHardwareInventoryObject
+      summary: Read one hardware inventory object
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read one hardware inventory object}
+        default: {$ref: '#/components/responses/Failure'}
 components:
   securitySchemes:
     OperatorToken:

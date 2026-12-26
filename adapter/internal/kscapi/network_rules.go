@@ -660,6 +660,22 @@ func BuildNlaDeleteNetworkRequest(networkID int) (map[string]any, error) {
 
 // --- SubnetMasks request builders ---
 
+// subnetWireValue converts a little-endian wire uint32 to the typed-long
+// network-byte-order value KSC expects inside pSubnetSettings (verified
+// live: LE values return KLSTD 1199; BE plain numbers above int32 range
+// return KLSTD 1192 demanding paramLong; BE typed-long succeeds).
+// Top-level nIpAddress/nMask parameters (Modify/Delete) instead take plain
+// BE int64 (typed-long there fails with KLSTD 1192 "Impossible convert").
+func subnetWireValue(le uint32) map[string]any {
+	return map[string]any{"type": "long", "value": int64(subnetBE(le))}
+}
+
+func subnetBE(le uint32) uint32 {
+	var b [4]byte
+	binary.LittleEndian.PutUint32(b[:], le)
+	return binary.BigEndian.Uint32(b[:])
+}
+
 func validateSubnetMaskPair(ipLE, maskLE uint32) error {
 	var mb [4]byte
 	binary.LittleEndian.PutUint32(mb[:], maskLE)
@@ -687,8 +703,8 @@ func BuildSubnetCreateRequest(s SubnetSettings) (map[string]any, error) {
 		return nil, fmt.Errorf("%w: subnet name must be 1..100 characters", ErrMalformedResponse)
 	}
 	settings := map[string]any{
-		"nIpAddress":     int64(*s.IPAddress),
-		"nMask":          int64(*s.Mask),
+		"nIpAddress":     subnetWireValue(*s.IPAddress),
+		"nMask":          subnetWireValue(*s.Mask),
 		"wstrSubnetName": name,
 	}
 	if s.Comment != nil {
@@ -715,8 +731,8 @@ func BuildSubnetModifyRequest(ipLE, maskLE uint32, s SubnetSettings) (map[string
 		return nil, fmt.Errorf("%w: empty subnet modification", ErrMalformedResponse)
 	}
 	return map[string]any{
-		"nIpAddress":      int64(ipLE),
-		"nMask":           int64(maskLE),
+		"nIpAddress":      int64(subnetBE(ipLE)),
+		"nMask":           int64(subnetBE(maskLE)),
 		"pSubnetSettings": settings,
 	}, nil
 }
@@ -726,8 +742,8 @@ func BuildSubnetDeleteRequest(ipLE, maskLE uint32) (map[string]any, error) {
 		return nil, err
 	}
 	return map[string]any{
-		"nIpAddress": int64(ipLE),
-		"nMask":      int64(maskLE),
+		"nIpAddress": int64(subnetBE(ipLE)),
+		"nMask":      int64(subnetBE(maskLE)),
 	}, nil
 }
 

@@ -23,9 +23,9 @@
   "effective_excluded_methods": 129,
   "effective_internal_methods": 69,
   "summary_by_mapping_status": {
-    "descriptor": 147,
-    "internal_helper": 89,
-    "gap": 534,
+    "descriptor": 180,
+    "internal_helper": 88,
+    "gap": 502,
     "excluded": 129
   },
   "methods": [
@@ -53,8 +53,13 @@
       "phase": "W0",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00537.html",
       "effective_disposition": "internal",
-      "mapping_status": "internal_helper",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "ad.child_computers.list",
+        "ad.child_ous.list",
+        "scan_ranges.list"
+      ]
     },
     {
       "class": "ChunkAccessor",
@@ -67,8 +72,12 @@
       "effective_disposition": "internal",
       "mapping_status": "descriptor",
       "descriptor_ids": [
+        "ad.child_computers.list",
+        "ad.child_ous.list",
+        "ad.groups.list",
         "devices.search",
-        "groups.children.list"
+        "groups.children.list",
+        "scan_ranges.list"
       ],
       "kscapi_present": true
     },
@@ -83,8 +92,12 @@
       "effective_disposition": "internal",
       "mapping_status": "descriptor",
       "descriptor_ids": [
+        "ad.child_computers.list",
+        "ad.child_ous.list",
+        "ad.groups.list",
         "devices.search",
-        "groups.children.list"
+        "groups.children.list",
+        "scan_ranges.list"
       ],
       "kscapi_present": true
     },
@@ -349,8 +362,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00524.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "ad.child_computers.list"
+      ]
     },
     {
       "class": "AdHosts",
@@ -361,8 +377,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00524.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "ad.child_ous.list"
+      ]
     },
     {
       "class": "AdHosts",
@@ -388,8 +407,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00524.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "ad.ou.update"
+      ]
     },
     {
       "class": "AdHosts",
@@ -400,8 +422,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00524.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "ad.groups.list"
+      ]
     },
     {
       "class": "AdHosts",
@@ -424,8 +449,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00524.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "ad.ou.create"
+      ]
     },
     {
       "class": "AdHosts",
@@ -436,8 +464,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00524.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "ad.ou.delete"
+      ]
     },
     {
       "class": "HostGroup",
@@ -703,8 +734,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00561.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "move_rules.create"
+      ]
     },
     {
       "class": "HostMoveRules",
@@ -715,8 +749,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00561.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "move_rules.update"
+      ]
     },
     {
       "class": "HostMoveRules",
@@ -727,8 +764,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00561.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "move_rules.update_many"
+      ]
     },
     {
       "class": "HostMoveRules",
@@ -754,8 +794,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00561.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "move_rules.order.set"
+      ]
     },
     {
       "class": "HostMoveRules",
@@ -796,8 +839,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00561.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "move_rules.execute"
+      ]
     },
     {
       "class": "HostTagsApi",
@@ -823,8 +869,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00562.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "devices.tags.list"
+      ]
     },
     {
       "class": "HostTagsRulesApi",
@@ -835,8 +884,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00563.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "tag_rules.update"
+      ]
     },
     {
       "class": "HostTagsRulesApi",
@@ -862,8 +914,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00563.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "tag_rules.get"
+      ]
     },
     {
       "class": "HostTagsRulesApi",
@@ -889,8 +944,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00563.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "tag_rules.execute"
+      ]
     },
     {
       "class": "HostTagsRulesApi",
@@ -901,8 +959,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00563.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "tag_rules.execute.cancel"
+      ]
     },
     {
       "class": "ListTags",
@@ -997,8 +1058,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00597.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "networks.create"
+      ]
     },
     {
       "class": "NlaDefinedNetworks",
@@ -1009,8 +1073,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00597.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "networks.update"
+      ]
     },
     {
       "class": "NlaDefinedNetworks",
@@ -1066,8 +1133,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00615.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "scan_ranges.create"
+      ]
     },
     {
       "class": "ScanDiapasons",
@@ -1078,8 +1148,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00615.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "scan_ranges.update"
+      ]
     },
     {
       "class": "ScanDiapasons",
@@ -1120,8 +1193,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00615.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "scan_ranges.list"
+      ]
     },
     {
       "class": "ScanDiapasons",
@@ -1132,8 +1208,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00615.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "scan_ranges.notify"
+      ]
     },
     {
       "class": "SubnetMasks",
@@ -1144,8 +1223,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00636.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "subnets.create"
+      ]
     },
     {
       "class": "SubnetMasks",
@@ -1156,8 +1238,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00636.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "subnets.update"
+      ]
     },
     {
       "class": "SubnetMasks",
@@ -1168,8 +1253,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00636.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "subnets.delete"
+      ]
     },
     {
       "class": "CustomParams",
@@ -1180,8 +1268,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00540.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "custom_params.get"
+      ]
     },
     {
       "class": "CustomParams",
@@ -1192,8 +1283,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00540.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "custom_params.set"
+      ]
     },
     {
       "class": "CustomParams",
@@ -1204,8 +1298,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00540.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "custom_params.values.get"
+      ]
     },
     {
       "class": "CustomParams",
@@ -1216,8 +1313,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00540.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "custom_params.values.set"
+      ]
     },
     {
       "class": "DpeKeyService",
@@ -1228,8 +1328,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00543.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "devices.keys.list"
+      ]
     },
     {
       "class": "DpeKeyService",
@@ -1240,8 +1343,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00543.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "devices.keys.removed.list"
+      ]
     },
     {
       "class": "HostGroup",
@@ -1625,8 +1731,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00566.html",
       "effective_disposition": "expose",
-      "mapping_status": "gap",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "inventory.hardware.object.get"
+      ]
     },
     {
       "class": "HWInvStorage",

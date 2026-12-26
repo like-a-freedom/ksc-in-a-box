@@ -26,7 +26,7 @@ func TestMethodRegistryCoversBaseAndW1Ext(t *testing.T) {
 		{MethodScanGetDiapasons, true, false, false, false},
 		{MethodNlaGetNetworksList, false, false, true, false},
 		{MethodNlaGetNetworkInfo, false, false, true, false},
-		{MethodSubnetCreate, true, true, false, false},
+		{MethodSubnetCreate, true, false, false, false},
 		{MethodAdHostsFindAdGroups, true, false, true, false},
 		{MethodGetHWInvObject, false, false, true, false},
 		{MethodEnumDynColumns, false, false, true, false},

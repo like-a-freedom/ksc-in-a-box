@@ -40,7 +40,7 @@ func w1ExtMethodPolicies() map[string]methodPolicy {
 		MethodNlaAddNetwork:            {replayUnsafe: true},
 		MethodNlaSetNetworkInfo:        {replayUnsafe: true, ackOnly: true},
 		MethodNlaDeleteNetwork:         {replayUnsafe: true, ackOnly: true},
-		MethodSubnetCreate:             {replayUnsafe: true, ackOnly: true},
+		MethodSubnetCreate:             {replayUnsafe: true},
 		MethodSubnetModify:             {replayUnsafe: true, allowNull: true},
 		MethodSubnetDelete:             {replayUnsafe: true, ackOnly: true},
 		MethodAdHostsGetChildComputers: {replayUnsafe: true},
