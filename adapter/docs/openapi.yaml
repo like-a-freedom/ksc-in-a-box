@@ -1439,6 +1439,29 @@ paths:
       summary: Delete a KSC user
       parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
       responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+    patch:
+      operationId: updateUser
+      summary: Update a user
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update a user}
+        default: {$ref: '#/components/responses/Failure'}
+    post:
+      operationId: addUser
+      summary: Add a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Add a user}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/access/users/{ref}/preview:
     delete:
       operationId: previewDeleteUser
@@ -1451,6 +1474,18 @@ paths:
       summary: Delete a security group
       parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
       responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+    patch:
+      operationId: updateSecurityGroup
+      summary: Update a security group
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update a security group}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/access/security-groups/{ref}/preview:
     delete:
       operationId: previewDeleteSecurityGroup
@@ -1488,6 +1523,18 @@ paths:
       summary: Delete a role
       parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
       responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+    patch:
+      operationId: updateRole
+      summary: Update a role
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update a role}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/access/roles/{ref}/preview:
     delete:
       operationId: previewDeleteRole
@@ -1509,11 +1556,33 @@ paths:
       operationId: getTotpRequiredForAll
       summary: Get global TOTP requirement
       responses: {'200': {description: Setting}, default: {$ref: '#/components/responses/Failure'}}
+    patch:
+      operationId: set2FaRequiredForAll
+      summary: Set 2FA required for all
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Set 2FA required for all}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/access/totp/settings:
     get:
       operationId: getTotpGlobalSettings
       summary: Get global TOTP settings
       responses: {'200': {description: Settings}, default: {$ref: '#/components/responses/Failure'}}
+    patch:
+      operationId: setTotpGlobalSettings
+      summary: Set TOTP global settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Set TOTP global settings}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/access/totp/can-configure:
     get:
       operationId: getCanConfigure2Fa
@@ -1535,6 +1604,18 @@ paths:
       summary: Delete a child Administration Server
       parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
       responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+    patch:
+      operationId: updateServer
+      summary: Update a server
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update a server}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/topology/servers/{ref}/preview:
     delete:
       operationId: previewDeleteServer
@@ -1546,6 +1627,17 @@ paths:
       operationId: listVServers
       summary: List virtual servers
       responses: {'200': {description: Virtual servers}, default: {$ref: '#/components/responses/Failure'}}
+    post:
+      operationId: addVServerInfo
+      summary: Add virtual server info
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Add virtual server info}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/topology/vservers/{ref}:
     get:
       operationId: getVServerInfo
@@ -1557,6 +1649,18 @@ paths:
       summary: Delete a virtual server
       parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
       responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+    patch:
+      operationId: updateVServerInfo
+      summary: Update virtual server info
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update virtual server info}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/topology/vservers/{ref}/preview:
     delete:
       operationId: previewDeleteVServer
@@ -4276,6 +4380,596 @@ paths:
             schema: {type: object, additionalProperties: true}
       responses:
         '200': {description: LicenseKeys.DownloadKeyFiles}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/acl/object:
+    patch:
+      operationId: modifyScObjectAcl
+      summary: HstAccessControl.ModifyScObjectAcl
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: HstAccessControl.ModifyScObjectAcl}
+        default: {$ref: '#/components/responses/Failure'}
+    put:
+      operationId: setScObjectAcl
+      summary: HstAccessControl.SetScObjectAcl
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: HstAccessControl.SetScObjectAcl}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: deleteScObjectAcl
+      summary: HstAccessControl.DeleteScObjectAcl
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: HstAccessControl.DeleteScObjectAcl}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/acl/vserver:
+    patch:
+      operationId: modifyScVServerAcl
+      summary: HstAccessControl.ModifyScVServerAcl
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: HstAccessControl.ModifyScVServerAcl}
+        default: {$ref: '#/components/responses/Failure'}
+    put:
+      operationId: setScVServerAcl
+      summary: HstAccessControl.SetScVServerAcl
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: HstAccessControl.SetScVServerAcl}
+        default: {$ref: '#/components/responses/Failure'}
+    get:
+      operationId: getScVServerAcl
+      summary: HstAccessControl.GetScVServerAcl
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: HstAccessControl.GetScVServerAcl}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: deleteScVServerAcl
+      summary: HstAccessControl.DeleteScVServerAcl
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: HstAccessControl.DeleteScVServerAcl}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/visual-view:
+    get:
+      operationId: getVisualViewForAccessRights
+      summary: HstAccessControl.GetVisualViewForAccessRights
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: HstAccessControl.GetVisualViewForAccessRights}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/check-adm-group:
+    post:
+      operationId: accessCheckToAdmGroup
+      summary: HstAccessControl.AccessCheckToAdmGroup
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: HstAccessControl.AccessCheckToAdmGroup}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/func-areas/policies:
+    get:
+      operationId: getMappingFuncAreaToPolicies
+      summary: HstAccessControl.GetMappingFuncAreaToPolicies
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: HstAccessControl.GetMappingFuncAreaToPolicies}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/func-areas/settings:
+    get:
+      operationId: getMappingFuncAreaToSettings
+      summary: HstAccessControl.GetMappingFuncAreaToSettings
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: HstAccessControl.GetMappingFuncAreaToSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/func-areas/tasks:
+    get:
+      operationId: getMappingFuncAreaToTasks
+      summary: HstAccessControl.GetMappingFuncAreaToTasks
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: HstAccessControl.GetMappingFuncAreaToTasks}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/func-areas/reports:
+    get:
+      operationId: getMappingFuncAreaToReports
+      summary: HstAccessControl.GetMappingFuncAreaToReports
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: HstAccessControl.GetMappingFuncAreaToReports}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/roles:
+    post:
+      operationId: addRole
+      summary: HstAccessControl.AddRole
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: HstAccessControl.AddRole}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/roles/find:
+    post:
+      operationId: findRoles
+      summary: HstAccessControl.FindRoles
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: HstAccessControl.FindRoles}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/trustees/{ref}:
+    get:
+      operationId: getTrustee
+      summary: HstAccessControl.GetTrustee
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: HstAccessControl.GetTrustee}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: updateTrustee
+      summary: SecurityPolicy.UpdateTrustee
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: SecurityPolicy.UpdateTrustee}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/trustees/find:
+    post:
+      operationId: findTrustees
+      summary: HstAccessControl.FindTrustees
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: HstAccessControl.FindTrustees}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/readonly/policy-nodes:
+    post:
+      operationId: getPolicyReadonlyNodes
+      summary: HstAccessControl.GetPolicyReadonlyNodes
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: HstAccessControl.GetPolicyReadonlyNodes}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/readonly/settings-nodes:
+    post:
+      operationId: getSettingsReadonlyNodes
+      summary: HstAccessControl.GetSettingsReadonlyNodes
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: HstAccessControl.GetSettingsReadonlyNodes}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/readonly/task-type:
+    post:
+      operationId: isTaskTypeReadonly
+      summary: HstAccessControl.IsTaskTypeReadonly
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: HstAccessControl.IsTaskTypeReadonly}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/permissions/check:
+    post:
+      operationId: checkEffectiveRights
+      summary: HstAccessControl.CheckEffectiveRights
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: HstAccessControl.CheckEffectiveRights}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/users/password:
+    post:
+      operationId: changeUserPassword
+      summary: SecurityPolicy.ChangeUserPassword
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: SecurityPolicy.ChangeUserPassword}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/users/me/data:
+    patch:
+      operationId: savePerUserData
+      summary: SecurityPolicy.SavePerUserData
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: SecurityPolicy.SavePerUserData}
+        default: {$ref: '#/components/responses/Failure'}
+    get:
+      operationId: loadPerUserData
+      summary: SecurityPolicy.LoadPerUserData
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: SecurityPolicy.LoadPerUserData}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/users/{ref}/data:
+    patch:
+      operationId: savePerUserData2
+      summary: SecurityPolicy.SavePerUserData2
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: SecurityPolicy.SavePerUserData2}
+        default: {$ref: '#/components/responses/Failure'}
+    get:
+      operationId: loadPerUserData2
+      summary: SecurityPolicy.LoadPerUserData2
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: SecurityPolicy.LoadPerUserData2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/security-groups:
+    post:
+      operationId: addSecurityGroup
+      summary: SecurityPolicy3.AddSecurityGroup
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: SecurityPolicy3.AddSecurityGroup}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/security-groups/{ref}/users/{id}:
+    post:
+      operationId: addUserIntoSecurityGroup
+      summary: SecurityPolicy3.AddUserIntoSecurityGroup
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: SecurityPolicy3.AddUserIntoSecurityGroup}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: deleteUserFromSecurityGroup
+      summary: SecurityPolicy3.DeleteUserFromSecurityGroup
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: SecurityPolicy3.DeleteUserFromSecurityGroup}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/security-groups/move-user:
+    post:
+      operationId: moveUserIntoOtherSecurityGroup
+      summary: SecurityPolicy3.MoveUserIntoOtherSecurityGroup
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: SecurityPolicy3.MoveUserIntoOtherSecurityGroup}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/security-groups/{ref}/trustees/{id}:
+    post:
+      operationId: addTrusteeIntoSecurityGroup
+      summary: SecurityPolicy3.AddTrusteeIntoSecurityGroup
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: SecurityPolicy3.AddTrusteeIntoSecurityGroup}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: deleteTrusteeFromSecurityGroup
+      summary: SecurityPolicy3.DeleteTrusteeFromSecurityGroup
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: SecurityPolicy3.DeleteTrusteeFromSecurityGroup}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/security-groups/move-trustee:
+    post:
+      operationId: moveTrusteeIntoOtherSecurityGroup
+      summary: SecurityPolicy3.MoveTrusteeIntoOtherSecurityGroup
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: SecurityPolicy3.MoveTrusteeIntoOtherSecurityGroup}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/users/{ref}/close-connections:
+    post:
+      operationId: closeUserConnections
+      summary: SecurityPolicy3.CloseUserConnections
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: SecurityPolicy3.CloseUserConnections}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/totp/users/{ref}/clear-secret:
+    post:
+      operationId: clearUserSecret
+      summary: TotpUserSettings.ClearUserSecret
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: TotpUserSettings.ClearUserSecret}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/totp/users/{ref}/can-clear:
+    get:
+      operationId: ifCanClearUser2FaSecret
+      summary: TotpUserSettings.IfCanClearUser2FaSecret
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: TotpUserSettings.IfCanClearUser2FaSecret}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/totp/users/{ref}/exceptions:
+    post:
+      operationId: addUserToTotpRequrementExceptions
+      summary: TotpUserSettings.AddUserToTotpRequrementExceptions
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: TotpUserSettings.AddUserToTotpRequrementExceptions}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/totp/users/{ref}/enabled:
+    get:
+      operationId: ifEnabled2FaForUser
+      summary: TotpUserSettings.IfEnabled2FaForUser
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: TotpUserSettings.IfEnabled2FaForUser}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/totp/check:
+    post:
+      operationId: check2FaForUser
+      summary: TotpUserSettings.Check2FaForUser
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: TotpUserSettings.Check2FaForUser}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/totp/users/{ref}/setup-allowed:
+    post:
+      operationId: addUserToSetupAllowedList
+      summary: TotpUserSettings.AddUserToSetupAllowedList
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: TotpUserSettings.AddUserToSetupAllowedList}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/access/totp/users/{ref}/clear-secret2:
+    post:
+      operationId: clearUserSecret2
+      summary: TotpUserSettings.ClearUserSecret2
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: TotpUserSettings.ClearUserSecret2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/topology/group-sync/{ref}:
+    get:
+      operationId: getSyncInfo
+      summary: GroupSync.GetSyncInfo
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: GroupSync.GetSyncInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/topology/group-sync/{ref}/hosts/find:
+    post:
+      operationId: getSyncHostsInfo
+      summary: GroupSync.GetSyncHostsInfo
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: GroupSync.GetSyncHostsInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/topology/group-sync/{ref}/delivery-time:
+    get:
+      operationId: getSyncDeliveryTime
+      summary: GroupSync.GetSyncDeliveryTime
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: GroupSync.GetSyncDeliveryTime}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/topology/servers/register:
+    post:
+      operationId: registerServer
+      summary: ServerHierarchy.RegisterServer
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: ServerHierarchy.RegisterServer}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/topology/servers/find-slaves:
+    post:
+      operationId: findSlaveServers
+      summary: ServerHierarchy.FindSlaveServers
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: ServerHierarchy.FindSlaveServers}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/topology/vservers/{ref}/move:
+    post:
+      operationId: moveVServer
+      summary: VServers.MoveVServer
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: VServers.MoveVServer}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/topology/vservers/{ref}/permissions:
+    patch:
+      operationId: setPermissions
+      summary: VServers.SetPermissions
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: VServers.SetPermissions}
+        default: {$ref: '#/components/responses/Failure'}
+    get:
+      operationId: getPermissions
+      summary: VServers.GetPermissions
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: VServers.GetPermissions}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/topology/vservers/{ref}/recall-cert:
+    post:
+      operationId: recallCertAndCloseConnections
+      summary: VServers.RecallCertAndCloseConnections
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: VServers.RecallCertAndCloseConnections}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/topology/vservers/{ref}/statistic:
+    get:
+      operationId: getVServerStatistic
+      summary: VServers2.GetVServerStatistic
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: VServers2.GetVServerStatistic}
         default: {$ref: '#/components/responses/Failure'}
 components:
   securitySchemes:
