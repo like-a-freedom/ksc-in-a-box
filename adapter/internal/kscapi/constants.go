@@ -12,6 +12,17 @@ const (
 	MethodFindHosts         = "/api/v1.0/HostGroup.FindHosts"
 	MethodGetItemsChunk     = "/api/v1.0/ChunkAccessor.GetItemsChunk"
 	MethodChunkRelease      = "/api/v1.0/ChunkAccessor.Release"
+
+	MethodCheckActionState   = "/api/v1.0/AsyncActionStateChecker.CheckActionState"
+	MethodSsRead             = "/api/v1.0/SsContents.Ss_Read"
+	MethodSsUpdate           = "/api/v1.0/SsContents.Ss_Update"
+	MethodSsReplace          = "/api/v1.0/SsContents.Ss_Replace"
+	MethodSsDelete           = "/api/v1.0/SsContents.Ss_Delete"
+	MethodSsApply            = "/api/v1.0/SsContents.Ss_Apply"
+	MethodSsApplyAsync       = "/api/v1.0/SsContents.Ss_ApplyAsync"
+	MethodSsRelease          = "/api/v1.0/SsContents.Ss_Release"
+	MethodInitiateFileUpload = "/api/v1.0/FilesAcceptor.InitiateFileUpload"
+	MethodCancelFileUpload   = "/api/v1.0/FilesAcceptor.CancelFileUpload"
 )
 
 // Host and group attribute names as they appear inside a KSC envelope.
@@ -29,4 +40,8 @@ const (
 
 	ParamCurVSOnly = "KLGRP_FIND_FROM_CUR_VS_ONLY"
 	ParamRowsLimit = "KLGRP_HST_ROWS_COUNT_LIMIT"
+
+	AttrConcatArray    = "KLPRSS_ValConcatArray"
+	AttrConcatItemName = "KLPRSS_ValConcatItemName"
+	AttrObjRevision    = "KLEXTAUD_OBJ_REVISION"
 )
