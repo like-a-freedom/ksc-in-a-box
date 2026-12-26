@@ -30,7 +30,7 @@ func TestW5To6HTTPRoutesReadOnlyPolicyAndMAC(t *testing.T) {
 			"/api/v1.0/VServers.GetVServers":
 			_, _ = w.Write([]byte(`{"PxgRetVal":[]}`))
 		case "/api/v1.0/TrafficManager.GetRestrictions":
-			_, _ = w.Write([]byte(`{"pData":[]}`))
+			_, _ = w.Write([]byte(`{"pRestrictions":[]}`))
 		case "/api/v1.0/UaControl.GetUpdateAgentsList":
 			_, _ = w.Write([]byte(`{"pUaList":[]}`))
 		case "/api/v1.0/UaControl.GetAssignUasAutomatically",
@@ -107,7 +107,7 @@ func TestW5To6HTTPRoutesReadOnlyPolicyAndMAC(t *testing.T) {
 		{http.MethodDelete, "/v1/packages/pkg_1_bad"},
 		{http.MethodDelete, "/v1/packages/executables/pkg_1_bad"},
 		{http.MethodDelete, "/v1/traffic/restrictions/1"},
-		{http.MethodPut, "/v1/update-agents/auto-assign"},
+		{http.MethodPatch, "/v1/update-agents/auto-assign"},
 		{http.MethodDelete, "/v1/licenses/products/key_1_bad"},
 		{http.MethodDelete, "/v1/access/users/usr_1_bad"},
 		{http.MethodDelete, "/v1/access/security-groups/sgr_1_bad"},

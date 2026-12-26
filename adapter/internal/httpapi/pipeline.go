@@ -192,10 +192,22 @@ func executeWritePipeline(w http.ResponseWriter, r *http.Request, requestID, ref
 	}
 
 	// Step 10: resolve target and verify object scope (404).
-	currentETag, err := cfg.Resolve(ctx, ref)
-	if err != nil {
-		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
-		emitAudit(adapter.OutcomeRejected, "", http.StatusNotFound, adapter.ErrNotFound)
+	var currentETag adapter.ETag
+	if cfg.Resolve != nil {
+		var err error
+		currentETag, err = cfg.Resolve(ctx, ref)
+		if err != nil {
+			WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+			emitAudit(adapter.OutcomeRejected, "", http.StatusNotFound, adapter.ErrNotFound)
+			return
+		}
+	} else if hasIfMatch {
+		WriteProblem(w, http.StatusPreconditionFailed, string(adapter.ErrPreconditionFailed), "Precondition cannot be evaluated for this resource", requestID, "", nil)
+		emitAudit(adapter.OutcomeRejected, "", http.StatusPreconditionFailed, adapter.ErrPreconditionFailed)
+		return
+	} else if cfg.Descriptor.Precondition != adapter.PreconditionNone {
+		WriteProblem(w, http.StatusInternalServerError, string(adapter.ErrInternalError), "Missing target resolver for precondition check", requestID, "", nil)
+		emitAudit(adapter.OutcomeRejected, "", http.StatusInternalServerError, adapter.ErrInternalError)
 		return
 	}
 
@@ -240,6 +252,7 @@ func executeWritePipeline(w http.ResponseWriter, r *http.Request, requestID, ref
 		guarantee adapter.Guarantee
 		reconcile *adapter.ReconcileHint
 		status    int
+		err       error
 	)
 	if cfg.MutateAny != nil {
 		payload, etag, resOut, guarantee, reconcile, status, err = cfg.MutateAny(ctx, effWait)

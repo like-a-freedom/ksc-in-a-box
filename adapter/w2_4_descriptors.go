@@ -72,6 +72,11 @@ func updateDesc(id Operation, openAPIID string, radius BlastRadius, methods ...s
 	}
 }
 
+func withPrecondition(d OperationDescriptor, mode PreconditionMode) OperationDescriptor {
+	d.Precondition = mode
+	return d
+}
+
 // W2To4Descriptors returns OperationDescriptors for W2 Tasks, W3 Policies, and
 // W4 Events/Incidents/Reports.
 func W2To4Descriptors() []OperationDescriptor {
@@ -79,11 +84,11 @@ func W2To4Descriptors() []OperationDescriptor {
 		// W2 Tasks
 		readDesc(OpGetTask, "getTask", "Tasks.GetTask"),
 		readDesc(OpGetTaskStats, "getTaskStats", "Tasks.GetTaskStatistics"),
-		execDesc(OpRunTask, "runTask", DurationKSCTask, "Tasks.RunTask"),
-		execDesc(OpSuspendTask, "suspendTask", DurationBounded, "Tasks.SuspendTask"),
-		execDesc(OpResumeTask, "resumeTask", DurationBounded, "Tasks.ResumeTask"),
-		execDesc(OpCancelTask, "cancelTask", DurationBounded, "Tasks.CancelTask"),
-		deleteDesc(OpDeleteTask, "deleteTask", EvidenceDocumented, "Tasks.DeleteTask"),
+		withPrecondition(execDesc(OpRunTask, "runTask", DurationKSCTask, "Tasks.RunTask"), PreconditionFingerprint),
+		withPrecondition(execDesc(OpSuspendTask, "suspendTask", DurationBounded, "Tasks.SuspendTask"), PreconditionFingerprint),
+		withPrecondition(execDesc(OpResumeTask, "resumeTask", DurationBounded, "Tasks.ResumeTask"), PreconditionFingerprint),
+		withPrecondition(execDesc(OpCancelTask, "cancelTask", DurationBounded, "Tasks.CancelTask"), PreconditionFingerprint),
+		withPrecondition(deleteDesc(OpDeleteTask, "deleteTask", EvidenceDocumented, "Tasks.DeleteTask"), PreconditionFingerprint),
 		readDesc(OpGetTaskGroup, "getTaskGroup", "Tasks.GetTaskGroup"),
 		readDesc(OpExportTask, "exportTask", "GroupTaskControlApi.ExportTask"),
 
@@ -91,12 +96,12 @@ func W2To4Descriptors() []OperationDescriptor {
 		readDesc(OpListGroupPolicies, "listGroupPolicies", "Policy.GetPoliciesForGroup"),
 		readDesc(OpListEffectiveGroupPolicies, "listEffectiveGroupPolicies", "Policy.GetEffectivePoliciesForGroup"),
 		readDesc(OpGetPolicy, "getPolicy", "Policy.GetPolicyData"),
-		deleteDesc(OpDeletePolicy, "deletePolicy", EvidenceDocumented, "Policy.DeletePolicy"),
-		updateDesc(OpSetPolicyActive, "setPolicyActive", BlastRadiusGroupSubtree, "Policy.MakePolicyActive"),
-		updateDesc(OpMakePolicyRoaming, "makePolicyRoaming", BlastRadiusGroupSubtree, "Policy.MakePolicyRoaming"),
+		withPrecondition(deleteDesc(OpDeletePolicy, "deletePolicy", EvidenceDocumented, "Policy.DeletePolicy"), PreconditionFingerprint),
+		withPrecondition(updateDesc(OpSetPolicyActive, "setPolicyActive", BlastRadiusGroupSubtree, "Policy.MakePolicyActive"), PreconditionFingerprint),
+		withPrecondition(updateDesc(OpMakePolicyRoaming, "makePolicyRoaming", BlastRadiusGroupSubtree, "Policy.MakePolicyRoaming"), PreconditionFingerprint),
 		readDesc(OpGetOutbreakPolicies, "getOutbreakPolicies", "Policy.GetOutbreakPolicies"),
 		readDesc(OpListPolicyProfiles, "listPolicyProfiles", "PolicyProfiles.EnumProfiles"),
-		deleteDesc(OpDeletePolicyProfile, "deletePolicyProfile", EvidenceDocumented, "PolicyProfiles.DeleteProfile"),
+		withPrecondition(deleteDesc(OpDeletePolicyProfile, "deletePolicyProfile", EvidenceDocumented, "PolicyProfiles.DeleteProfile"), PreconditionFingerprint),
 
 		// W4 Events, Incidents, Queries, Reports
 		readDesc(OpGetNotificationSettings, "getNotificationSettings", "EventNotificationProperties.GetDefaultSettings"),
@@ -106,11 +111,11 @@ func W2To4Descriptors() []OperationDescriptor {
 		readDesc(OpGetSpamList, "getSpamList", "SpamEvents.GetSpamList"),
 		deleteDesc(OpDeleteIncident, "deleteIncident", EvidenceDocumented, "HostGroup.DeleteIncident"),
 		readDesc(OpGetQuery, "getQuery", "QueriesStorage.GetQuery"),
-		deleteDesc(OpDeleteQuery, "deleteQuery", EvidenceDocumented, "QueriesStorage.DeleteQuery"),
+		withPrecondition(deleteDesc(OpDeleteQuery, "deleteQuery", EvidenceDocumented, "QueriesStorage.DeleteQuery"), PreconditionFingerprint),
 		readDesc(OpListReportTypes, "listReportTypes", "ReportManager.EnumReportTypes"),
 		readDesc(OpListReports, "listReports", "ReportManager.EnumReports"),
 		readDesc(OpGetReport, "getReport", "ReportManager.GetReportInfo"),
-		deleteDesc(OpDeleteReport, "deleteReport", EvidenceDocumented, "ReportManager.RemoveReport"),
+		withPrecondition(deleteDesc(OpDeleteReport, "deleteReport", EvidenceDocumented, "ReportManager.RemoveReport"), PreconditionFingerprint),
 		readDesc(OpListDashboards, "listDashboards", "ReportManager.GetAvailableDashboards"),
 	}
 	out := make([]OperationDescriptor, len(raw))

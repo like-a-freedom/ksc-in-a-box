@@ -87,6 +87,7 @@ func ParseResourceRef(s string) (ResourceRef, error) {
 		RefKindQuery, RefKindIncident, RefKindUser, RefKindSecGroup, RefKindRole,
 		RefKindServer, RefKindVServer, RefKindKey, RefKindCategory,
 		RefKindMoveRule, RefKindScanRange, RefKindNlaNetwork, RefKindAdOU, RefKindHWInvObj,
+		RefKindMobileDevice,
 	} {
 		if strings.HasPrefix(s, string(kind)) {
 			if _, err := parseReference(s, string(kind), 1); err != nil {

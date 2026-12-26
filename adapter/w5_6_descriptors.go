@@ -64,14 +64,14 @@ func W5To6Descriptors() []OperationDescriptor {
 		readDesc(OpListPackages2, "listPackages2", "PackagesApi.GetPackages2"),
 		readDesc(OpGetPackageInfo, "getPackageInfo", "PackagesApi.GetPackageInfo"),
 		readDesc(OpListExecutablePackages, "listExecutablePackages", "PackagesApi.GetExecutablePackages"),
-		deleteDesc(OpDeletePackage, "deletePackage", EvidenceDocumented, "PackagesApi.RemovePackage"),
+		withPrecondition(deleteDesc(OpDeletePackage, "deletePackage", EvidenceDocumented, "PackagesApi.RemovePackage"), PreconditionFingerprint),
 		deleteDesc(OpDeleteExecutablePackage, "deleteExecutablePackage", EvidenceDocumented, "PackagesApi.DeleteExecutablePkg"),
 
 		// W5 Traffic / Update Agents / Updates / VAPM
 		readDesc(OpGetTrafficRestrictions, "listTrafficRestrictions", "TrafficManager.GetRestrictions"),
 		deleteDesc(OpDeleteTrafficRestriction, "deleteTrafficRestriction", EvidenceDocumented, "TrafficManager.DeleteRestriction"),
 		readDesc(OpGetAssignUasAutomatically, "getUpdateAgentsAutoAssign", "UaControl.GetAssignUasAutomatically"),
-		updateDesc(OpSetAssignUasAutomatically, "setUpdateAgentsAutoAssign", BlastRadiusServer, "UaControl.SetAssignUasAutomatically"),
+		withPrecondition(updateDesc(OpSetAssignUasAutomatically, "setUpdateAgentsAutoAssign", BlastRadiusServer, "UaControl.SetAssignUasAutomatically"), PreconditionFingerprint),
 		readDesc(OpListUpdateAgents, "listUpdateAgents", "UaControl.GetUpdateAgentsList"),
 		readDesc(OpGetUpdatesInfo, "getUpdatesInfo", "Updates.GetUpdatesInfo"),
 		readDesc(OpGetAvailableUpdatesInfo, "getAvailableUpdatesInfo", "Updates.GetAvailableUpdatesInfo"),
@@ -95,7 +95,7 @@ func W5To6Descriptors() []OperationDescriptor {
 		deleteDesc(OpDeleteUser, "deleteUser", EvidenceDocumented, "SecurityPolicy.DeleteUser"),
 		deleteDesc(OpDeleteSecurityGroup, "deleteSecurityGroup", EvidenceDocumented, "SecurityPolicy3.DeleteSecurityGroup"),
 		readDesc(OpGetRole, "getRole", "HstAccessControl.GetRole"),
-		deleteDesc(OpDeleteRole, "deleteRole", EvidenceDocumented, "HstAccessControl.DeleteRole"),
+		withPrecondition(deleteDesc(OpDeleteRole, "deleteRole", EvidenceDocumented, "HstAccessControl.DeleteRole"), PreconditionFingerprint),
 		readDesc(OpGetObjectAcl, "getObjectAcl", "HstAccessControl.GetScObjectAcl"),
 		readDesc(OpGetAccessibleFuncAreas, "listAccessibleFuncAreas", "HstAccessControl.GetAccessibleFuncAreas"),
 		readDesc(OpGetTotpRequiredForAll, "getTotpRequiredForAll", "TotpGlobalSettings.Get2FaRequiredForAll"),
@@ -105,11 +105,11 @@ func W5To6Descriptors() []OperationDescriptor {
 		// W6 Server Topology & Virtual Servers
 		readDesc(OpGetChildServers, "listChildServers", "ServerHierarchy.GetChildServers"),
 		readDesc(OpGetServerInfo, "getServerInfo", "ServerHierarchy.GetServerInfo"),
-		deleteDesc(OpDeleteServer, "deleteServer", EvidenceDocumented, "ServerHierarchy.DelServer"),
+		withPrecondition(deleteDesc(OpDeleteServer, "deleteServer", EvidenceDocumented, "ServerHierarchy.DelServer"), PreconditionFingerprint),
 		readDesc(OpGetVServers, "listVServers", "VServers.GetVServers"),
 		readDesc(OpGetVServerInfo, "getVServerInfo", "VServers.GetVServerInfo"),
 		readDesc(OpGetVServerStatistic2, "getVServerStats", "VServers2.GetVServerStatistic2"),
-		deleteDesc(OpDeleteVServer, "deleteVServer", EvidenceDocumented, "VServers.DelVServer"),
+		withPrecondition(deleteDesc(OpDeleteVServer, "deleteVServer", EvidenceDocumented, "VServers.DelVServer"), PreconditionFingerprint),
 	}
 	out := make([]OperationDescriptor, len(raw))
 	for i, d := range raw {

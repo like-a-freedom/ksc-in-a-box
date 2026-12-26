@@ -188,7 +188,7 @@ func (s *Server) WebSrvCustomPkgHttpFqdn(ctx context.Context) (string, error) {
 	return out, nil
 }
 
-func (s *Server) RemoteWebServerHosts(ctx context.Context) (jsontext.Value, error) {
+func (s *Server) RemoteWebServerHosts(ctx context.Context) (any, error) {
 	var out jsontext.Value
 	err := s.client.runExtOp(ctx, OpGetRemoteWebServerHosts, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -198,7 +198,7 @@ func (s *Server) RemoteWebServerHosts(ctx context.Context) (jsontext.Value, erro
 	if err != nil {
 		return nil, upstreamError("could not list remote web server hosts", err)
 	}
-	return out, nil
+	return decodeRawValue(out)
 }
 
 func (s *Server) KsnSettings(ctx context.Context) (kscapi.W7KsnProxySettings, error) {
@@ -266,7 +266,7 @@ func (s *Server) ModulesIntegrityInfo(ctx context.Context) (kscapi.W7ModulesInte
 	return out, nil
 }
 
-func (s *Server) OAuth2Clients(ctx context.Context) (jsontext.Value, error) {
+func (s *Server) OAuth2Clients(ctx context.Context) (any, error) {
 	var out jsontext.Value
 	err := s.client.runExtOp(ctx, OpGetOAuth2Clients, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -276,10 +276,10 @@ func (s *Server) OAuth2Clients(ctx context.Context) (jsontext.Value, error) {
 	if err != nil {
 		return nil, upstreamError("could not list OAuth2 clients", err)
 	}
-	return out, nil
+	return decodeRawValue(out)
 }
 
-func (s *Server) OAuth2ResourceServers(ctx context.Context) (jsontext.Value, error) {
+func (s *Server) OAuth2ResourceServers(ctx context.Context) (any, error) {
 	var out jsontext.Value
 	err := s.client.runExtOp(ctx, OpGetOAuth2ResServers, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -289,7 +289,7 @@ func (s *Server) OAuth2ResourceServers(ctx context.Context) (jsontext.Value, err
 	if err != nil {
 		return nil, upstreamError("could not list OAuth2 resource servers", err)
 	}
-	return out, nil
+	return decodeRawValue(out)
 }
 
 func (s *Server) ManagedDevicesKSM(ctx context.Context) (int64, error) {
@@ -419,7 +419,7 @@ func (m *Mobile) SafeBrowserAutoinstall(ctx context.Context) (bool, error) {
 	return out, nil
 }
 
-func (m *Mobile) UnacceptedEulaIDs(ctx context.Context) (jsontext.Value, error) {
+func (m *Mobile) UnacceptedEulaIDs(ctx context.Context) (any, error) {
 	var out jsontext.Value
 	err := m.client.runExtOp(ctx, OpGetMobileNotAcceptedEulaIDs, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -429,10 +429,10 @@ func (m *Mobile) UnacceptedEulaIDs(ctx context.Context) (jsontext.Value, error) 
 	if err != nil {
 		return nil, upstreamError("could not list unaccepted mobile EULAs", err)
 	}
-	return out, nil
+	return decodeRawValue(out)
 }
 
-func (m *Mobile) Devices(ctx context.Context) (jsontext.Value, error) {
+func (m *Mobile) Devices(ctx context.Context) (any, error) {
 	var out jsontext.Value
 	err := m.client.runExtOp(ctx, OpGetMobileDevices, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -442,7 +442,7 @@ func (m *Mobile) Devices(ctx context.Context) (jsontext.Value, error) {
 	if err != nil {
 		return nil, upstreamError("could not list mobile devices", err)
 	}
-	return out, nil
+	return decodeRawValue(out)
 }
 
 func (m *Mobile) DeleteDevice(ctx context.Context, deviceID int) error {

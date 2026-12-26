@@ -262,7 +262,7 @@ func (e *Events) HasAllowedSmsSenders(ctx context.Context) (bool, error) {
 	return out, nil
 }
 
-func (e *Events) SpamList(ctx context.Context) ([]map[string]jsontext.Value, error) {
+func (e *Events) SpamList(ctx context.Context) ([]map[string]any, error) {
 	var out []map[string]jsontext.Value
 	err := e.client.runExtOp(ctx, OpGetSpamList, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -272,7 +272,7 @@ func (e *Events) SpamList(ctx context.Context) ([]map[string]jsontext.Value, err
 	if err != nil {
 		return nil, upstreamError("could not list spam events", err)
 	}
-	return out, nil
+	return decodeRawSlice(out)
 }
 
 func (i *Incidents) Delete(ctx context.Context, id int) error {
@@ -345,7 +345,7 @@ func (r *Reports) Delete(ctx context.Context, id int) error {
 	})
 }
 
-func (r *Reports) Dashboards(ctx context.Context) (jsontext.Value, error) {
+func (r *Reports) Dashboards(ctx context.Context) (any, error) {
 	var out jsontext.Value
 	err := r.client.runExtOp(ctx, OpListDashboards, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -355,5 +355,5 @@ func (r *Reports) Dashboards(ctx context.Context) (jsontext.Value, error) {
 	if err != nil {
 		return nil, upstreamError("could not list dashboards", err)
 	}
-	return out, nil
+	return decodeRawValue(out)
 }

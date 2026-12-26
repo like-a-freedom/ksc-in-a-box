@@ -2,11 +2,50 @@ package kscapiadapter
 
 import (
 	"context"
+	"encoding/json"
 	"encoding/json/jsontext"
 
 	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/kscapi"
 	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/telemetry"
 )
+
+func decodeRawValue(raw jsontext.Value) (any, error) {
+	if len(raw) == 0 {
+		return nil, nil
+	}
+	var out any
+	if err := json.Unmarshal(raw, &out); err != nil {
+		return nil, upstreamError("could not decode KSC response", err)
+	}
+	return out, nil
+}
+
+func decodeRawMap(raw map[string]jsontext.Value) (map[string]any, error) {
+	if raw == nil {
+		return nil, nil
+	}
+	out := make(map[string]any, len(raw))
+	for k, v := range raw {
+		dv, err := decodeRawValue(v)
+		if err != nil {
+			return nil, err
+		}
+		out[k] = dv
+	}
+	return out, nil
+}
+
+func decodeRawSlice(raw []map[string]jsontext.Value) ([]map[string]any, error) {
+	out := make([]map[string]any, 0, len(raw))
+	for _, item := range raw {
+		dm, err := decodeRawMap(item)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, dm)
+	}
+	return out, nil
+}
 
 // Facades for W5 Delivery/Licensing and W6 Access Control/Topology.
 type Delivery struct{ client *Client }
@@ -21,7 +60,7 @@ func (c *Client) Topology() *Topology   { return &Topology{client: c} }
 
 // --- W5 Delivery ---
 
-func (d *Delivery) ListPackages(ctx context.Context) ([]map[string]jsontext.Value, error) {
+func (d *Delivery) ListPackages(ctx context.Context) ([]map[string]any, error) {
 	var out []map[string]jsontext.Value
 	err := d.client.runExtOp(ctx, OpListPackages, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -31,10 +70,10 @@ func (d *Delivery) ListPackages(ctx context.Context) ([]map[string]jsontext.Valu
 	if err != nil {
 		return nil, upstreamError("could not list packages", err)
 	}
-	return out, nil
+	return decodeRawSlice(out)
 }
 
-func (d *Delivery) ListPackages2(ctx context.Context) ([]map[string]jsontext.Value, error) {
+func (d *Delivery) ListPackages2(ctx context.Context) ([]map[string]any, error) {
 	var out []map[string]jsontext.Value
 	err := d.client.runExtOp(ctx, OpListPackages2, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -44,10 +83,10 @@ func (d *Delivery) ListPackages2(ctx context.Context) ([]map[string]jsontext.Val
 	if err != nil {
 		return nil, upstreamError("could not list packages v2", err)
 	}
-	return out, nil
+	return decodeRawSlice(out)
 }
 
-func (d *Delivery) GetPackageInfo(ctx context.Context, id int64) (map[string]jsontext.Value, error) {
+func (d *Delivery) GetPackageInfo(ctx context.Context, id int64) (map[string]any, error) {
 	var out map[string]jsontext.Value
 	err := d.client.runExtOp(ctx, OpGetPackageInfo, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -57,10 +96,10 @@ func (d *Delivery) GetPackageInfo(ctx context.Context, id int64) (map[string]jso
 	if err != nil {
 		return nil, upstreamError("could not get package info", err)
 	}
-	return out, nil
+	return decodeRawMap(out)
 }
 
-func (d *Delivery) ListExecutablePackages(ctx context.Context) (map[string]jsontext.Value, error) {
+func (d *Delivery) ListExecutablePackages(ctx context.Context) (map[string]any, error) {
 	var out map[string]jsontext.Value
 	err := d.client.runExtOp(ctx, OpListExecutablePackages, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -70,7 +109,7 @@ func (d *Delivery) ListExecutablePackages(ctx context.Context) (map[string]jsont
 	if err != nil {
 		return nil, upstreamError("could not list executable packages", err)
 	}
-	return out, nil
+	return decodeRawMap(out)
 }
 
 func (d *Delivery) DeletePackage(ctx context.Context, id int64) error {
@@ -85,7 +124,7 @@ func (d *Delivery) DeleteExecutablePackage(ctx context.Context, pkgExecID int64)
 	})
 }
 
-func (d *Delivery) TrafficRestrictions(ctx context.Context) ([]map[string]jsontext.Value, error) {
+func (d *Delivery) TrafficRestrictions(ctx context.Context) ([]map[string]any, error) {
 	var out []map[string]jsontext.Value
 	err := d.client.runExtOp(ctx, OpGetTrafficRestrictions, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -95,7 +134,7 @@ func (d *Delivery) TrafficRestrictions(ctx context.Context) ([]map[string]jsonte
 	if err != nil {
 		return nil, upstreamError("could not list traffic restrictions", err)
 	}
-	return out, nil
+	return decodeRawSlice(out)
 }
 
 func (d *Delivery) DeleteTrafficRestriction(ctx context.Context, id int64) error {
@@ -123,7 +162,7 @@ func (d *Delivery) SetUpdateAgentsAutoAssign(ctx context.Context, enabled bool) 
 	})
 }
 
-func (d *Delivery) ListUpdateAgents(ctx context.Context) ([]map[string]jsontext.Value, error) {
+func (d *Delivery) ListUpdateAgents(ctx context.Context) ([]map[string]any, error) {
 	var out []map[string]jsontext.Value
 	err := d.client.runExtOp(ctx, OpListUpdateAgents, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -133,7 +172,7 @@ func (d *Delivery) ListUpdateAgents(ctx context.Context) ([]map[string]jsontext.
 	if err != nil {
 		return nil, upstreamError("could not list update agents", err)
 	}
-	return out, nil
+	return decodeRawSlice(out)
 }
 
 func (d *Delivery) UpdatesInfo(ctx context.Context) ([]kscapi.UpdateBundleInfo, error) {
@@ -190,7 +229,7 @@ func (d *Delivery) VapmAttributesVersion(ctx context.Context) (int64, error) {
 
 // --- W5 Licensing ---
 
-func (l *Licensing) ListProducts(ctx context.Context) ([]map[string]jsontext.Value, error) {
+func (l *Licensing) ListProducts(ctx context.Context) ([]map[string]any, error) {
 	var out []map[string]jsontext.Value
 	err := l.client.runExtOp(ctx, OpListLicenseProducts, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -200,7 +239,7 @@ func (l *Licensing) ListProducts(ctx context.Context) ([]map[string]jsontext.Val
 	if err != nil {
 		return nil, upstreamError("could not list license products", err)
 	}
-	return out, nil
+	return decodeRawSlice(out)
 }
 
 func (l *Licensing) DeleteProduct(ctx context.Context, id int64) error {
@@ -340,7 +379,7 @@ func (a *Access) DeleteSecurityGroup(ctx context.Context, grpID int, checkCurren
 	})
 }
 
-func (a *Access) GetRole(ctx context.Context, roleID int, fields []string) (jsontext.Value, error) {
+func (a *Access) GetRole(ctx context.Context, roleID int, fields []string) (any, error) {
 	var out jsontext.Value
 	err := a.client.runExtOp(ctx, OpGetRole, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -350,7 +389,7 @@ func (a *Access) GetRole(ctx context.Context, roleID int, fields []string) (json
 	if err != nil {
 		return nil, upstreamError("could not get role", err)
 	}
-	return out, nil
+	return decodeRawValue(out)
 }
 
 func (a *Access) DeleteRole(ctx context.Context, roleID int, protection bool) error {
@@ -426,7 +465,7 @@ func (a *Access) CanConfigure2Fa(ctx context.Context) (kscapi.W6TotpCapability, 
 
 // --- W6 Topology ---
 
-func (t *Topology) ListChildServers(ctx context.Context, groupID int) (jsontext.Value, error) {
+func (t *Topology) ListChildServers(ctx context.Context, groupID int) (any, error) {
 	var out jsontext.Value
 	err := t.client.runExtOp(ctx, OpGetChildServers, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -436,10 +475,10 @@ func (t *Topology) ListChildServers(ctx context.Context, groupID int) (jsontext.
 	if err != nil {
 		return nil, upstreamError("could not list child servers", err)
 	}
-	return out, nil
+	return decodeRawValue(out)
 }
 
-func (t *Topology) GetServerInfo(ctx context.Context, serverID int, fields []string) (jsontext.Value, error) {
+func (t *Topology) GetServerInfo(ctx context.Context, serverID int, fields []string) (any, error) {
 	var out jsontext.Value
 	err := t.client.runExtOp(ctx, OpGetServerInfo, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -449,7 +488,7 @@ func (t *Topology) GetServerInfo(ctx context.Context, serverID int, fields []str
 	if err != nil {
 		return nil, upstreamError("could not get server info", err)
 	}
-	return out, nil
+	return decodeRawValue(out)
 }
 
 func (t *Topology) DeleteServer(ctx context.Context, serverID int) error {
@@ -458,7 +497,7 @@ func (t *Topology) DeleteServer(ctx context.Context, serverID int) error {
 	})
 }
 
-func (t *Topology) ListVServers(ctx context.Context, parentGroup int) (jsontext.Value, error) {
+func (t *Topology) ListVServers(ctx context.Context, parentGroup int) (any, error) {
 	var out jsontext.Value
 	err := t.client.runExtOp(ctx, OpGetVServers, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -468,10 +507,10 @@ func (t *Topology) ListVServers(ctx context.Context, parentGroup int) (jsontext.
 	if err != nil {
 		return nil, upstreamError("could not list virtual servers", err)
 	}
-	return out, nil
+	return decodeRawValue(out)
 }
 
-func (t *Topology) GetVServerInfo(ctx context.Context, vserverID int, fields []string) (jsontext.Value, error) {
+func (t *Topology) GetVServerInfo(ctx context.Context, vserverID int, fields []string) (any, error) {
 	var out jsontext.Value
 	err := t.client.runExtOp(ctx, OpGetVServerInfo, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -481,7 +520,7 @@ func (t *Topology) GetVServerInfo(ctx context.Context, vserverID int, fields []s
 	if err != nil {
 		return nil, upstreamError("could not get virtual server info", err)
 	}
-	return out, nil
+	return decodeRawValue(out)
 }
 
 func (t *Topology) VServerStats(ctx context.Context, vserverID, maxAgentInactivityDays int) (kscapi.W6VServerStatistic, error) {

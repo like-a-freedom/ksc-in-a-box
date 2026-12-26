@@ -78,6 +78,10 @@ func (h *Handler) serveReadNoBody(w *responseWriter, r *http.Request, requestID 
 }
 
 func (h *Handler) serveReadByIntRef(w *responseWriter, r *http.Request, requestID, pattern string, kind adapter.RefKind, fn func(context.Context, int) (any, error)) {
+	h.serveReadByIntRefETag(w, r, requestID, pattern, kind, fn, false)
+}
+
+func (h *Handler) serveReadByIntRefETag(w *responseWriter, r *http.Request, requestID, pattern string, kind adapter.RefKind, fn func(context.Context, int) (any, error), emitETag bool) {
 	raw, ok := pathRef(pattern, r.URL.Path)
 	if !ok {
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
@@ -98,12 +102,53 @@ func (h *Handler) serveReadByIntRef(w *responseWriter, r *http.Request, requestI
 		h.writeOperationError(w, requestID, err)
 		return
 	}
+	if emitETag {
+		h.writeJSONWithFingerprintETag(w, requestID, http.StatusOK, out)
+		return
+	}
 	h.writeJSONResult(w, requestID, http.StatusOK, out)
 }
 
+func (h *Handler) writeJSONWithFingerprintETag(w *responseWriter, requestID string, status int, payload any) {
+	tag, err := adapter.NewFingerprintETag(payload)
+	if err != nil {
+		h.writeOperationError(w, requestID, err)
+		return
+	}
+	out := enrichWithETag(payload, tag.HeaderValue())
+	h.writeJSONWithETag(w, status, tag.HeaderValue(), out)
+}
+
+func enrichWithETag(payload any, etag string) any {
+	raw, err := json.Marshal(payload)
+	if err != nil {
+		return payload
+	}
+	var m map[string]any
+	if err := json.Unmarshal(raw, &m); err != nil || m == nil {
+		return payload
+	}
+	m["etag"] = etag
+	return m
+}
+
 func (h *Handler) serveDeleteByIntRef(w *responseWriter, r *http.Request, requestID, pattern, openAPIID string, kind adapter.RefKind, fn func(context.Context, int) error) {
+	h.serveDeleteByIntRefWithResolve(w, r, requestID, pattern, openAPIID, kind, nil, fn)
+}
+
+func (h *Handler) serveDeleteByIntRefWithResolve(w *responseWriter, r *http.Request, requestID, pattern, openAPIID string, kind adapter.RefKind, resolve func(context.Context, int) (adapter.ETag, error), fn func(context.Context, int) error) {
 	desc, _ := adapter.LookupDescriptorByOpenAPIID(openAPIID)
 	raw, _ := pathRef(pattern, r.URL.Path)
+	var resolveFn func(context.Context, string) (adapter.ETag, error)
+	if resolve != nil {
+		resolveFn = func(ctx context.Context, ref string) (adapter.ETag, error) {
+			id, ok := h.client.VerifyIntResourceRef(ref, kind)
+			if !ok {
+				return adapter.ETag{}, &adapter.Error{Code: adapter.ErrNotFound, Message: "resource not found"}
+			}
+			return resolve(ctx, id)
+		}
+	}
 	executeWritePipeline(w, r, requestID, raw, WritePipelineConfig{
 		TargetGeneration:   h.client.TargetGeneration(),
 		KSCAccount:         h.kscAccount,
@@ -116,6 +161,7 @@ func (h *Handler) serveDeleteByIntRef(w *responseWriter, r *http.Request, reques
 			_, ok := h.client.VerifyIntResourceRef(ref, kind)
 			return ok
 		},
+		Resolve: resolveFn,
 		MutateAny: func(ctx context.Context, _ time.Duration) (any, string, adapter.Outcome, adapter.Guarantee, *adapter.ReconcileHint, int, error) {
 			id, ok := h.client.VerifyIntResourceRef(raw, kind)
 			if !ok {
@@ -130,13 +176,18 @@ func (h *Handler) serveDeleteByIntRef(w *responseWriter, r *http.Request, reques
 }
 
 func (h *Handler) serveDeleteByIntRefPreview(w *responseWriter, r *http.Request, requestID, pattern, openAPIID string, kind adapter.RefKind) {
+	h.serveDeleteByIntRefPreviewWithResolve(w, r, requestID, pattern, openAPIID, kind, nil, nil)
+}
+
+func (h *Handler) serveDeleteByIntRefPreviewWithResolve(w *responseWriter, r *http.Request, requestID, pattern, openAPIID string, kind adapter.RefKind, resolve func(context.Context, int) (any, adapter.ETag, error), risks []adapter.RiskItem) {
 	desc, _ := adapter.LookupDescriptorByOpenAPIID(openAPIID)
 	raw, ok := pathRef(pattern, r.URL.Path)
 	if !ok {
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
 		return
 	}
-	if _, ok := h.client.VerifyIntResourceRef(raw, kind); !ok {
+	id, ok := h.client.VerifyIntResourceRef(raw, kind)
+	if !ok {
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
 		return
 	}
@@ -145,8 +196,24 @@ func (h *Handler) serveDeleteByIntRefPreview(w *responseWriter, r *http.Request,
 		return
 	}
 	defer release()
+	var (
+		current  any
+		etag     string
+		unknowns []string
+	)
+	if resolve != nil {
+		cur, tag, err := resolve(r.Context(), id)
+		if err != nil {
+			h.writeOperationError(w, requestID, err)
+			return
+		}
+		current = cur
+		etag = tag.HeaderValue()
+	} else {
+		unknowns = []string{"delete_may_no_op_on_missing_native_id"}
+	}
 	count := 1
-	h.writePreview(w, requestID, desc, "", nil, map[string]any{"ref": raw}, &count, nil, []string{"delete_may_no_op_on_missing_native_id"})
+	h.writePreviewCtx(r.Context(), w, requestID, desc, etag, current, map[string]any{"ref": raw, "action": "delete"}, &count, risks, unknowns)
 }
 
 // --- Tags handlers ---
@@ -163,6 +230,12 @@ type tagValueBody struct {
 
 func (h *Handler) serveTagCreate(w *responseWriter, r *http.Request, requestID string) {
 	desc, _ := adapter.LookupDescriptorByOpenAPIID("createTag")
+	if policy := h.effectivePolicy(); policy != nil {
+		if err := policy.Authorize(r.Context(), adapter.Intent{Operation: desc.ID, Impact: desc.Impact, TargetGeneration: h.client.TargetGeneration(), TargetCount: 1}); err != nil {
+			WriteProblem(w, http.StatusForbidden, string(adapter.ErrForbidden), "Operation is not authorized", requestID, "", nil)
+			return
+		}
+	}
 	var body tagValueBody
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
@@ -204,6 +277,12 @@ type tagRenameBody struct {
 
 func (h *Handler) serveTagRename(w *responseWriter, r *http.Request, requestID string) {
 	desc, _ := adapter.LookupDescriptorByOpenAPIID("renameTag")
+	if policy := h.effectivePolicy(); policy != nil {
+		if err := policy.Authorize(r.Context(), adapter.Intent{Operation: desc.ID, Impact: desc.Impact, TargetGeneration: h.client.TargetGeneration(), TargetCount: 1}); err != nil {
+			WriteProblem(w, http.StatusForbidden, string(adapter.ErrForbidden), "Operation is not authorized", requestID, "", nil)
+			return
+		}
+	}
 	var body tagRenameBody
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
@@ -244,6 +323,12 @@ type tagsDeleteBody struct {
 
 func (h *Handler) serveTagsDelete(w *responseWriter, r *http.Request, requestID string) {
 	desc, _ := adapter.LookupDescriptorByOpenAPIID("deleteTags")
+	if policy := h.effectivePolicy(); policy != nil {
+		if err := policy.Authorize(r.Context(), adapter.Intent{Operation: desc.ID, Impact: desc.Impact, TargetGeneration: h.client.TargetGeneration(), TargetCount: 1}); err != nil {
+			WriteProblem(w, http.StatusForbidden, string(adapter.ErrForbidden), "Operation is not authorized", requestID, "", nil)
+			return
+		}
+	}
 	var body tagsDeleteBody
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return

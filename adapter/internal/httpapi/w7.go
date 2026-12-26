@@ -2,7 +2,6 @@ package httpapi
 
 import (
 	"context"
-	"encoding/json/jsontext"
 	"net/http"
 
 	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
@@ -151,8 +150,7 @@ func (h *Handler) serveWebCustomPkgFqdnGet(w *responseWriter, r *http.Request, r
 
 func (h *Handler) serveRemoteWebHostsList(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		raw, err := h.client.Server().RemoteWebServerHosts(ctx)
-		return map[string]any{"items": jsontext.Value(raw)}, err
+		return h.client.Server().RemoteWebServerHosts(ctx)
 	})
 }
 
@@ -179,7 +177,7 @@ func (h *Handler) serveKsnNeedStatsGet(w *responseWriter, r *http.Request, reque
 func (h *Handler) serveMigrationProductsList(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		items, err := h.client.Server().KnownMigrationProducts(ctx)
-		return map[string]any{"items": items}, err
+		return items, err
 	})
 }
 
@@ -191,15 +189,13 @@ func (h *Handler) serveModulesIntegrityGet(w *responseWriter, r *http.Request, r
 
 func (h *Handler) serveOAuth2ClientsList(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		raw, err := h.client.Server().OAuth2Clients(ctx)
-		return map[string]any{"items": jsontext.Value(raw)}, err
+		return h.client.Server().OAuth2Clients(ctx)
 	})
 }
 
 func (h *Handler) serveOAuth2ResServersList(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		raw, err := h.client.Server().OAuth2ResourceServers(ctx)
-		return map[string]any{"items": jsontext.Value(raw)}, err
+		return h.client.Server().OAuth2ResourceServers(ctx)
 	})
 }
 
@@ -254,14 +250,14 @@ func (h *Handler) serveMdmPkiEnabledGet(w *responseWriter, r *http.Request, requ
 func (h *Handler) serveMdmIssuanceList(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		items, err := h.client.Mobile().IssuanceSettings(ctx)
-		return map[string]any{"items": items}, err
+		return items, err
 	})
 }
 
 func (h *Handler) serveMobileCommandsLibList(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		items, err := h.client.Mobile().CommandsLibrary(ctx)
-		return map[string]any{"items": items}, err
+		return items, err
 	})
 }
 
@@ -274,15 +270,13 @@ func (h *Handler) serveMobileSafeBrowserGet(w *responseWriter, r *http.Request, 
 
 func (h *Handler) serveMobileUnacceptedEulasList(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		raw, err := h.client.Mobile().UnacceptedEulaIDs(ctx)
-		return map[string]any{"items": jsontext.Value(raw)}, err
+		return h.client.Mobile().UnacceptedEulaIDs(ctx)
 	})
 }
 
 func (h *Handler) serveMobileDevicesList(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		raw, err := h.client.Mobile().Devices(ctx)
-		return map[string]any{"items": jsontext.Value(raw)}, err
+		return h.client.Mobile().Devices(ctx)
 	})
 }
 

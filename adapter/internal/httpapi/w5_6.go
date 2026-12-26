@@ -2,7 +2,6 @@ package httpapi
 
 import (
 	"context"
-	"encoding/json/jsontext"
 	"net/http"
 	"strconv"
 	"time"
@@ -20,16 +19,16 @@ func w5To6Routes() []route {
 		{method: http.MethodDelete, path: "/v1/packages/executables/{ref}/preview", operationID: "previewDeleteExecutablePackage", serve: serveDeleteByIntRefPreviewFor("/v1/packages/executables/{ref}/preview", "deleteExecutablePackage", adapter.RefKindPackage)},
 		{method: http.MethodGet, path: "/v1/packages/{ref}", operationID: "getPackageInfo", serve: (*Handler).servePackageGet},
 		{method: http.MethodDelete, path: "/v1/packages/{ref}", operationID: "deletePackage", serve: (*Handler).servePackageDelete},
-		{method: http.MethodDelete, path: "/v1/packages/{ref}/preview", operationID: "previewDeletePackage", serve: serveDeleteByIntRefPreviewFor("/v1/packages/{ref}/preview", "deletePackage", adapter.RefKindPackage)},
+		{method: http.MethodDelete, path: "/v1/packages/{ref}/preview", operationID: "previewDeletePackage", serve: (*Handler).servePackageDeletePreview},
 
 		// W5 Traffic, Update Agents, Updates, VAPM
 		{method: http.MethodGet, path: "/v1/traffic/restrictions", operationID: "listTrafficRestrictions", serve: (*Handler).serveTrafficRestrictionsList},
 		{method: http.MethodDelete, path: "/v1/traffic/restrictions/{id}", operationID: "deleteTrafficRestriction", serve: (*Handler).serveTrafficRestrictionDelete},
-		{method: http.MethodDelete, path: "/v1/traffic/restrictions/{id}/preview", operationID: "previewDeleteTrafficRestriction", serve: serveTaskActionPreview("deleteTrafficRestriction")},
+		{method: http.MethodDelete, path: "/v1/traffic/restrictions/{id}/preview", operationID: "previewDeleteTrafficRestriction", serve: (*Handler).serveTrafficRestrictionDeletePreview},
 		{method: http.MethodGet, path: "/v1/update-agents", operationID: "listUpdateAgents", serve: (*Handler).serveUpdateAgentsList},
 		{method: http.MethodGet, path: "/v1/update-agents/auto-assign", operationID: "getUpdateAgentsAutoAssign", serve: (*Handler).serveUpdateAgentsAutoAssignGet},
-		{method: http.MethodPut, path: "/v1/update-agents/auto-assign", operationID: "setUpdateAgentsAutoAssign", serve: (*Handler).serveUpdateAgentsAutoAssignSet},
-		{method: http.MethodPut, path: "/v1/update-agents/auto-assign/preview", operationID: "previewSetUpdateAgentsAutoAssign", serve: serveTaskActionPreview("setUpdateAgentsAutoAssign")},
+		{method: http.MethodPatch, path: "/v1/update-agents/auto-assign", operationID: "setUpdateAgentsAutoAssign", serve: (*Handler).serveUpdateAgentsAutoAssignSet},
+		{method: http.MethodPatch, path: "/v1/update-agents/auto-assign/preview", operationID: "previewSetUpdateAgentsAutoAssign", serve: (*Handler).serveUpdateAgentsAutoAssignPreview},
 		{method: http.MethodGet, path: "/v1/updates", operationID: "getUpdatesInfo", serve: (*Handler).serveUpdatesInfoGet},
 		{method: http.MethodGet, path: "/v1/updates/available", operationID: "getAvailableUpdatesInfo", serve: (*Handler).serveAvailableUpdatesGet},
 		{method: http.MethodGet, path: "/v1/vapm/base-ready", operationID: "getVapmBaseReady", serve: (*Handler).serveVapmBaseReadyGet},
@@ -56,7 +55,7 @@ func w5To6Routes() []route {
 		{method: http.MethodGet, path: "/v1/access/current-user/password-expiring", operationID: "getCurrentUserPasswordExpiring", serve: (*Handler).serveCurrentUserPwdExpiringGet},
 		{method: http.MethodGet, path: "/v1/access/roles/{ref}", operationID: "getRole", serve: (*Handler).serveRoleGet},
 		{method: http.MethodDelete, path: "/v1/access/roles/{ref}", operationID: "deleteRole", serve: (*Handler).serveRoleDelete},
-		{method: http.MethodDelete, path: "/v1/access/roles/{ref}/preview", operationID: "previewDeleteRole", serve: serveDeleteByIntRefPreviewFor("/v1/access/roles/{ref}/preview", "deleteRole", adapter.RefKindRole)},
+		{method: http.MethodDelete, path: "/v1/access/roles/{ref}/preview", operationID: "previewDeleteRole", serve: (*Handler).serveRoleDeletePreview},
 		{method: http.MethodGet, path: "/v1/access/acl", operationID: "getObjectAcl", serve: (*Handler).serveObjectAclGet},
 		{method: http.MethodGet, path: "/v1/access/func-areas", operationID: "listAccessibleFuncAreas", serve: (*Handler).serveFuncAreasList},
 		{method: http.MethodGet, path: "/v1/access/totp/required-all", operationID: "getTotpRequiredForAll", serve: (*Handler).serveTotpRequiredAllGet},
@@ -67,12 +66,12 @@ func w5To6Routes() []route {
 		{method: http.MethodGet, path: "/v1/topology/servers", operationID: "listChildServers", serve: (*Handler).serveChildServersList},
 		{method: http.MethodGet, path: "/v1/topology/servers/{ref}", operationID: "getServerInfo", serve: (*Handler).serveServerInfoGet},
 		{method: http.MethodDelete, path: "/v1/topology/servers/{ref}", operationID: "deleteServer", serve: (*Handler).serveServerDelete},
-		{method: http.MethodDelete, path: "/v1/topology/servers/{ref}/preview", operationID: "previewDeleteServer", serve: serveDeleteByIntRefPreviewFor("/v1/topology/servers/{ref}/preview", "deleteServer", adapter.RefKindServer)},
+		{method: http.MethodDelete, path: "/v1/topology/servers/{ref}/preview", operationID: "previewDeleteServer", serve: (*Handler).serveServerDeletePreview},
 		{method: http.MethodGet, path: "/v1/topology/vservers", operationID: "listVServers", serve: (*Handler).serveVServersList},
 		{method: http.MethodGet, path: "/v1/topology/vservers/{ref}", operationID: "getVServerInfo", serve: (*Handler).serveVServerInfoGet},
 		{method: http.MethodGet, path: "/v1/topology/vservers/{ref}/stats", operationID: "getVServerStats", serve: (*Handler).serveVServerStatsGet},
 		{method: http.MethodDelete, path: "/v1/topology/vservers/{ref}", operationID: "deleteVServer", serve: (*Handler).serveVServerDelete},
-		{method: http.MethodDelete, path: "/v1/topology/vservers/{ref}/preview", operationID: "previewDeleteVServer", serve: serveDeleteByIntRefPreviewFor("/v1/topology/vservers/{ref}/preview", "deleteVServer", adapter.RefKindVServer)},
+		{method: http.MethodDelete, path: "/v1/topology/vservers/{ref}/preview", operationID: "previewDeleteVServer", serve: (*Handler).serveVServerDeletePreview},
 	}
 }
 
@@ -119,34 +118,94 @@ func (h *Handler) serveMutateNoRef(w *responseWriter, r *http.Request, requestID
 func (h *Handler) servePackagesList(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		items, err := h.client.Delivery().ListPackages(ctx)
-		return map[string]any{"items": items}, err
+		return items, err
 	})
 }
 
 func (h *Handler) servePackages2List(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		items, err := h.client.Delivery().ListPackages2(ctx)
-		return map[string]any{"items": items}, err
+		return items, err
 	})
 }
 
 func (h *Handler) serveExecPackagesList(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		items, err := h.client.Delivery().ListExecutablePackages(ctx)
-		return map[string]any{"items": items}, err
+		return items, err
 	})
+}
+
+func (h *Handler) resolvePackageETag(ctx context.Context, id int) (any, adapter.ETag, error) {
+	cur, err := h.client.Delivery().GetPackageInfo(ctx, int64(id))
+	if err != nil {
+		return nil, adapter.ETag{}, err
+	}
+	tag, err := adapter.NewFingerprintETag(cur)
+	if err != nil {
+		return nil, adapter.ETag{}, err
+	}
+	return cur, tag, nil
+}
+
+var (
+	defaultRoleFields   = []string{"KLRAC_ROLE_ID", "KLRAC_ROLE_NAME", "KLRAC_ROLE_DESCRIPTION"}
+	defaultServerFields = []string{"KLSRVH_SRV_ID", "KLSRVH_SRV_DN"}
+)
+
+func (h *Handler) resolveRoleETag(ctx context.Context, id int) (any, adapter.ETag, error) {
+	val, err := h.client.Access().GetRole(ctx, id, defaultRoleFields)
+	if err != nil {
+		return nil, adapter.ETag{}, err
+	}
+	tag, err := adapter.NewFingerprintETag(val)
+	if err != nil {
+		return nil, adapter.ETag{}, err
+	}
+	return val, tag, nil
+}
+
+func (h *Handler) resolveServerETag(ctx context.Context, id int) (any, adapter.ETag, error) {
+	val, err := h.client.Topology().GetServerInfo(ctx, id, defaultServerFields)
+	if err != nil {
+		return nil, adapter.ETag{}, err
+	}
+	tag, err := adapter.NewFingerprintETag(val)
+	if err != nil {
+		return nil, adapter.ETag{}, err
+	}
+	return val, tag, nil
+}
+
+func (h *Handler) resolveVServerETag(ctx context.Context, id int) (any, adapter.ETag, error) {
+	val, err := h.client.Topology().GetVServerInfo(ctx, id, nil)
+	if err != nil {
+		return nil, adapter.ETag{}, err
+	}
+	tag, err := adapter.NewFingerprintETag(val)
+	if err != nil {
+		return nil, adapter.ETag{}, err
+	}
+	return val, tag, nil
 }
 
 func (h *Handler) servePackageGet(w *responseWriter, r *http.Request, requestID string) {
-	h.serveReadByIntRef(w, r, requestID, "/v1/packages/{ref}", adapter.RefKindPackage, func(ctx context.Context, id int) (any, error) {
+	h.serveReadByIntRefETag(w, r, requestID, "/v1/packages/{ref}", adapter.RefKindPackage, func(ctx context.Context, id int) (any, error) {
 		return h.client.Delivery().GetPackageInfo(ctx, int64(id))
-	})
+	}, true)
 }
 
 func (h *Handler) servePackageDelete(w *responseWriter, r *http.Request, requestID string) {
-	h.serveDeleteByIntRef(w, r, requestID, "/v1/packages/{ref}", "deletePackage", adapter.RefKindPackage, func(ctx context.Context, id int) error {
+	h.serveDeleteByIntRefWithResolve(w, r, requestID, "/v1/packages/{ref}", "deletePackage", adapter.RefKindPackage, func(ctx context.Context, id int) (adapter.ETag, error) {
+		_, tag, err := h.resolvePackageETag(ctx, id)
+		return tag, err
+	}, func(ctx context.Context, id int) error {
 		return h.client.Delivery().DeletePackage(ctx, int64(id))
 	})
+}
+
+func (h *Handler) servePackageDeletePreview(w *responseWriter, r *http.Request, requestID string) {
+	h.serveDeleteByIntRefPreviewWithResolve(w, r, requestID, "/v1/packages/{ref}/preview", "deletePackage", adapter.RefKindPackage, h.resolvePackageETag, nil)
 }
 
 func (h *Handler) serveExecPackageDelete(w *responseWriter, r *http.Request, requestID string) {
@@ -160,7 +219,7 @@ func (h *Handler) serveExecPackageDelete(w *responseWriter, r *http.Request, req
 func (h *Handler) serveTrafficRestrictionsList(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		items, err := h.client.Delivery().TrafficRestrictions(ctx)
-		return map[string]any{"items": items}, err
+		return items, err
 	})
 }
 
@@ -175,18 +234,89 @@ func (h *Handler) serveTrafficRestrictionDelete(w *responseWriter, r *http.Reque
 	})
 }
 
+func (h *Handler) serveTrafficRestrictionDeletePreview(w *responseWriter, r *http.Request, requestID string) {
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("deleteTrafficRestriction")
+	raw, ok := pathRef("/v1/traffic/restrictions/{id}/preview", r.URL.Path)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+	id, err := strconv.ParseInt(raw, 10, 64)
+	if err != nil || id <= 0 {
+		WriteProblem(w, http.StatusUnprocessableEntity, string(adapter.ErrInvalidRequest), "invalid traffic restriction id", requestID, "", nil)
+		return
+	}
+	release, ok := h.acquire(w, r, requestID)
+	if !ok {
+		return
+	}
+	defer release()
+	items, err := h.client.Delivery().TrafficRestrictions(r.Context())
+	if err != nil {
+		h.writeOperationError(w, requestID, err)
+		return
+	}
+	count := 1
+	h.writePreviewCtx(r.Context(), w, requestID, desc, "", map[string]any{"restriction_count": len(items)}, map[string]any{"id": id, "action": "delete"}, &count, nil, []string{"single_restriction_lookup_not_supported_by_native_api"})
+}
+
 func (h *Handler) serveUpdateAgentsList(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		items, err := h.client.Delivery().ListUpdateAgents(ctx)
-		return map[string]any{"items": items}, err
+		return items, err
 	})
 }
 
 func (h *Handler) serveUpdateAgentsAutoAssignGet(w *responseWriter, r *http.Request, requestID string) {
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		enabled, err := h.client.Delivery().UpdateAgentsAutoAssign(ctx)
-		return map[string]any{"enabled": enabled}, err
-	})
+	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
+		WriteProblem(w, http.StatusUnprocessableEntity, "invalid_request", "Read request does not accept a body", requestID, "", nil)
+		return
+	}
+	release, ok := h.acquire(w, r, requestID)
+	if !ok {
+		return
+	}
+	defer release()
+	enabled, err := h.client.Delivery().UpdateAgentsAutoAssign(r.Context())
+	if err != nil {
+		h.writeOperationError(w, requestID, err)
+		return
+	}
+	h.writeJSONWithFingerprintETag(w, requestID, http.StatusOK, map[string]any{"enabled": enabled})
+}
+
+func (h *Handler) serveUpdateAgentsAutoAssignPreview(w *responseWriter, r *http.Request, requestID string) {
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("setUpdateAgentsAutoAssign")
+	var req struct {
+		Enabled *bool `json:"enabled"`
+	}
+	if r.ContentLength > 0 {
+		if !h.decodeStrictBody(w, r, requestID, &req) {
+			return
+		}
+	}
+	release, ok := h.acquire(w, r, requestID)
+	if !ok {
+		return
+	}
+	defer release()
+	enabled, err := h.client.Delivery().UpdateAgentsAutoAssign(r.Context())
+	if err != nil {
+		h.writeOperationError(w, requestID, err)
+		return
+	}
+	cur := map[string]any{"enabled": enabled}
+	tag, err := adapter.NewFingerprintETag(cur)
+	if err != nil {
+		h.writeOperationError(w, requestID, err)
+		return
+	}
+	proposed := map[string]any{"action": "set_auto_assign"}
+	if req.Enabled != nil {
+		proposed["enabled"] = *req.Enabled
+	}
+	risks := []adapter.RiskItem{{Code: "server_wide_setting", Message: "Changes automatic update agent assignment across the Administration Server"}}
+	h.writePreviewCtx(r.Context(), w, requestID, desc, tag.HeaderValue(), cur, proposed, nil, risks, nil)
 }
 
 func (h *Handler) serveUpdateAgentsAutoAssignSet(w *responseWriter, r *http.Request, requestID string) {
@@ -195,7 +325,7 @@ func (h *Handler) serveUpdateAgentsAutoAssignSet(w *responseWriter, r *http.Requ
 		Enabled *bool `json:"enabled"`
 	}
 	if policy := h.effectivePolicy(); policy != nil {
-		if err := policy.Authorize(r.Context(), adapter.Intent{Operation: desc.ID, Impact: desc.Impact, TargetCount: 1}); err != nil {
+		if err := policy.Authorize(r.Context(), adapter.Intent{Operation: desc.ID, Impact: desc.Impact, TargetGeneration: h.client.TargetGeneration(), TargetCount: 1}); err != nil {
 			WriteProblem(w, http.StatusForbidden, string(adapter.ErrForbidden), "Operation is disabled by policy", requestID, "", nil)
 			return
 		}
@@ -210,11 +340,19 @@ func (h *Handler) serveUpdateAgentsAutoAssignSet(w *responseWriter, r *http.Requ
 	executeWritePipeline(w, r, requestID, "", WritePipelineConfig{
 		TargetGeneration: h.client.TargetGeneration(), KSCAccount: h.kscAccount,
 		Descriptor: desc, Policy: h.effectivePolicy(), AuditSink: h.auditSink, Logger: h.logger,
+		Resolve: func(ctx context.Context, _ string) (adapter.ETag, error) {
+			enabled, err := h.client.Delivery().UpdateAgentsAutoAssign(ctx)
+			if err != nil {
+				return adapter.ETag{}, err
+			}
+			return adapter.NewFingerprintETag(map[string]any{"enabled": enabled})
+		},
 		MutateAny: func(ctx context.Context, _ time.Duration) (any, string, adapter.Outcome, adapter.Guarantee, *adapter.ReconcileHint, int, error) {
 			if err := h.client.Delivery().SetUpdateAgentsAutoAssign(ctx, *req.Enabled); err != nil {
 				return nil, "", "", "", nil, 0, err
 			}
-			return map[string]any{"operation": string(desc.ID), "outcome": adapter.OutcomeSucceeded}, "", adapter.OutcomeSucceeded, adapter.GuaranteeAccepted, nil, http.StatusOK, nil
+			newTag, _ := adapter.NewFingerprintETag(map[string]any{"enabled": *req.Enabled})
+			return map[string]any{"operation": string(desc.ID), "outcome": adapter.OutcomeSucceeded, "enabled": *req.Enabled}, newTag.HeaderValue(), adapter.OutcomeSucceeded, adapter.GuaranteeAccepted, nil, http.StatusOK, nil
 		},
 	})
 }
@@ -222,7 +360,7 @@ func (h *Handler) serveUpdateAgentsAutoAssignSet(w *responseWriter, r *http.Requ
 func (h *Handler) serveUpdatesInfoGet(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		items, err := h.client.Delivery().UpdatesInfo(ctx)
-		return map[string]any{"items": items}, err
+		return items, err
 	})
 }
 
@@ -233,7 +371,7 @@ func (h *Handler) serveAvailableUpdatesGet(w *responseWriter, r *http.Request, r
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		items, err := h.client.Delivery().AvailableUpdatesInfo(ctx, loc)
-		return map[string]any{"items": items}, err
+		return items, err
 	})
 }
 
@@ -256,7 +394,7 @@ func (h *Handler) serveVapmAttrsVersionGet(w *responseWriter, r *http.Request, r
 func (h *Handler) serveLicenseProductsList(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		items, err := h.client.Licensing().ListProducts(ctx)
-		return map[string]any{"items": items}, err
+		return items, err
 	})
 }
 
@@ -310,7 +448,7 @@ func (h *Handler) serveLicenseUsageGet(w *responseWriter, r *http.Request, reque
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		items, err := h.client.Licensing().UsageStatistics(ctx, serial)
-		return map[string]any{"items": items}, err
+		return items, err
 	})
 }
 
@@ -329,7 +467,7 @@ func (h *Handler) serveUsersList(w *responseWriter, r *http.Request, requestID s
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		items, err := h.client.Access().ListUsers(ctx, userID, vserverID)
-		return map[string]any{"items": items}, err
+		return items, err
 	})
 }
 
@@ -372,16 +510,22 @@ func (h *Handler) serveCurrentUserPwdExpiringGet(w *responseWriter, r *http.Requ
 }
 
 func (h *Handler) serveRoleGet(w *responseWriter, r *http.Request, requestID string) {
-	h.serveReadByIntRef(w, r, requestID, "/v1/access/roles/{ref}", adapter.RefKindRole, func(ctx context.Context, id int) (any, error) {
-		raw, err := h.client.Access().GetRole(ctx, id, nil)
-		return jsontext.Value(raw), err
-	})
+	h.serveReadByIntRefETag(w, r, requestID, "/v1/access/roles/{ref}", adapter.RefKindRole, func(ctx context.Context, id int) (any, error) {
+		return h.client.Access().GetRole(ctx, id, defaultRoleFields)
+	}, true)
 }
 
 func (h *Handler) serveRoleDelete(w *responseWriter, r *http.Request, requestID string) {
-	h.serveDeleteByIntRef(w, r, requestID, "/v1/access/roles/{ref}", "deleteRole", adapter.RefKindRole, func(ctx context.Context, id int) error {
+	h.serveDeleteByIntRefWithResolve(w, r, requestID, "/v1/access/roles/{ref}", "deleteRole", adapter.RefKindRole, func(ctx context.Context, id int) (adapter.ETag, error) {
+		_, tag, err := h.resolveRoleETag(ctx, id)
+		return tag, err
+	}, func(ctx context.Context, id int) error {
 		return h.client.Access().DeleteRole(ctx, id, true)
 	})
+}
+
+func (h *Handler) serveRoleDeletePreview(w *responseWriter, r *http.Request, requestID string) {
+	h.serveDeleteByIntRefPreviewWithResolve(w, r, requestID, "/v1/access/roles/{ref}/preview", "deleteRole", adapter.RefKindRole, h.resolveRoleETag, []adapter.RiskItem{{Code: "server_wide_acl", Message: "Deleting a role affects access control assignments on the Administration Server"}})
 }
 
 func (h *Handler) serveObjectAclGet(w *responseWriter, r *http.Request, requestID string) {
@@ -413,7 +557,7 @@ func (h *Handler) serveFuncAreasList(w *responseWriter, r *http.Request, request
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		items, err := h.client.Access().AccessibleFuncAreas(ctx, groupID, mask, r.URL.Query().Get("product"), r.URL.Query().Get("version"), false)
-		return map[string]any{"items": items}, err
+		return items, err
 	})
 }
 
@@ -445,22 +589,27 @@ func (h *Handler) serveChildServersList(w *responseWriter, r *http.Request, requ
 		return
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		raw, err := h.client.Topology().ListChildServers(ctx, groupID)
-		return map[string]any{"items": jsontext.Value(raw)}, err
+		return h.client.Topology().ListChildServers(ctx, groupID)
 	})
 }
 
 func (h *Handler) serveServerInfoGet(w *responseWriter, r *http.Request, requestID string) {
-	h.serveReadByIntRef(w, r, requestID, "/v1/topology/servers/{ref}", adapter.RefKindServer, func(ctx context.Context, id int) (any, error) {
-		raw, err := h.client.Topology().GetServerInfo(ctx, id, nil)
-		return jsontext.Value(raw), err
-	})
+	h.serveReadByIntRefETag(w, r, requestID, "/v1/topology/servers/{ref}", adapter.RefKindServer, func(ctx context.Context, id int) (any, error) {
+		return h.client.Topology().GetServerInfo(ctx, id, defaultServerFields)
+	}, true)
 }
 
 func (h *Handler) serveServerDelete(w *responseWriter, r *http.Request, requestID string) {
-	h.serveDeleteByIntRef(w, r, requestID, "/v1/topology/servers/{ref}", "deleteServer", adapter.RefKindServer, func(ctx context.Context, id int) error {
+	h.serveDeleteByIntRefWithResolve(w, r, requestID, "/v1/topology/servers/{ref}", "deleteServer", adapter.RefKindServer, func(ctx context.Context, id int) (adapter.ETag, error) {
+		_, tag, err := h.resolveServerETag(ctx, id)
+		return tag, err
+	}, func(ctx context.Context, id int) error {
 		return h.client.Topology().DeleteServer(ctx, id)
 	})
+}
+
+func (h *Handler) serveServerDeletePreview(w *responseWriter, r *http.Request, requestID string) {
+	h.serveDeleteByIntRefPreviewWithResolve(w, r, requestID, "/v1/topology/servers/{ref}/preview", "deleteServer", adapter.RefKindServer, h.resolveServerETag, []adapter.RiskItem{{Code: "topology_impact", Message: "Removes secondary Administration Server registration"}})
 }
 
 func (h *Handler) serveVServersList(w *responseWriter, r *http.Request, requestID string) {
@@ -470,16 +619,14 @@ func (h *Handler) serveVServersList(w *responseWriter, r *http.Request, requestI
 		return
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		raw, err := h.client.Topology().ListVServers(ctx, parentGroup)
-		return map[string]any{"items": jsontext.Value(raw)}, err
+		return h.client.Topology().ListVServers(ctx, parentGroup)
 	})
 }
 
 func (h *Handler) serveVServerInfoGet(w *responseWriter, r *http.Request, requestID string) {
-	h.serveReadByIntRef(w, r, requestID, "/v1/topology/vservers/{ref}", adapter.RefKindVServer, func(ctx context.Context, id int) (any, error) {
-		raw, err := h.client.Topology().GetVServerInfo(ctx, id, nil)
-		return jsontext.Value(raw), err
-	})
+	h.serveReadByIntRefETag(w, r, requestID, "/v1/topology/vservers/{ref}", adapter.RefKindVServer, func(ctx context.Context, id int) (any, error) {
+		return h.client.Topology().GetVServerInfo(ctx, id, nil)
+	}, true)
 }
 
 func (h *Handler) serveVServerStatsGet(w *responseWriter, r *http.Request, requestID string) {
@@ -494,7 +641,14 @@ func (h *Handler) serveVServerStatsGet(w *responseWriter, r *http.Request, reque
 }
 
 func (h *Handler) serveVServerDelete(w *responseWriter, r *http.Request, requestID string) {
-	h.serveDeleteByIntRef(w, r, requestID, "/v1/topology/vservers/{ref}", "deleteVServer", adapter.RefKindVServer, func(ctx context.Context, id int) error {
+	h.serveDeleteByIntRefWithResolve(w, r, requestID, "/v1/topology/vservers/{ref}", "deleteVServer", adapter.RefKindVServer, func(ctx context.Context, id int) (adapter.ETag, error) {
+		_, tag, err := h.resolveVServerETag(ctx, id)
+		return tag, err
+	}, func(ctx context.Context, id int) error {
 		return h.client.Topology().DeleteVServer(ctx, id)
 	})
+}
+
+func (h *Handler) serveVServerDeletePreview(w *responseWriter, r *http.Request, requestID string) {
+	h.serveDeleteByIntRefPreviewWithResolve(w, r, requestID, "/v1/topology/vservers/{ref}/preview", "deleteVServer", adapter.RefKindVServer, h.resolveVServerETag, []adapter.RiskItem{{Code: "topology_impact", Message: "Removes virtual Administration Server and its scoped context"}})
 }
