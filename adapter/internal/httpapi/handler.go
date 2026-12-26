@@ -150,6 +150,7 @@ func businessRoutes() []route {
 		{method: http.MethodPost, path: "/v1/devices/{ref}/wol/preview", operationID: "previewSendDeviceWol", serve: (*Handler).serveDeviceWOLPreview},
 	}
 	routes = append(routes, w1ExtRoutes()...)
+	routes = append(routes, w2To4Routes()...)
 	return routes
 }
 

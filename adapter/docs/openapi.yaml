@@ -703,6 +703,250 @@ paths:
       responses:
         '200': {description: Device patches}
         default: {$ref: '#/components/responses/Failure'}
+  /v1/tasks/{ref}:
+    get:
+      operationId: getTask
+      summary: Read task summary
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Task}, default: {$ref: '#/components/responses/Failure'}}
+    delete:
+      operationId: deleteTask
+      summary: Delete a task
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/tasks/{ref}/preview:
+    delete:
+      operationId: previewDeleteTask
+      summary: Preview deleting a task
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/tasks/{ref}/stats:
+    get:
+      operationId: getTaskStats
+      summary: Read task statistics
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Stats}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/tasks/{ref}/group:
+    get:
+      operationId: getTaskGroup
+      summary: Read task owning group ID
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Group ID}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/tasks/{ref}/export:
+    get:
+      operationId: exportTask
+      summary: Export task definition metadata
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Export metadata}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/tasks/{ref}/run:
+    post:
+      operationId: runTask
+      summary: Start a KSC task
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'202': {description: Accepted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/tasks/{ref}/run/preview:
+    post:
+      operationId: previewRunTask
+      summary: Preview starting a task
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/tasks/{ref}/suspend:
+    post:
+      operationId: suspendTask
+      summary: Suspend a task
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Suspended}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/tasks/{ref}/suspend/preview:
+    post:
+      operationId: previewSuspendTask
+      summary: Preview suspending a task
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/tasks/{ref}/resume:
+    post:
+      operationId: resumeTask
+      summary: Resume a task
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Resumed}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/tasks/{ref}/resume/preview:
+    post:
+      operationId: previewResumeTask
+      summary: Preview resuming a task
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/tasks/{ref}/cancel:
+    post:
+      operationId: cancelTask
+      summary: Cancel a running task
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Canceled}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/tasks/{ref}/cancel/preview:
+    post:
+      operationId: previewCancelTask
+      summary: Preview canceling a task
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/groups/{ref}/policies:
+    get:
+      operationId: listGroupPolicies
+      summary: List policies assigned to a group
+      parameters: [{name: ref, in: path, required: true, schema: {$ref: '#/components/schemas/GroupAnyRef'}}]
+      responses: {'200': {description: Policies}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/groups/{ref}/policies/effective:
+    get:
+      operationId: listEffectiveGroupPolicies
+      summary: List effective policies for a group
+      parameters: [{name: ref, in: path, required: true, schema: {$ref: '#/components/schemas/GroupAnyRef'}}]
+      responses: {'200': {description: Effective policies}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/policies/outbreak:
+    get:
+      operationId: getOutbreakPolicies
+      summary: List outbreak policies
+      responses: {'200': {description: Outbreak policies}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/policies/{ref}:
+    get:
+      operationId: getPolicy
+      summary: Read one policy
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Policy}, default: {$ref: '#/components/responses/Failure'}}
+    delete:
+      operationId: deletePolicy
+      summary: Delete a policy
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/policies/{ref}/preview:
+    delete:
+      operationId: previewDeletePolicy
+      summary: Preview deleting a policy
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/policies/{ref}/activate:
+    post:
+      operationId: setPolicyActive
+      summary: Activate or deactivate a policy
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Updated}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/policies/{ref}/activate/preview:
+    post:
+      operationId: previewSetPolicyActive
+      summary: Preview activating or deactivating a policy
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/policies/{ref}/roaming:
+    post:
+      operationId: makePolicyRoaming
+      summary: Convert a policy to roaming
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Updated}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/policies/{ref}/roaming/preview:
+    post:
+      operationId: previewMakePolicyRoaming
+      summary: Preview converting a policy to roaming
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/policies/{ref}/profiles:
+    get:
+      operationId: listPolicyProfiles
+      summary: List profiles of a policy
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Profiles}, default: {$ref: '#/components/responses/Failure'}}
+    delete:
+      operationId: deletePolicyProfile
+      summary: Delete a policy profile
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/policies/{ref}/profiles/preview:
+    delete:
+      operationId: previewDeletePolicyProfile
+      summary: Preview deleting a policy profile
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/events/notifications/settings:
+    get:
+      operationId: getNotificationSettings
+      summary: Read default event notification settings
+      responses: {'200': {description: Notification settings}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/events/notifications/limits:
+    get:
+      operationId: getNotificationLimits
+      summary: Read event notification limits
+      responses: {'200': {description: Notification limits}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/events/siem/settings:
+    get:
+      operationId: getSiemSettings
+      summary: Read SIEM export settings
+      responses: {'200': {description: SIEM settings}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/events/sms/allowed:
+    get:
+      operationId: getSmsSendersAllowed
+      summary: Check whether SMS senders are allowed
+      responses: {'200': {description: SMS status}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/events/spam:
+    get:
+      operationId: getSpamList
+      summary: List spam events
+      responses: {'200': {description: Spam list}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/incidents/{ref}:
+    delete:
+      operationId: deleteIncident
+      summary: Delete an incident
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/incidents/{ref}/preview:
+    delete:
+      operationId: previewDeleteIncident
+      summary: Preview deleting an incident
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/queries/{ref}:
+    get:
+      operationId: getQuery
+      summary: Read a stored query
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Query}, default: {$ref: '#/components/responses/Failure'}}
+    delete:
+      operationId: deleteQuery
+      summary: Delete a stored query
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/queries/{ref}/preview:
+    delete:
+      operationId: previewDeleteQuery
+      summary: Preview deleting a stored query
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/reports/types:
+    get:
+      operationId: listReportTypes
+      summary: List available report types
+      responses: {'200': {description: Report types}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/reports/dashboards:
+    get:
+      operationId: listDashboards
+      summary: List available dashboards
+      responses: {'200': {description: Dashboards}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/reports:
+    get:
+      operationId: listReports
+      summary: List configured reports
+      responses: {'200': {description: Reports}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/reports/{ref}:
+    get:
+      operationId: getReport
+      summary: Read report details
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Report}, default: {$ref: '#/components/responses/Failure'}}
+    delete:
+      operationId: deleteReport
+      summary: Delete a report
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/reports/{ref}/preview:
+    delete:
+      operationId: previewDeleteReport
+      summary: Preview deleting a report
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
 components:
   securitySchemes:
     OperatorToken:
