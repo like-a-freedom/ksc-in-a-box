@@ -166,6 +166,33 @@ func (c *Client) VerifyGroupRef(raw string) (GroupRef, bool) {
 	return ref, true
 }
 
+// ResolveGroupID verifies a group reference and returns its native group ID
+// (managed root 0, unassigned root 1, child groups their native IDs).
+func (c *Client) ResolveGroupID(raw string) (int64, bool) {
+	if c == nil {
+		return 0, false
+	}
+	ref, ok := c.VerifyGroupRef(raw)
+	if !ok {
+		return 0, false
+	}
+	role, childID, isChild, err := decodeGroupRef(c.key, c.generation, ref)
+	if err != nil {
+		return 0, false
+	}
+	if isChild {
+		return int64(childID), true
+	}
+	switch role {
+	case RoleManaged:
+		return 0, true
+	case RoleUnassigned:
+		return 1, true
+	default:
+		return 0, false
+	}
+}
+
 // VerifyDeviceRef checks syntax and constant-time HMAC tag for a device reference.
 func (c *Client) VerifyDeviceRef(raw string) (DeviceRef, bool) {
 	if c == nil {

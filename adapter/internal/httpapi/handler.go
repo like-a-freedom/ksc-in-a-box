@@ -153,6 +153,7 @@ func businessRoutes() []route {
 	routes = append(routes, w1ClosureRoutes()...)
 	routes = append(routes, w2To4Routes()...)
 	routes = append(routes, w2ClosureRoutes()...)
+	routes = append(routes, w3ClosureRoutes()...)
 	routes = append(routes, w5To6Routes()...)
 	routes = append(routes, w7Routes()...)
 	return routes

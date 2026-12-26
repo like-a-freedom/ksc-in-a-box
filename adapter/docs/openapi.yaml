@@ -1031,6 +1031,18 @@ paths:
       summary: Delete a policy
       parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
       responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+    patch:
+      operationId: updatePolicy
+      summary: Update policy data
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update policy data}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/policies/{ref}/preview:
     delete:
       operationId: previewDeletePolicy
@@ -2196,6 +2208,222 @@ paths:
       parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
       responses:
         '200': {description: Read host task start event}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/policies:
+    post:
+      operationId: createPolicy
+      summary: Create a policy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Create a policy}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/policies/{ref}/copy-move:
+    post:
+      operationId: copyOrMovePolicy
+      summary: Copy or move a policy
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Copy or move a policy}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/policies/outbreak:
+    patch:
+      operationId: setOutbreakPolicies
+      summary: Set outbreak policies
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Set outbreak policies}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/policies/{ref}/contents:
+    get:
+      operationId: getPolicyContents
+      summary: Read policy contents handle
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read policy contents handle}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/policies/{ref}/revert:
+    post:
+      operationId: revertPolicy
+      summary: Revert policy to revision
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Revert policy to revision}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/policies/import:
+    post:
+      operationId: importPolicy
+      summary: Import a policy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Import a policy}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/policies/{ref}/export-uri:
+    get:
+      operationId: exportPolicyUri
+      summary: Export policy to URI
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Export policy to URI}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/policies/import-uri:
+    post:
+      operationId: importPolicyByUri
+      summary: Import policy by URI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Import policy by URI}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/policies/{ref}/profiles/{name}:
+    get:
+      operationId: getPolicyProfile
+      summary: Read one policy profile
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read one policy profile}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: updatePolicyProfile
+      summary: Update a policy profile
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update a policy profile}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/policies/{ref}/profiles:
+    post:
+      operationId: createPolicyProfile
+      summary: Create a policy profile
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Create a policy profile}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/policies/{ref}/profiles/{name}/rename:
+    post:
+      operationId: renamePolicyProfile
+      summary: Rename a policy profile
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Rename a policy profile}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/policies/{ref}/profiles/{name}/settings:
+    get:
+      operationId: getPolicyProfileSettings
+      summary: Read policy profile settings
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read policy profile settings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/policies/{ref}/profiles/priorities:
+    patch:
+      operationId: setPolicyProfilePriorities
+      summary: Set policy profile priorities
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Set policy profile priorities}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/policies/{ref}/effective-contents:
+    get:
+      operationId: getEffectivePolicyContents
+      summary: Read effective policy contents
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read effective policy contents}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/policies/{ref}/profiles/{name}/export:
+    get:
+      operationId: exportPolicyProfile
+      summary: Export a policy profile
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Export a policy profile}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/policies/{ref}/profiles/import:
+    post:
+      operationId: importPolicyProfile
+      summary: Import a policy profile
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Import a policy profile}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/ext-aud/revisions:
+    get:
+      operationId: getExtAudRevision
+      summary: Read an ExtAud revision
+      responses:
+        '200': {description: Read an ExtAud revision}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: updateExtAudRevisionDesc
+      summary: Update ExtAud revision description
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update ExtAud revision description}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/ext-aud/objects/delete:
+    post:
+      operationId: finalDeleteExtAudObjects
+      summary: Final-delete ExtAud objects
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Final-delete ExtAud objects}
         default: {$ref: '#/components/responses/Failure'}
 components:
   securitySchemes:
