@@ -4971,6 +4971,1642 @@ paths:
       responses:
         '200': {description: VServers2.GetVServerStatistic}
         default: {$ref: '#/components/responses/Failure'}
+  /v1/server/sso/adfs/get_settings:
+    get:
+      operationId: getSettings
+      summary: getSettings
+      responses:
+        '200': {description: getSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/sso/adfs/get_jwks:
+    get:
+      operationId: getJwks
+      summary: getJwks
+      responses:
+        '200': {description: getJwks}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/sso/adfs/set_settings:
+    post:
+      operationId: setAdfsSettings
+      summary: setSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/sso/adfs/set_adfs_enabled:
+    post:
+      operationId: setAdfsEnabled
+      summary: setAdfsEnabled
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setAdfsEnabled}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/sso/adfs/get_adfs_enabled:
+    get:
+      operationId: getAdfsEnabled
+      summary: getAdfsEnabled
+      responses:
+        '200': {description: getAdfsEnabled}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/sso/adfs/create_nonce_and_state_for_user_session:
+    post:
+      operationId: createAdfsNonceAndState
+      summary: createNonceAndStateForUserSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: createNonceAndStateForUserSession}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/change_shared_folder:
+    post:
+      operationId: changeSharedFolder
+      summary: changeSharedFolder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: changeSharedFolder}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/cert-pool/get_certificate_info:
+    get:
+      operationId: getCertPoolCertificateInfo
+      summary: getCertificateInfo
+      responses:
+        '200': {description: getCertificateInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/cert-pool/set_certificate:
+    post:
+      operationId: setCertificate
+      summary: setCertificate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setCertificate}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/cert-pool/details/get_certificate_info_details:
+    get:
+      operationId: getCertificateInfoDetails
+      summary: getCertificateInfoDetails
+      responses:
+        '200': {description: getCertificateInfoDetails}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/database/check_backup_path:
+    post:
+      operationId: checkBackupPath
+      summary: checkBackupPath
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: checkBackupPath}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/database/check_backup_path2:
+    post:
+      operationId: checkBackupPath2
+      summary: checkBackupPath2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: checkBackupPath2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/database/check_backup_cloud_path:
+    post:
+      operationId: checkBackupCloudPath
+      summary: checkBackupCloudPath
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: checkBackupCloudPath}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/database/check_backup_cloud_path2:
+    post:
+      operationId: checkBackupCloudPath2
+      summary: checkBackupCloudPath2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: checkBackupCloudPath2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/sso/entra-id/get_jwks:
+    get:
+      operationId: getEntraIdJwks
+      summary: getJwks
+      responses:
+        '200': {description: getJwks}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/sso/entra-id/set_settings:
+    post:
+      operationId: setEntraIdSettings
+      summary: setSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/sso/entra-id/set_entra_id_enabled:
+    post:
+      operationId: setEntraIdEnabled
+      summary: setEntraIdEnabled
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setEntraIdEnabled}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/sso/entra-id/create_nonce_and_state_for_user_session:
+    post:
+      operationId: createEntraIdNonceAndState
+      summary: createNonceAndStateForUserSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: createNonceAndStateForUserSession}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/sso/entra-id/validate_settings:
+    post:
+      operationId: validateSettings
+      summary: validateSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: validateSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/sso/entra-id/start_scan_async:
+    post:
+      operationId: startScanAsync
+      summary: startScanAsync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: startScanAsync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/sso/entra-id/set_scanning_schedule:
+    post:
+      operationId: setScanningSchedule
+      summary: setScanningSchedule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setScanningSchedule}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/sso/entra-id/get_scanning_schedule:
+    get:
+      operationId: getScanningSchedule
+      summary: getScanningSchedule
+      responses:
+        '200': {description: getScanningSchedule}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/sso/entra-id/set_scanning_enabled_flag:
+    post:
+      operationId: setScanningEnabledFlag
+      summary: setScanningEnabledFlag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setScanningEnabledFlag}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/gcm/get_gcm_server_settings_ex:
+    get:
+      operationId: getGcmServerSettingsEx
+      summary: getGcmServerSettingsEx
+      responses:
+        '200': {description: getGcmServerSettingsEx}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/gcm/update_gcm_server_settings:
+    post:
+      operationId: updateGcmServerSettings
+      summary: updateGcmServerSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: updateGcmServerSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/gcm/update_gcm_server_settings_ex:
+    post:
+      operationId: updateGcmServerSettingsEx
+      summary: updateGcmServerSettingsEx
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: updateGcmServerSettingsEx}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/gcm/delete_gcm_server_settings:
+    delete:
+      operationId: deleteGcmServerSettings
+      summary: deleteGcmServerSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: deleteGcmServerSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/gcm/set_gcm_propagation2_vs:
+    post:
+      operationId: setGcmPropagation2VS
+      summary: setGcmPropagation2VS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setGcmPropagation2VS}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/gcm/check_if_gcm_server_settings_should_be_set:
+    get:
+      operationId: checkIfGcmServerSettingsShouldBeSet
+      summary: checkIfGcmServerSettingsShouldBeSet
+      responses:
+        '200': {description: checkIfGcmServerSettingsShouldBeSet}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/web/remote/get_certificate_info:
+    get:
+      operationId: getRemoteWebCertificateInfo
+      summary: getCertificateInfo
+      responses:
+        '200': {description: getCertificateInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/web/remote/set_custom_certificate:
+    post:
+      operationId: setRemoteWebCustomCertificate
+      summary: setCustomCertificate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setCustomCertificate}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/web/remote/get_custom_pkg_http_fqdn:
+    get:
+      operationId: getCustomPkgHttpFqdn
+      summary: getCustomPkgHttpFqdn
+      responses:
+        '200': {description: getCustomPkgHttpFqdn}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/web/remote/set_custom_pkg_http_fqdn:
+    post:
+      operationId: setRemoteWebCustomPkgFqdn
+      summary: setCustomPkgHttpFqdn
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setCustomPkgHttpFqdn}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/web/remote/is_host_web_server:
+    get:
+      operationId: isHostWebServer
+      summary: isHostWebServer
+      responses:
+        '200': {description: isHostWebServer}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/web/remote/set_remote_web_server_hosts:
+    post:
+      operationId: setRemoteWebServerHosts
+      summary: setRemoteWebServerHosts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setRemoteWebServerHosts}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/web/remote/set_web_srv_remote_settings:
+    post:
+      operationId: setWebSrvRemoteSettings
+      summary: setWebSrvRemoteSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setWebSrvRemoteSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/web/remote/get_web_srv_remote_settings:
+    get:
+      operationId: getWebSrvRemoteSettings
+      summary: getWebSrvRemoteSettings
+      responses:
+        '200': {description: getWebSrvRemoteSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/web/get_certificate_info:
+    get:
+      operationId: getCertificateInfo
+      summary: getCertificateInfo
+      responses:
+        '200': {description: getCertificateInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/web/set_custom_certificate:
+    post:
+      operationId: setWebCustomCertificate
+      summary: setCustomCertificate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setCustomCertificate}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/web/set_custom_pkg_http_fqdn:
+    post:
+      operationId: setWebCustomPkgFqdn
+      summary: setCustomPkgHttpFqdn
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setCustomPkgHttpFqdn}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/keys/export_dpe_keys:
+    get:
+      operationId: exportDpeKeys
+      summary: exportDpeKeys
+      responses:
+        '200': {description: exportDpeKeys}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/keys/import_dpe_keys:
+    post:
+      operationId: importDpeKeys
+      summary: importDpeKeys
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: importDpeKeys}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/ksn/verify_n_ksn_settings:
+    get:
+      operationId: verifyNKsnSettings
+      summary: verifyNKsnSettings
+      responses:
+        '200': {description: verifyNKsnSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/ksn/get_n_ksn_eula:
+    get:
+      operationId: getNKsnEula
+      summary: getNKsnEula
+      responses:
+        '200': {description: getNKsnEula}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/ksn/get_n_ksn_eulas:
+    get:
+      operationId: getNKsnEulas
+      summary: getNKsnEulas
+      responses:
+        '200': {description: getNKsnEulas}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/ksn/send_ksn_statistics:
+    post:
+      operationId: sendKsnStatistics
+      summary: sendKsnStatistics
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: sendKsnStatistics}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/ksn/verify_kpsn_config_loc:
+    get:
+      operationId: verifyKpsnConfigLoc
+      summary: verifyKpsnConfigLoc
+      responses:
+        '200': {description: verifyKpsnConfigLoc}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/migration/export:
+    get:
+      operationId: export
+      summary: export
+      responses:
+        '200': {description: export}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/migration/cancel_export:
+    post:
+      operationId: cancelExport
+      summary: cancelExport
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: cancelExport}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/migration/import:
+    get:
+      operationId: import
+      summary: import
+      responses:
+        '200': {description: import}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/oauth2/update_clients:
+    post:
+      operationId: updateClients
+      summary: updateClients
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: updateClients}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/oauth2/delete_clients:
+    delete:
+      operationId: deleteClients
+      summary: deleteClients
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: deleteClients}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/oauth2/get_new_clients:
+    get:
+      operationId: getNewClients
+      summary: getNewClients
+      responses:
+        '200': {description: getNewClients}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/oauth2/approve_new_clients:
+    post:
+      operationId: approveNewClients
+      summary: approveNewClients
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: approveNewClients}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/oauth2/decline_new_clients:
+    post:
+      operationId: declineNewClients
+      summary: declineNewClients
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: declineNewClients}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/oauth2/get_clients_to_registration:
+    get:
+      operationId: getClientsToRegistration
+      summary: getClientsToRegistration
+      responses:
+        '200': {description: getClientsToRegistration}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/oauth2/confirm_clients_registration:
+    post:
+      operationId: confirmClientsRegistration
+      summary: confirmClientsRegistration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: confirmClientsRegistration}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/oauth2/decline_clients_registration:
+    post:
+      operationId: declineClientsRegistration
+      summary: declineClientsRegistration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: declineClientsRegistration}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/oauth2/update_res_servers:
+    post:
+      operationId: updateResServers
+      summary: updateResServers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: updateResServers}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/oauth2/delete_res_servers:
+    delete:
+      operationId: deleteResServers
+      summary: deleteResServers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: deleteResServers}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/oauth2/get_new_res_servers:
+    get:
+      operationId: getNewResServers
+      summary: getNewResServers
+      responses:
+        '200': {description: getNewResServers}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/oauth2/approve_new_res_servers:
+    post:
+      operationId: approveNewResServers
+      summary: approveNewResServers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: approveNewResServers}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/oauth2/decline_new_res_servers:
+    post:
+      operationId: declineNewResServers
+      summary: declineNewResServers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: declineNewResServers}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/oauth2/get_res_servers_to_registration:
+    get:
+      operationId: getResServersToRegistration
+      summary: getResServersToRegistration
+      responses:
+        '200': {description: getResServersToRegistration}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/oauth2/confirm_res_servers_registration:
+    post:
+      operationId: confirmResServersRegistration
+      summary: confirmResServersRegistration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: confirmResServersRegistration}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/oauth2/decline_res_servers_registration:
+    post:
+      operationId: declineResServersRegistration
+      summary: declineResServersRegistration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: declineResServersRegistration}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/retrieved-files/get_info:
+    get:
+      operationId: getInfo
+      summary: getInfo
+      responses:
+        '200': {description: getInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/retrieved-files/get_info_async:
+    get:
+      operationId: getInfoAsync
+      summary: getInfoAsync
+      responses:
+        '200': {description: getInfoAsync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/retrieved-files/get_info_async2:
+    get:
+      operationId: getInfoAsync2
+      summary: getInfoAsync2
+      responses:
+        '200': {description: getInfoAsync2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/retrieved-files/add_console_retr_request:
+    post:
+      operationId: addConsoleRetrRequest
+      summary: addConsoleRetrRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: addConsoleRetrRequest}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/is_feature_active:
+    get:
+      operationId: isFeatureActive
+      summary: isFeatureActive
+      responses:
+        '200': {description: isFeatureActive}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/is_feature_active_ex:
+    get:
+      operationId: isFeatureActiveEx
+      summary: isFeatureActiveEx
+      responses:
+        '200': {description: isFeatureActiveEx}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/set_feature_active:
+    post:
+      operationId: setFeatureActive
+      summary: setFeatureActive
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setFeatureActive}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/set_feature_active_ex:
+    post:
+      operationId: setFeatureActiveEx
+      summary: setFeatureActiveEx
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setFeatureActiveEx}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/set_feature_settings:
+    post:
+      operationId: setFeatureSettings
+      summary: setFeatureSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setFeatureSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/set_feature_settings_ex:
+    post:
+      operationId: setFeatureSettingsEx
+      summary: setFeatureSettingsEx
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setFeatureSettingsEx}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/get_feature_settings:
+    get:
+      operationId: getFeatureSettings
+      summary: getFeatureSettings
+      responses:
+        '200': {description: getFeatureSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/get_feature_settings_ex:
+    get:
+      operationId: getFeatureSettingsEx
+      summary: getFeatureSettingsEx
+      responses:
+        '200': {description: getFeatureSettingsEx}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/get_custom_srv_certificate_info:
+    get:
+      operationId: getCustomSrvCertificateInfo
+      summary: getCustomSrvCertificateInfo
+      responses:
+        '200': {description: getCustomSrvCertificateInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/get_custom_srv_certificate_info_ex:
+    get:
+      operationId: getCustomSrvCertificateInfoEx
+      summary: getCustomSrvCertificateInfoEx
+      responses:
+        '200': {description: getCustomSrvCertificateInfoEx}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/set_custom_srv_certificate:
+    post:
+      operationId: setCustomSrvCertificate
+      summary: setCustomSrvCertificate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setCustomSrvCertificate}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/set_custom_srv_certificate_ex:
+    post:
+      operationId: setCustomSrvCertificateEx
+      summary: setCustomSrvCertificateEx
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setCustomSrvCertificateEx}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/check_default_certificate_exists:
+    get:
+      operationId: checkDefaultCertificateExists
+      summary: checkDefaultCertificateExists
+      responses:
+        '200': {description: checkDefaultCertificateExists}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/set_or_create_default_certificate:
+    post:
+      operationId: setOrCreateDefaultCertificate
+      summary: setOrCreateDefaultCertificate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setOrCreateDefaultCertificate}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/get_default_connection_settings:
+    get:
+      operationId: getDefaultConnectionSettings
+      summary: getDefaultConnectionSettings
+      responses:
+        '200': {description: getDefaultConnectionSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/get_current_connection_settings:
+    get:
+      operationId: getCurrentConnectionSettings
+      summary: getCurrentConnectionSettings
+      responses:
+        '200': {description: getCurrentConnectionSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/get_current_connection_settings_ex:
+    get:
+      operationId: getCurrentConnectionSettingsEx
+      summary: getCurrentConnectionSettingsEx
+      responses:
+        '200': {description: getCurrentConnectionSettingsEx}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/reset_default_reserve_certificate:
+    post:
+      operationId: resetDefaultReserveCertificate
+      summary: resetDefaultReserveCertificate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: resetDefaultReserveCertificate}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/reset_cstm_reserve_certificate:
+    post:
+      operationId: resetCstmReserveCertificate
+      summary: resetCstmReserveCertificate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: resetCstmReserveCertificate}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/server/transport/reset_cstm_reserve_certificate_ex:
+    post:
+      operationId: resetCstmReserveCertificateEx
+      summary: resetCstmReserveCertificateEx
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: resetCstmReserveCertificateEx}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/adsec/approve_detect:
+    post:
+      operationId: approveDetect
+      summary: approveDetect
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: approveDetect}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/adsec/disprove_detect:
+    post:
+      operationId: disproveDetect
+      summary: disproveDetect
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: disproveDetect}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/exe/get_exe_file_info:
+    get:
+      operationId: getExeFileInfo
+      summary: getExeFileInfo
+      responses:
+        '200': {description: getExeFileInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/create_category:
+    post:
+      operationId: createCategory
+      summary: createCategory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: createCategory}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/get_category:
+    get:
+      operationId: getCategory
+      summary: getCategory
+      responses:
+        '200': {description: getCategory}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/get_category_by_uuid:
+    get:
+      operationId: getCategoryByUUID
+      summary: getCategoryByUUID
+      responses:
+        '200': {description: getCategoryByUUID}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/update_category:
+    post:
+      operationId: updateCategory
+      summary: updateCategory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: updateCategory}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/force_category_update:
+    post:
+      operationId: forceCategoryUpdate
+      summary: forceCategoryUpdate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: forceCategoryUpdate}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/do_static_analysis_async:
+    post:
+      operationId: doStaticAnalysisAsync
+      summary: doStaticAnalysisAsync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: doStaticAnalysisAsync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/do_static_analysis_async2:
+    post:
+      operationId: doStaticAnalysisAsync2
+      summary: doStaticAnalysisAsync2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: doStaticAnalysisAsync2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/do_test_static_analysis_async:
+    post:
+      operationId: doTestStaticAnalysisAsync
+      summary: doTestStaticAnalysisAsync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: doTestStaticAnalysisAsync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/do_test_static_analysis_async2:
+    post:
+      operationId: doTestStaticAnalysisAsync2
+      summary: doTestStaticAnalysisAsync2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: doTestStaticAnalysisAsync2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/finish_static_analysis:
+    post:
+      operationId: finishStaticAnalysis
+      summary: finishStaticAnalysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: finishStaticAnalysis}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/get_serialized_category_body:
+    get:
+      operationId: getSerializedCategoryBody
+      summary: getSerializedCategoryBody
+      responses:
+        '200': {description: getSerializedCategoryBody}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/get_serialized_category_body2:
+    get:
+      operationId: getSerializedCategoryBody2
+      summary: getSerializedCategoryBody2
+      responses:
+        '200': {description: getSerializedCategoryBody2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/get_file_metadata:
+    get:
+      operationId: getFileMetadata
+      summary: getFileMetadata
+      responses:
+        '200': {description: getFileMetadata}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/get_files_metadata:
+    get:
+      operationId: getFilesMetadata
+      summary: getFilesMetadata
+      responses:
+        '200': {description: getFilesMetadata}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/get_files_metadata_from_msi:
+    get:
+      operationId: getFilesMetadataFromMSI
+      summary: getFilesMetadataFromMSI
+      responses:
+        '200': {description: getFilesMetadataFromMSI}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/cancel_file_metadata_operations:
+    post:
+      operationId: cancelFileMetadataOperations
+      summary: cancelFileMetadataOperations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: cancelFileMetadataOperations}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/add_expressions:
+    post:
+      operationId: addExpressions
+      summary: addExpressions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: addExpressions}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/update_expressions:
+    post:
+      operationId: updateExpressions
+      summary: updateExpressions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: updateExpressions}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/app-control/categories/delete_expression:
+    delete:
+      operationId: deleteExpression
+      summary: deleteExpression
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: deleteExpression}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/can_install_certificate:
+    get:
+      operationId: canInstallCertificate
+      summary: canInstallCertificate
+      responses:
+        '200': {description: canInstallCertificate}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/generate_reserve_server_certificate:
+    post:
+      operationId: generateReserveServerCertificate
+      summary: generateReserveServerCertificate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: generateReserveServerCertificate}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/set_certificate_async2:
+    post:
+      operationId: setCertificateAsync2
+      summary: setCertificateAsync2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setCertificateAsync2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/cancel_set_certificate2:
+    post:
+      operationId: cancelSetCertificate2
+      summary: cancelSetCertificate2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: cancelSetCertificate2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/generate_package_async2:
+    post:
+      operationId: generatePackageAsync2
+      summary: generatePackageAsync2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: generatePackageAsync2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/cancel_generate_package2:
+    post:
+      operationId: cancelGeneratePackage2
+      summary: cancelGeneratePackage2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: cancelGeneratePackage2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/renew_certificate:
+    post:
+      operationId: renewCertificate
+      summary: renewCertificate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: renewCertificate}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/set_certificate_tag:
+    post:
+      operationId: setCertificateTag
+      summary: setCertificateTag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setCertificateTag}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/get_restore_data:
+    get:
+      operationId: getRestoreData
+      summary: getRestoreData
+      responses:
+        '200': {description: getRestoreData}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/delete_certificates:
+    delete:
+      operationId: deleteCertificates
+      summary: deleteCertificates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: deleteCertificates}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/get_certificate_public:
+    get:
+      operationId: getCertificatePublic
+      summary: getCertificatePublic
+      responses:
+        '200': {description: getCertificatePublic}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/check_pki_account:
+    get:
+      operationId: checkPkiAccount
+      summary: checkPkiAccount
+      responses:
+        '200': {description: checkPkiAccount}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/get_pki_templates:
+    get:
+      operationId: getPkiTemplates
+      summary: getPkiTemplates
+      responses:
+        '200': {description: getPkiTemplates}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/get_pki_templates_by_eku:
+    get:
+      operationId: getPkiTemplatesByEKU
+      summary: getPkiTemplatesByEKU
+      responses:
+        '200': {description: getPkiTemplatesByEKU}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/update_issuance_settings:
+    post:
+      operationId: updateIssuanceSettings
+      summary: updateIssuanceSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: updateIssuanceSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/get_issuance_settings_by_type:
+    get:
+      operationId: getIssuanceSettingsByType
+      summary: getIssuanceSettingsByType
+      responses:
+        '200': {description: getIssuanceSettingsByType}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/get_packages_by_package_product:
+    get:
+      operationId: getPackagesByPackageProduct
+      summary: getPackagesByPackageProduct
+      responses:
+        '200': {description: getPackagesByPackageProduct}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/check_mail_notification_settings:
+    get:
+      operationId: checkMailNotificationSettings
+      summary: checkMailNotificationSettings
+      responses:
+        '200': {description: checkMailNotificationSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/get_pki_agent_settings:
+    get:
+      operationId: getPkiAgentSettings
+      summary: getPkiAgentSettings
+      responses:
+        '200': {description: getPkiAgentSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/certs/set_pki_agent_settings:
+    post:
+      operationId: setPkiAgentSettings
+      summary: setPkiAgentSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setPkiAgentSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/update_device:
+    post:
+      operationId: updateMobileDevice
+      summary: updateDevice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: updateDevice}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_device:
+    get:
+      operationId: getMobileDevice
+      summary: getDevice
+      responses:
+        '200': {description: getDevice}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_latest_device_activity_date:
+    get:
+      operationId: getLatestDeviceActivityDate
+      summary: getLatestDeviceActivityDate
+      responses:
+        '200': {description: getLatestDeviceActivityDate}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/glue_devices:
+    post:
+      operationId: glueDevices
+      summary: glueDevices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: glueDevices}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/create_enrollment_package:
+    post:
+      operationId: createEnrollmentPackage
+      summary: createEnrollmentPackage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: createEnrollmentPackage}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_enrollment_packages:
+    get:
+      operationId: getEnrollmentPackages
+      summary: getEnrollmentPackages
+      responses:
+        '200': {description: getEnrollmentPackages}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_enrollment_packages_ex:
+    get:
+      operationId: getEnrollmentPackagesEx
+      summary: getEnrollmentPackagesEx
+      responses:
+        '200': {description: getEnrollmentPackagesEx}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_enrollment_package:
+    get:
+      operationId: getEnrollmentPackage
+      summary: getEnrollmentPackage
+      responses:
+        '200': {description: getEnrollmentPackage}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_enrollment_package_ex:
+    get:
+      operationId: getEnrollmentPackageEx
+      summary: getEnrollmentPackageEx
+      responses:
+        '200': {description: getEnrollmentPackageEx}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/delete_enrollment_package:
+    delete:
+      operationId: deleteEnrollmentPackage
+      summary: deleteEnrollmentPackage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: deleteEnrollmentPackage}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_enrollment_package_file_info:
+    get:
+      operationId: getEnrollmentPackageFileInfo
+      summary: getEnrollmentPackageFileInfo
+      responses:
+        '200': {description: getEnrollmentPackageFileInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_enrollment_package_file_data:
+    get:
+      operationId: getEnrollmentPackageFileData
+      summary: getEnrollmentPackageFileData
+      responses:
+        '200': {description: getEnrollmentPackageFileData}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/post_command:
+    post:
+      operationId: postCommand
+      summary: postCommand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: postCommand}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/post_command2:
+    post:
+      operationId: postCommand2
+      summary: postCommand2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: postCommand2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/recall_command:
+    get:
+      operationId: recallCommand
+      summary: recallCommand
+      responses:
+        '200': {description: recallCommand}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_commands:
+    get:
+      operationId: getCommands
+      summary: getCommands
+      responses:
+        '200': {description: getCommands}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_commands_all:
+    get:
+      operationId: getCommandsAll
+      summary: getCommandsAll
+      responses:
+        '200': {description: getCommandsAll}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/delete_command:
+    delete:
+      operationId: deleteCommand
+      summary: deleteCommand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: deleteCommand}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_deciphered_command_list:
+    get:
+      operationId: getDecipheredCommandList
+      summary: getDecipheredCommandList
+      responses:
+        '200': {description: getDecipheredCommandList}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/generate_qr_code:
+    post:
+      operationId: generateQRCode
+      summary: generateQRCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: generateQRCode}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_journal_records:
+    get:
+      operationId: getJournalRecords
+      summary: getJournalRecords
+      responses:
+        '200': {description: getJournalRecords}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_sync_info:
+    get:
+      operationId: getMobileSyncInfo
+      summary: getSyncInfo
+      responses:
+        '200': {description: getSyncInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_mobile_agent_setting_storage_data:
+    get:
+      operationId: getMobileAgentSettingStorageData
+      summary: getMobileAgentSettingStorageData
+      responses:
+        '200': {description: getMobileAgentSettingStorageData}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/create_enrollment_package2:
+    post:
+      operationId: createEnrollmentPackage2
+      summary: createEnrollmentPackage2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: createEnrollmentPackage2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/create_enrollment_package2_ex:
+    post:
+      operationId: createEnrollmentPackage2Ex
+      summary: createEnrollmentPackage2Ex
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: createEnrollmentPackage2Ex}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/create_enrollment_packages:
+    post:
+      operationId: createEnrollmentPackages
+      summary: createEnrollmentPackages
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: createEnrollmentPackages}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/create_enrollment_packages_multi:
+    post:
+      operationId: createEnrollmentPackagesMulti
+      summary: createEnrollmentPackagesMulti
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: createEnrollmentPackagesMulti}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_devices_extra_data:
+    get:
+      operationId: getDevicesExtraData
+      summary: getDevicesExtraData
+      responses:
+        '200': {description: getDevicesExtraData}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/set_safe_browser_autoinstall_flag:
+    post:
+      operationId: setSafeBrowserAutoinstallFlag
+      summary: setSafeBrowserAutoinstallFlag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: setSafeBrowserAutoinstallFlag}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/ssp_login_allowed:
+    post:
+      operationId: sspLoginAllowed
+      summary: sspLoginAllowed
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: sspLoginAllowed}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/generate_qr_code_multi:
+    post:
+      operationId: generateQRCodeMulti
+      summary: generateQRCodeMulti
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: generateQRCodeMulti}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_journal_records2:
+    get:
+      operationId: getJournalRecords2
+      summary: getJournalRecords2
+      responses:
+        '200': {description: getJournalRecords2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_journal_command_result:
+    get:
+      operationId: getJournalCommandResult
+      summary: getJournalCommandResult
+      responses:
+        '200': {description: getJournalCommandResult}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/save_eula_and_accept:
+    post:
+      operationId: saveEulaAndAccept
+      summary: saveEulaAndAccept
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: saveEulaAndAccept}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/is_eula_accepted:
+    get:
+      operationId: isEulaAccepted
+      summary: isEulaAccepted
+      responses:
+        '200': {description: isEulaAccepted}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/mobile/devices/get_hosts_umdm_info:
+    get:
+      operationId: getHostsUmdmInfo
+      summary: getHostsUmdmInfo
+      responses:
+        '200': {description: getHostsUmdmInfo}
+        default: {$ref: '#/components/responses/Failure'}
 components:
   securitySchemes:
     OperatorToken:
