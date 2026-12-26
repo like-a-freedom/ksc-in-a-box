@@ -109,13 +109,12 @@ func (c *Client) NewAsyncActionRunner() *AsyncActionRunner {
 // call starts or reuses a session only before an accessor has been acquired.
 // Only explicit scalar and metadata reads may be replayed after expiry.
 func (c *Client) call(ctx context.Context, budget *Budget, traceID [16]byte, rpc rpcRequest) (rpcResult, error) {
-	switch rpc.method {
-	case MethodGroupIdGroups, MethodGroupIdUnassigned, MethodGetGroupInfoEx, MethodGetHostInfo:
-	case MethodFindHosts, MethodFindGroups, MethodAddGroup, MethodUpdateGroup, MethodRemoveGroup,
-		MethodMoveHostsToGroup, MethodRemoveHosts, MethodUpdateHost, MethodSendWolSignal:
-		rpc.replayUnsafe = true
-	default:
+	policy, ok := lookupMethodPolicy(rpc.method)
+	if !ok {
 		return rpcResult{}, transportErr(rpc.method, "validation", false, ErrInvalidTransportCfg)
+	}
+	if policy.replayUnsafe {
+		rpc.replayUnsafe = true
 	}
 	if !budget.valid() {
 		return rpcResult{}, transportErr(rpc.method, "budget", false, ErrInvalidBudget)
@@ -157,6 +156,7 @@ type rpcRequest struct {
 	sessionID, authorization string
 	replayUnsafe, reserve    bool
 	decode                   func(Envelope) error
+	decodeRaw                func([]byte) error
 }
 
 func (rpc rpcRequest) failure(status int, err error) *TransportError {
@@ -306,23 +306,37 @@ func (rpc rpcRequest) decodeResponse(resp *http.Response, body []byte, result *r
 		return failure
 	}
 	rpc.phase = "decode"
-	switch {
-	case err != nil:
+	if err != nil {
 		return rpc.failure(resp.StatusCode, err)
-	case rpc.method == MethodStartSession:
+	}
+	if rpc.method == MethodStartSession {
 		id, ok, _, decodeErr := decodeAttribute[string](envelope.PxgRetVal)
 		if decodeErr != nil || !ok || !validSessionID(id) {
 			return rpc.failure(resp.StatusCode, ErrMissingSessionID)
 		}
 		result.sessionID = id
-	case rpc.method == MethodChunkRelease || rpc.method == MethodEndSession ||
-		rpc.method == MethodUpdateGroup || rpc.method == MethodMoveHostsToGroup ||
-		rpc.method == MethodUpdateHost || rpc.method == MethodRemoveHosts ||
-		rpc.method == MethodSendWolSignal:
+		return nil
+	}
+	if rpc.method == MethodChunkRelease || rpc.method == MethodEndSession {
 		if !emptyAcknowledgement(body) {
 			return rpc.failure(resp.StatusCode, ErrMalformedResponse)
 		}
-	case rpc.method == MethodRemoveGroup:
+		return nil
+	}
+	policy, _ := lookupMethodPolicy(rpc.method)
+	switch {
+	case policy.ackOnly:
+		if !emptyAcknowledgement(body) {
+			return rpc.failure(resp.StatusCode, ErrMalformedResponse)
+		}
+	case policy.rawDecode:
+		if rpc.decodeRaw == nil {
+			return rpc.failure(resp.StatusCode, ErrInvalidTransportCfg)
+		}
+		if err := rpc.decodeRaw(body); err != nil {
+			return rpc.failure(resp.StatusCode, err)
+		}
+	case policy.allowNull:
 		if rpc.decode == nil {
 			return rpc.failure(resp.StatusCode, ErrInvalidTransportCfg)
 		}

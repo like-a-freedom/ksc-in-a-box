@@ -143,8 +143,14 @@ func (e *TransportError) IsUnsupportedMethod() bool {
 // A missing native method or an invalid chunk accessor is not a missing group.
 func (e *TransportError) ResourceUnavailable() bool {
 	switch e.Method {
+	case MethodGetDeviceKeys3:
+		return e.HTTPStatus == http.StatusForbidden || (e.PxgError != nil && e.PxgError.Code == 1186 &&
+			(e.PxgError.Module == "KLDPE" || e.PxgError.Module == "KLSTD"))
 	case MethodGetHostInfo, MethodGetGroupInfoEx, MethodGroupIdGroups, MethodGroupIdUnassigned, MethodFindHosts,
-		MethodFindGroups, MethodUpdateGroup, MethodRemoveGroup, MethodUpdateHost, MethodMoveHostsToGroup, MethodRemoveHosts:
+		MethodFindGroups, MethodUpdateGroup, MethodRemoveGroup, MethodUpdateHost, MethodMoveHostsToGroup, MethodRemoveHosts,
+		MethodTagRuleGet, MethodHostMoveGetRule, MethodHostMoveUpdateRule, MethodScanGetDiapason,
+		MethodAdHostsGetOU, MethodAdHostsGetChildComputer, MethodGetHWInvObject,
+		MethodGetHostInvProducts, MethodGetHostInvPatches:
 		return e.HTTPStatus == http.StatusForbidden || (e.PxgError != nil && e.PxgError.Module == "KLSTD" &&
 			(e.PxgError.Code == 1184 || e.PxgError.Code == 1186))
 	default:
