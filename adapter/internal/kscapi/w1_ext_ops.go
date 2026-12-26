@@ -91,6 +91,35 @@ func (c *Client) ListDeleteTags(ctx context.Context, budget *Budget, listID List
 	return c.CallAck(ctx, budget, path, req)
 }
 
+func (c *Client) ListGetTags(ctx context.Context, budget *Budget, listID ListTagID, stringIDs []string, intIDs []int) ([]ListItemTags, error) {
+	path, err := listID.GetTagsPath()
+	if err != nil {
+		return nil, err
+	}
+	var req map[string]any
+	if listID == ListTagHosts {
+		if len(intIDs) != 0 {
+			return nil, ErrMalformedResponse
+		}
+		req, err = BuildListGetTagsStringRequest(stringIDs)
+	} else {
+		if len(stringIDs) != 0 {
+			return nil, ErrMalformedResponse
+		}
+		req, err = BuildListGetTagsIntRequest(intIDs)
+	}
+	if err != nil {
+		return nil, err
+	}
+	var out []ListItemTags
+	err = c.CallEnvelope(ctx, budget, path, req, func(env Envelope) error {
+		var derr error
+		out, derr = DecodeListTags(listID, env.PxgRetVal)
+		return derr
+	})
+	return out, err
+}
+
 func (c *Client) ListSetTags(ctx context.Context, budget *Budget, listID ListTagID, items []ListItemTagMutation, fullReplace bool) error {
 	path, err := listID.SetTagsPath()
 	if err != nil {

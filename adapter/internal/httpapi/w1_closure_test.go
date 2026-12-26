@@ -25,7 +25,11 @@ func newClosurePeer(t *testing.T) *ktest.Peer {
 			_, _ = w.Write([]byte(`{"PxgRetVal":11}`))
 		case "/api/v1.0/HostMoveRules.GetRule":
 			_, _ = w.Write([]byte(`{"PxgRetVal":{"type":"params","value":{"KLHST_MR_ID":11,"KLHST_MR_DN":"r1"}}}`))
-		case "/api/v1.0/HostMoveRules.UpdateRule":
+		case "/api/v1.0/HostMoveRules.UpdateRule", "/api/v1.0/HostMoveRules.UpdateRules":
+			_, _ = w.Write([]byte(`{}`))
+		case "/api/v1.0/PackagesApi.GetPackageInfo2":
+			_, _ = w.Write([]byte(`{"PxgRetVal":{"type":"params","value":{"nPackageId":7,"wstrName":"pkg"}}}`))
+		case "/api/v1.0/PackagesApi.RenamePackage":
 			_, _ = w.Write([]byte(`{}`))
 		case "/api/v1.0/ScanDiapasons.GetDiapasons":
 			_, _ = w.Write([]byte(`{"PxgRetVal":"acc1"}`))
@@ -41,6 +45,14 @@ func newClosurePeer(t *testing.T) *ktest.Peer {
 			_, _ = w.Write([]byte(`{"PxgRetVal":"lab"}`))
 		case "/api/v1.0/NlaDefinedNetworks.AddNetwork":
 			_, _ = w.Write([]byte(`{"PxgRetVal":9}`))
+		case "/api/v1.0/HostsTags.ListTags.GetTags":
+			_, _ = w.Write([]byte(`{"PxgRetVal":[{"type":"params","value":{"KLTAGS_ITEM_ID":"host-1","KLTAGS_TAGS":["a"]}}]}`))
+		case "/api/v1.0/HostsTags.ListTags.SetTags":
+			_, _ = w.Write([]byte(`{}`))
+		case "/api/v1.0/HWInvStorage.ExportHWInvStorage2":
+			_, _ = w.Write([]byte(`{"PxgRetVal":"async-1"}`))
+		case "/api/v1.0/HWInvStorage.ExportHWInvStorageGetData":
+			_, _ = w.Write([]byte(`{"pChunk":{"type":"binary","value":"aGk="},"nGotDataSize":2,"nDataSizeRest":0}`))
 		case "/api/v1.0/AdHosts.GetChildOUs":
 			_, _ = w.Write([]byte(`{"PxgRetVal":"acc2"}`))
 		default:
@@ -138,6 +150,53 @@ func TestW1ClosureHTTPWritesAndPolicy(t *testing.T) {
 	w = closureReq(t, rw, http.MethodPatch, "/v1/move-rules/"+ref.String(), map[string]any{"name": "r2"})
 	if w.Code != http.StatusOK {
 		t.Fatalf("updateMoveRule = %d, want 200 body=%s", w.Code, w.Body.String())
+	}
+	// Bulk update + preview.
+	w = closureReq(t, rw, http.MethodPatch, "/v1/move-rules", map[string]any{"rules": []any{map[string]any{"id": 11, "name": "r2"}}})
+	if w.Code != http.StatusOK {
+		t.Fatalf("updateMoveRules = %d, want 200 body=%s", w.Code, w.Body.String())
+	}
+	w = closureReq(t, rw, http.MethodPatch, "/v1/move-rules/preview", map[string]any{"rules": []any{map[string]any{"id": 11, "name": "r2"}}})
+	if w.Code != http.StatusOK {
+		t.Fatalf("previewUpdateMoveRules = %d, want 200 body=%s", w.Code, w.Body.String())
+	}
+	// Package info2 + rename.
+	pkgRef, err := rw.client.EncodeIntResourceRef(adapter.RefKindPackage, 7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w = closureReq(t, rw, http.MethodGet, "/v1/packages/"+pkgRef.String()+"/info2", nil)
+	if w.Code != http.StatusOK {
+		t.Fatalf("getPackageInfo2 = %d, want 200 body=%s", w.Code, w.Body.String())
+	}
+	w = closureReq(t, rw, http.MethodPatch, "/v1/packages/"+pkgRef.String()+"/rename", map[string]any{"new_name": "pkg2"})
+	if w.Code != http.StatusOK {
+		t.Fatalf("renamePackage = %d, want 200 body=%s", w.Code, w.Body.String())
+	}
+	w = closureReq(t, rw, http.MethodPatch, "/v1/packages/"+pkgRef.String()+"/rename/preview", map[string]any{"new_name": "pkg2"})
+	if w.Code != http.StatusOK {
+		t.Fatalf("previewRenamePackage = %d, want 200 body=%s", w.Code, w.Body.String())
+	}
+	// ListTags get/set + HWInv export start/read.
+	w = closureReq(t, rw, http.MethodPost, "/v1/tags/list-tags", map[string]any{"list_id": "HostsTags", "string_ids": []any{"host-1"}})
+	if w.Code != http.StatusOK {
+		t.Fatalf("getTags = %d, want 200 body=%s", w.Code, w.Body.String())
+	}
+	w = closureReq(t, rw, http.MethodPatch, "/v1/tags/list-tags", map[string]any{"list_id": "HostsTags", "items": []any{map[string]any{"string_id": "host-1", "tags": []any{"a"}}}})
+	if w.Code != http.StatusOK {
+		t.Fatalf("setTags = %d, want 200 body=%s", w.Code, w.Body.String())
+	}
+	w = closureReq(t, rw, http.MethodPatch, "/v1/tags/list-tags/preview", map[string]any{"list_id": "HostsTags", "items": []any{map[string]any{"string_id": "host-1", "tags": []any{"a"}}}})
+	if w.Code != http.StatusOK {
+		t.Fatalf("previewSetTags = %d, want 200 body=%s", w.Code, w.Body.String())
+	}
+	w = closureReq(t, rw, http.MethodPost, "/v1/inventory/hardware/export", map[string]any{"export_type": 0})
+	if w.Code != http.StatusOK {
+		t.Fatalf("exportHWInvStorage2 = %d, want 200 body=%s", w.Code, w.Body.String())
+	}
+	w = closureReq(t, rw, http.MethodPost, "/v1/inventory/hardware/export/data", map[string]any{"async_id": "async-1", "max_bytes": 1024})
+	if w.Code != http.StatusOK {
+		t.Fatalf("exportHWInvStorageGetData = %d, want 200 body=%s", w.Code, w.Body.String())
 	}
 	// Subnet create.
 	w = closureReq(t, rw, http.MethodPost, "/v1/subnets", map[string]any{"cidr": "10.0.0.0/24", "name": "lab"})

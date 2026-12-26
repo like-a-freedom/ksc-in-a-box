@@ -482,6 +482,51 @@ func (r *Rules) GetAdChildComputer(ctx context.Context, idAdHost int) (kscapi.Ad
 	return out, nil
 }
 
+func (t *Tags) GetListTags(ctx context.Context, listID kscapi.ListTagID, stringIDs []string, intIDs []int) ([]kscapi.ListItemTags, error) {
+	var out []kscapi.ListItemTags
+	err := t.client.runExtOp(ctx, OpW1RListTagsGetTags, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		var rerr error
+		out, rerr = t.client.native.ListGetTags(ctx, b, listID, stringIDs, intIDs)
+		return rerr
+	})
+	if err != nil {
+		return nil, upstreamError("could not read list tags", err)
+	}
+	return out, nil
+}
+
+func (t *Tags) SetListTags(ctx context.Context, listID kscapi.ListTagID, items []kscapi.ListItemTagMutation, fullReplace bool) error {
+	return t.client.runExtOp(ctx, OpW1RListTagsSetTags, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		return t.client.native.ListSetTags(ctx, b, listID, items, fullReplace)
+	})
+}
+
+func (inv *Inventory) ExportHWInvStorage2(ctx context.Context, exportType kscapi.HWInvExportType) (string, error) {
+	var out string
+	err := inv.client.runExtOp(ctx, OpW1RHWInvStorageExportHWInvStorage2, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		var rerr error
+		out, rerr = inv.client.native.ExportHWInvStorage2(ctx, b, exportType)
+		return rerr
+	})
+	if err != nil {
+		return "", upstreamError("could not start hardware inventory export", err)
+	}
+	return out, nil
+}
+
+func (inv *Inventory) ExportHWInvStorageGetData(ctx context.Context, asyncID string, maxBytes int) (kscapi.HWInvExportChunk, error) {
+	var out kscapi.HWInvExportChunk
+	err := inv.client.runExtOp(ctx, OpW1RHWInvStorageExportHWInvStorageGetData, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		var rerr error
+		out, rerr = inv.client.native.ExportHWInvStorageGetData(ctx, b, asyncID, maxBytes)
+		return rerr
+	})
+	if err != nil {
+		return kscapi.HWInvExportChunk{}, upstreamError("could not read hardware inventory export data", err)
+	}
+	return out, nil
+}
+
 func (inv *Inventory) ExportHWInvStorageCancel(ctx context.Context, asyncID string) error {
 	return inv.client.runExtOp(ctx, OpW1RHWInvStorageExportHWInvStorageCancel, ImpactExecute, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		return inv.client.native.ExportHWInvStorageCancel(ctx, b, asyncID)

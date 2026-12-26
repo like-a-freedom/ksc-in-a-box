@@ -23,8 +23,8 @@
   "effective_excluded_methods": 129,
   "effective_internal_methods": 69,
   "summary_by_mapping_status": {
-    "descriptor": 683,
-    "internal_helper": 87,
+    "descriptor": 684,
+    "internal_helper": 86,
     "excluded": 129,
     "gap": 0
   },
@@ -1983,8 +1983,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00566.html",
       "effective_disposition": "expose",
-      "mapping_status": "internal_helper",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "inventory.hardware.export_hw_inv_storage_get_data"
+      ]
     },
     {
       "class": "HWInvStorage",

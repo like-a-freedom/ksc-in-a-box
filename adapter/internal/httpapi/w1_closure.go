@@ -18,6 +18,8 @@ func w1ClosureRoutes() []route {
 		{method: http.MethodPost, path: "/v1/move-rules/preview", operationID: "previewCreateMoveRule", serve: (*Handler).serveMoveRuleCreatePreview},
 		{method: http.MethodPatch, path: "/v1/move-rules/{ref}", operationID: "updateMoveRule", serve: (*Handler).serveMoveRuleUpdate},
 		{method: http.MethodPatch, path: "/v1/move-rules/{ref}/preview", operationID: "previewUpdateMoveRule", serve: (*Handler).serveMoveRuleUpdatePreview},
+		{method: http.MethodPatch, path: "/v1/move-rules", operationID: "updateMoveRules", serve: (*Handler).serveMoveRulesUpdate},
+		{method: http.MethodPatch, path: "/v1/move-rules/preview", operationID: "previewUpdateMoveRules", serve: (*Handler).serveMoveRulesUpdatePreview},
 		{method: http.MethodPost, path: "/v1/move-rules/order", operationID: "setMoveRuleOrder", serve: (*Handler).serveMoveRuleOrder},
 		{method: http.MethodPost, path: "/v1/move-rules/execute", operationID: "executeMoveRulesNow", serve: (*Handler).serveMoveRulesExecute},
 		{method: http.MethodGet, path: "/v1/scan-ranges", operationID: "listScanRanges", serve: (*Handler).serveScanRangesList},
@@ -103,6 +105,7 @@ func (h *Handler) serveWritePreview(w *responseWriter, r *http.Request, requestI
 // --- Move rules ---
 
 type moveRuleBody struct {
+	ID         *int           `json:"id,omitempty"`
 	GroupID    *int           `json:"group_id,omitempty"`
 	Name       *string        `json:"name,omitempty"`
 	Enabled    *bool          `json:"enabled,omitempty"`
@@ -115,7 +118,7 @@ type moveRuleBody struct {
 
 func (b moveRuleBody) toInput() adapter.MoveRuleInput {
 	return adapter.MoveRuleInput{
-		GroupID: b.GroupID, Name: b.Name, Enabled: b.Enabled, AutoDelete: b.AutoDelete,
+		ID: b.ID, GroupID: b.GroupID, Name: b.Name, Enabled: b.Enabled, AutoDelete: b.AutoDelete,
 		Options: b.Options, Type: b.Type, Query: b.Query, Custom: b.Custom,
 	}
 }
@@ -198,6 +201,33 @@ func (h *Handler) serveMoveRuleUpdatePreview(w *responseWriter, r *http.Request,
 	}
 	defer release()
 	h.writePreview(w, requestID, desc, "", map[string]any{"ref": raw}, body, nil, nil, nil)
+}
+
+type moveRulesUpdateBody struct {
+	Rules []moveRuleBody `json:"rules"`
+}
+
+func (h *Handler) serveMoveRulesUpdate(w *responseWriter, r *http.Request, requestID string) {
+	var body moveRulesUpdateBody
+	h.serveWriteBody(w, r, requestID, "updateMoveRules", func() bool {
+		return h.decodeStrictBody(w, r, requestID, &body)
+	}, func(ctx context.Context) (any, int, error) {
+		rules := make([]adapter.MoveRuleInput, len(body.Rules))
+		for i, rule := range body.Rules {
+			rules[i] = rule.toInput()
+		}
+		if err := h.client.Rules().UpdateMoveRules(ctx, rules); err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"updated": len(body.Rules)}, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveMoveRulesUpdatePreview(w *responseWriter, r *http.Request, requestID string) {
+	var body moveRulesUpdateBody
+	h.serveWritePreview(w, r, requestID, "updateMoveRules", func() bool {
+		return h.decodeStrictBody(w, r, requestID, &body)
+	}, body)
 }
 
 type moveRulesOrderBody struct {

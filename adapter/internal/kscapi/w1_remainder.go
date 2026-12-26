@@ -404,6 +404,34 @@ func (c *Client) DelHWInvDynColumn(ctx context.Context, budget *Budget, columnID
 	return c.CallAck(ctx, budget, MethodHWInvDelDynColumn, map[string]any{"wstrDynColId": columnID})
 }
 
+func (c *Client) ExportHWInvStorage2(ctx context.Context, budget *Budget, exportType HWInvExportType) (string, error) {
+	req, err := BuildExportHWInvStorage2Request(exportType)
+	if err != nil {
+		return "", err
+	}
+	var out string
+	err = c.CallEnvelope(ctx, budget, MethodExportHWInvStorage2, req, func(env Envelope) error {
+		var derr error
+		out, derr = DecodeExportHWInvStorage2Response(env)
+		return derr
+	})
+	return out, err
+}
+
+func (c *Client) ExportHWInvStorageGetData(ctx context.Context, budget *Budget, asyncID string, maxBytes int) (HWInvExportChunk, error) {
+	req, err := BuildExportHWInvStorageGetDataRequest(asyncID, maxBytes)
+	if err != nil {
+		return HWInvExportChunk{}, err
+	}
+	var out HWInvExportChunk
+	err = c.CallRaw(ctx, budget, MethodExportHWInvStorageGetData, req, func(body []byte) error {
+		var derr error
+		out, derr = DecodeExportHWInvStorageGetDataResponse(body)
+		return derr
+	})
+	return out, err
+}
+
 func (c *Client) ExportHWInvStorageCancel(ctx context.Context, budget *Budget, asyncID string) error {
 	return c.CallAck(ctx, budget, MethodExportHWInvStorageCancel, map[string]any{"wstrAsyncId": asyncID})
 }

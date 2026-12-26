@@ -17,6 +17,20 @@ type (
 	CustomParamValue     = kscapi.CustomParamValue
 	CustomParamOption    = kscapi.CustomParamOption
 	CustomParamType      = kscapi.CustomParamType
+	ListTagID            = kscapi.ListTagID
+	ListItemTags         = kscapi.ListItemTags
+	ListItemTagMutation  = kscapi.ListItemTagMutation
+	TagMutation          = kscapi.TagMutation
+	HWInvExportType      = kscapi.HWInvExportType
+	HWInvExportChunk     = kscapi.HWInvExportChunk
+)
+
+const (
+	ListTagHosts        = kscapi.ListTagHosts
+	ListTagInventory    = kscapi.ListTagInventory
+	ListTagUmdmDevice   = kscapi.ListTagUmdmDevice
+	HWInvExportXML      = kscapi.HWInvExportXML
+	HWInvExportExcelXML = kscapi.HWInvExportExcelXML
 )
 
 const (

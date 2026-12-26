@@ -48,6 +48,7 @@ const (
 	OpW1RHWInvStorageSetProcessingRules         Operation = "inventory.hardware.set_processing_rules"
 	OpW1RHWInvStorageExportHWInvStorage2        Operation = "inventory.hardware.export_hw_inv_storage2"
 	OpW1RHWInvStorageExportHWInvStorageCancel   Operation = "inventory.hardware.export_hw_inv_storage_cancel"
+	OpW1RHWInvStorageExportHWInvStorageGetData  Operation = "inventory.hardware.export_hw_inv_storage_get_data"
 	OpW1RHWInvStorageImportHWInvStorage2        Operation = "inventory.hardware.import_hw_inv_storage2"
 	OpW1RHWInvStorageImportHWInvStorageCancel   Operation = "inventory.hardware.import_hw_inv_storage_cancel"
 	OpW1RHWInvStorageDelHWInvObject2            Operation = "inventory.hardware.del_hw_inv_object2"
@@ -108,6 +109,7 @@ func W1RemainderDescriptors() []OperationDescriptor {
 		updateDesc(OpW1RHWInvStorageSetProcessingRules, "setProcessingRules", BlastRadiusTarget, "HWInvStorage.SetProcessingRules"),
 		updateDesc(OpW1RHWInvStorageExportHWInvStorage2, "exportHWInvStorage2", BlastRadiusTarget, "HWInvStorage.ExportHWInvStorage2"),
 		updateDesc(OpW1RHWInvStorageExportHWInvStorageCancel, "exportHWInvStorageCancel", BlastRadiusTarget, "HWInvStorage.ExportHWInvStorageCancel"),
+		readDesc(OpW1RHWInvStorageExportHWInvStorageGetData, "exportHWInvStorageGetData", "HWInvStorage.ExportHWInvStorageGetData"),
 		updateDesc(OpW1RHWInvStorageImportHWInvStorage2, "importHWInvStorage2", BlastRadiusTarget, "HWInvStorage.ImportHWInvStorage2"),
 		updateDesc(OpW1RHWInvStorageImportHWInvStorageCancel, "importHWInvStorageCancel", BlastRadiusTarget, "HWInvStorage.ImportHWInvStorageCancel"),
 		deleteDesc(OpW1RHWInvStorageDelHWInvObject2, "delHWInvObject2", EvidenceDocumented, "HWInvStorage.DelHWInvObject2"),

@@ -59,6 +59,9 @@ func w5ClosureRoutes() []route {
 		{method: http.MethodGet, path: "/v1/packages/{ref}/plugin", operationID: "getPackagePlugin", serve: (*Handler).serveW5GetPackagePlugin},
 		{method: http.MethodPost, path: "/v1/packages/{ref}/cleaner/update-async", operationID: "updateCleanerFileAsync2", serve: (*Handler).serveW5UpdateCleanerFileAsync2},
 		{method: http.MethodPost, path: "/v1/packages/cleaner/cancel", operationID: "cancelUpdateCleanerFileAsync", serve: (*Handler).serveW5CancelUpdateCleanerFileAsync},
+		{method: http.MethodGet, path: "/v1/packages/{ref}/info2", operationID: "getPackageInfo2", serve: (*Handler).serveW5GetPackageInfo2},
+		{method: http.MethodPatch, path: "/v1/packages/{ref}/rename", operationID: "renamePackage", serve: (*Handler).serveW5RenamePackage},
+		{method: http.MethodPatch, path: "/v1/packages/{ref}/rename/preview", operationID: "previewRenamePackage", serve: (*Handler).serveW5RenamePackagePreview},
 		{method: http.MethodGet, path: "/v1/packages/{ref}/info3", operationID: "getPackageInfo3", serve: (*Handler).serveW5GetPackageInfo3},
 		{method: http.MethodGet, path: "/v1/packages/{ref}/settings/{section}", operationID: "sS_Read", serve: (*Handler).serveW5PackageSSRead},
 		{method: http.MethodPatch, path: "/v1/packages/{ref}/settings/{section}", operationID: "sS_Write", serve: (*Handler).serveW5PackageSSWrite},
@@ -965,6 +968,48 @@ func (h *Handler) serveW5CancelUpdateCleanerFileAsync(w *responseWriter, r *http
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
 	})
+}
+
+func (h *Handler) serveW5GetPackageInfo2(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/packages/{ref}/info2", r.URL.Path)
+	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPackage)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Delivery().GetPackageInfo2(ctx, int64(refID))
+	})
+}
+
+func (h *Handler) serveW5RenamePackage(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/packages/{ref}/rename", r.URL.Path)
+	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPackage)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+	var body struct {
+		NewName string `json:"new_name"`
+	}
+	h.serveWriteBody(w, r, requestID, "renamePackage", func() bool {
+		return h.decodeStrictBody(w, r, requestID, &body)
+	}, func(ctx context.Context) (any, int, error) {
+		if err := h.client.Delivery().RenamePackage(ctx, int64(refID), body.NewName); err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"renamed": true}, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveW5RenamePackagePreview(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/packages/{ref}/rename/preview", r.URL.Path)
+	var body struct {
+		NewName string `json:"new_name"`
+	}
+	h.serveWritePreview(w, r, requestID, "renamePackage", func() bool {
+		return h.decodeStrictBody(w, r, requestID, &body)
+	}, map[string]any{"ref": raw, "new_name": body.NewName})
 }
 
 func (h *Handler) serveW5GetPackageInfo3(w *responseWriter, r *http.Request, requestID string) {

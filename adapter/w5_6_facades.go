@@ -112,6 +112,25 @@ func (d *Delivery) ListExecutablePackages(ctx context.Context) (map[string]any, 
 	return decodeRawMap(out)
 }
 
+func (d *Delivery) GetPackageInfo2(ctx context.Context, id int64) (map[string]any, error) {
+	var out map[string]jsontext.Value
+	err := d.client.runExtOp(ctx, OpW5PackagesGetPackageInfo2, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		var rerr error
+		out, rerr = d.client.native.GetPackageInfo2(ctx, b, id)
+		return rerr
+	})
+	if err != nil {
+		return nil, upstreamError("could not get package info", err)
+	}
+	return decodeRawMap(out)
+}
+
+func (d *Delivery) RenamePackage(ctx context.Context, id int64, newName string) error {
+	return d.client.runExtOp(ctx, OpW5PackagesRenamePackage, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		return d.client.native.RenamePackage(ctx, b, id, newName)
+	})
+}
+
 func (d *Delivery) DeletePackage(ctx context.Context, id int64) error {
 	return d.client.runExtOp(ctx, OpDeletePackage, ImpactDestructive, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		return d.client.native.DeletePackage(ctx, b, id)

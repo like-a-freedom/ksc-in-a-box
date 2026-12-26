@@ -1092,6 +1092,91 @@ paths:
         '413': {$ref: '#/components/responses/Failure'}
         '415': {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: updateMoveRules
+      summary: Update host move rules in bulk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: Update host move rules in bulk
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '401':
+          {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          {$ref: '#/components/responses/Failure'}
+        '404':
+          {$ref: '#/components/responses/Failure'}
+        '405':
+          {$ref: '#/components/responses/WrongMethod'}
+        '422':
+          {$ref: '#/components/responses/Failure'}
+        '429':
+          {$ref: '#/components/responses/Throttled'}
+        '500':
+          {$ref: '#/components/responses/Failure'}
+        '502':
+          {$ref: '#/components/responses/Failure'}
+        '503':
+          {$ref: '#/components/responses/Failure'}
+        '504':
+          {$ref: '#/components/responses/Failure'}
+        '413':
+          {$ref: '#/components/responses/Failure'}
+        '415':
+          {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/move-rules/preview:
+    patch:
+      operationId: previewUpdateMoveRules
+      summary: Preview updating host move rules in bulk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: Preview updating host move rules in bulk
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '401':
+          {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          {$ref: '#/components/responses/Failure'}
+        '404':
+          {$ref: '#/components/responses/Failure'}
+        '405':
+          {$ref: '#/components/responses/WrongMethod'}
+        '422':
+          {$ref: '#/components/responses/Failure'}
+        '429':
+          {$ref: '#/components/responses/Throttled'}
+        '500':
+          {$ref: '#/components/responses/Failure'}
+        '502':
+          {$ref: '#/components/responses/Failure'}
+        '503':
+          {$ref: '#/components/responses/Failure'}
+        '504':
+          {$ref: '#/components/responses/Failure'}
+        '413':
+          {$ref: '#/components/responses/Failure'}
+        '415':
+          {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/move-rules/{ref}:
     parameters:
       - name: ref
@@ -3657,6 +3742,129 @@ paths:
         '502': {$ref: '#/components/responses/Failure'}
         '503': {$ref: '#/components/responses/Failure'}
         '504': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+    get:
+      operationId: getPackageInfo2
+      summary: Get installation package details (v2)
+      responses:
+        '200':
+          description: Get installation package details (v2)
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '401':
+          {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          {$ref: '#/components/responses/Failure'}
+        '404':
+          {$ref: '#/components/responses/Failure'}
+        '405':
+          {$ref: '#/components/responses/WrongMethod'}
+        '422':
+          {$ref: '#/components/responses/Failure'}
+        '429':
+          {$ref: '#/components/responses/Throttled'}
+        '500':
+          {$ref: '#/components/responses/Failure'}
+        '502':
+          {$ref: '#/components/responses/Failure'}
+        '503':
+          {$ref: '#/components/responses/Failure'}
+        '504':
+          {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: renamePackage
+      summary: Rename an installation package
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: Rename an installation package
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '401':
+          {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          {$ref: '#/components/responses/Failure'}
+        '404':
+          {$ref: '#/components/responses/Failure'}
+        '405':
+          {$ref: '#/components/responses/WrongMethod'}
+        '422':
+          {$ref: '#/components/responses/Failure'}
+        '429':
+          {$ref: '#/components/responses/Throttled'}
+        '500':
+          {$ref: '#/components/responses/Failure'}
+        '502':
+          {$ref: '#/components/responses/Failure'}
+        '503':
+          {$ref: '#/components/responses/Failure'}
+        '504':
+          {$ref: '#/components/responses/Failure'}
+        '413':
+          {$ref: '#/components/responses/Failure'}
+        '415':
+          {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/rename/preview:
+    parameters:
+      - name: ref
+        in: path
+        required: true
+        schema: {type: string}
+    patch:
+      operationId: previewRenamePackage
+      summary: Preview renaming an installation package
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: Preview renaming an installation package
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '401':
+          {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          {$ref: '#/components/responses/Failure'}
+        '404':
+          {$ref: '#/components/responses/Failure'}
+        '405':
+          {$ref: '#/components/responses/WrongMethod'}
+        '422':
+          {$ref: '#/components/responses/Failure'}
+        '429':
+          {$ref: '#/components/responses/Throttled'}
+        '500':
+          {$ref: '#/components/responses/Failure'}
+        '502':
+          {$ref: '#/components/responses/Failure'}
+        '503':
+          {$ref: '#/components/responses/Failure'}
+        '504':
+          {$ref: '#/components/responses/Failure'}
+        '413':
+          {$ref: '#/components/responses/Failure'}
+        '415':
+          {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
   /v1/packages/{ref}/preview:
     parameters:
@@ -6637,6 +6845,135 @@ paths:
         '504': {$ref: '#/components/responses/Failure'}
         '413': {$ref: '#/components/responses/Failure'}
         '415': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tags/list-tags:
+    post:
+      operationId: getTags
+      summary: Read tags for list items
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: Read tags for list items
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '401':
+          {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          {$ref: '#/components/responses/Failure'}
+        '404':
+          {$ref: '#/components/responses/Failure'}
+        '405':
+          {$ref: '#/components/responses/WrongMethod'}
+        '422':
+          {$ref: '#/components/responses/Failure'}
+        '429':
+          {$ref: '#/components/responses/Throttled'}
+        '500':
+          {$ref: '#/components/responses/Failure'}
+        '502':
+          {$ref: '#/components/responses/Failure'}
+        '503':
+          {$ref: '#/components/responses/Failure'}
+        '504':
+          {$ref: '#/components/responses/Failure'}
+        '413':
+          {$ref: '#/components/responses/Failure'}
+        '415':
+          {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: setTags
+      summary: Set tags for list items
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: Set tags for list items
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '401':
+          {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          {$ref: '#/components/responses/Failure'}
+        '404':
+          {$ref: '#/components/responses/Failure'}
+        '405':
+          {$ref: '#/components/responses/WrongMethod'}
+        '422':
+          {$ref: '#/components/responses/Failure'}
+        '429':
+          {$ref: '#/components/responses/Throttled'}
+        '500':
+          {$ref: '#/components/responses/Failure'}
+        '502':
+          {$ref: '#/components/responses/Failure'}
+        '503':
+          {$ref: '#/components/responses/Failure'}
+        '504':
+          {$ref: '#/components/responses/Failure'}
+        '413':
+          {$ref: '#/components/responses/Failure'}
+        '415':
+          {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+
+  /v1/tags/list-tags/preview:
+    patch:
+      operationId: previewSetTags
+      summary: Preview setting tags for list items
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: Preview setting tags for list items
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '401':
+          {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          {$ref: '#/components/responses/Failure'}
+        '404':
+          {$ref: '#/components/responses/Failure'}
+        '405':
+          {$ref: '#/components/responses/WrongMethod'}
+        '422':
+          {$ref: '#/components/responses/Failure'}
+        '429':
+          {$ref: '#/components/responses/Throttled'}
+        '500':
+          {$ref: '#/components/responses/Failure'}
+        '502':
+          {$ref: '#/components/responses/Failure'}
+        '503':
+          {$ref: '#/components/responses/Failure'}
+        '504':
+          {$ref: '#/components/responses/Failure'}
+        '413':
+          {$ref: '#/components/responses/Failure'}
+        '415':
+          {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
   /v1/custom-params/{ref}:
     parameters:
@@ -20472,6 +20809,92 @@ paths:
         '504': {$ref: '#/components/responses/Failure'}
         '413': {$ref: '#/components/responses/Failure'}
         '415': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/hardware/export:
+    post:
+      operationId: exportHWInvStorage2
+      summary: Start hardware inventory export
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: Start hardware inventory export
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '401':
+          {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          {$ref: '#/components/responses/Failure'}
+        '404':
+          {$ref: '#/components/responses/Failure'}
+        '405':
+          {$ref: '#/components/responses/WrongMethod'}
+        '422':
+          {$ref: '#/components/responses/Failure'}
+        '429':
+          {$ref: '#/components/responses/Throttled'}
+        '500':
+          {$ref: '#/components/responses/Failure'}
+        '502':
+          {$ref: '#/components/responses/Failure'}
+        '503':
+          {$ref: '#/components/responses/Failure'}
+        '504':
+          {$ref: '#/components/responses/Failure'}
+        '413':
+          {$ref: '#/components/responses/Failure'}
+        '415':
+          {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/inventory/hardware/export/data:
+    post:
+      operationId: exportHWInvStorageGetData
+      summary: Read hardware inventory export chunk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: Read hardware inventory export chunk
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '401':
+          {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          {$ref: '#/components/responses/Failure'}
+        '404':
+          {$ref: '#/components/responses/Failure'}
+        '405':
+          {$ref: '#/components/responses/WrongMethod'}
+        '422':
+          {$ref: '#/components/responses/Failure'}
+        '429':
+          {$ref: '#/components/responses/Throttled'}
+        '500':
+          {$ref: '#/components/responses/Failure'}
+        '502':
+          {$ref: '#/components/responses/Failure'}
+        '503':
+          {$ref: '#/components/responses/Failure'}
+        '504':
+          {$ref: '#/components/responses/Failure'}
+        '413':
+          {$ref: '#/components/responses/Failure'}
+        '415':
+          {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
   /v1/inventory/hardware/export/cancel:
     post:

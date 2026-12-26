@@ -51,6 +51,11 @@ func w1RemainderRoutes() []route {
 		{method: http.MethodDelete, path: "/v1/inventory/hardware/objects/{ref}", operationID: "delHWInvObject", serve: (*Handler).serveW1RDelHWInvObject},
 		{method: http.MethodPost, path: "/v1/inventory/hardware/objects/{ref}/write-off", operationID: "setWriteOffFlag", serve: (*Handler).serveW1RSetHWInvWriteOffFlag},
 		{method: http.MethodPatch, path: "/v1/inventory/hardware/rules", operationID: "setProcessingRules", serve: (*Handler).serveW1RSetHWInvProcessingRules},
+		{method: http.MethodPost, path: "/v1/tags/list-tags", operationID: "getTags", serve: (*Handler).serveW1RGetTags},
+		{method: http.MethodPatch, path: "/v1/tags/list-tags", operationID: "setTags", serve: (*Handler).serveW1RSetTags},
+		{method: http.MethodPatch, path: "/v1/tags/list-tags/preview", operationID: "previewSetTags", serve: (*Handler).serveW1RSetTagsPreview},
+		{method: http.MethodPost, path: "/v1/inventory/hardware/export", operationID: "exportHWInvStorage2", serve: (*Handler).serveW1RExportHWInvStorage2},
+		{method: http.MethodPost, path: "/v1/inventory/hardware/export/data", operationID: "exportHWInvStorageGetData", serve: (*Handler).serveW1RExportHWInvStorageGetData},
 		{method: http.MethodPost, path: "/v1/inventory/hardware/export/cancel", operationID: "exportHWInvStorageCancel", serve: (*Handler).serveW1RExportHWInvStorageCancel},
 		{method: http.MethodPost, path: "/v1/inventory/hardware/import", operationID: "importHWInvStorage2", serve: (*Handler).serveW1RImportHWInvStorage},
 		{method: http.MethodPost, path: "/v1/inventory/hardware/import/cancel", operationID: "importHWInvStorageCancel", serve: (*Handler).serveW1RImportHWInvStorageCancel},
@@ -864,6 +869,147 @@ func (h *Handler) serveW1RGetChildComputer(w *responseWriter, r *http.Request, r
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Rules().GetAdChildComputer(ctx, id)
+	})
+}
+
+func parseListTagID(s string) (adapter.ListTagID, bool) {
+	switch s {
+	case string(adapter.ListTagHosts):
+		return adapter.ListTagHosts, true
+	case string(adapter.ListTagInventory):
+		return adapter.ListTagInventory, true
+	case string(adapter.ListTagUmdmDevice):
+		return adapter.ListTagUmdmDevice, true
+	default:
+		return "", false
+	}
+}
+
+func (h *Handler) serveW1RGetTags(w *responseWriter, r *http.Request, requestID string) {
+	var body struct {
+		ListID    string   `json:"list_id"`
+		StringIDs []string `json:"string_ids,omitempty"`
+		IntIDs    []int    `json:"int_ids,omitempty"`
+	}
+	if !h.decodeStrictBody(w, r, requestID, &body) {
+		return
+	}
+	listID, ok := parseListTagID(body.ListID)
+	if !ok {
+		WriteProblem(w, http.StatusUnprocessableEntity, string(adapter.ErrInvalidRequest), "invalid list_id", requestID, "", nil)
+		return
+	}
+	h.serveWriteBody(w, r, requestID, "getTags", func() bool { return true }, func(ctx context.Context) (any, int, error) {
+		out, err := h.client.Tags().GetListTags(ctx, listID, body.StringIDs, body.IntIDs)
+		if err != nil {
+			return nil, 0, err
+		}
+		return out, http.StatusOK, nil
+	})
+}
+
+type tagChangeBody struct {
+	Value string `json:"value"`
+	Set   *bool  `json:"set,omitempty"`
+}
+
+type listItemTagBody struct {
+	StringID *string         `json:"string_id,omitempty"`
+	IntID    *int            `json:"int_id,omitempty"`
+	Changes  []tagChangeBody `json:"changes,omitempty"`
+	Tags     []string        `json:"tags,omitempty"`
+}
+
+type setListTagsBody struct {
+	ListID      string            `json:"list_id"`
+	FullReplace bool              `json:"full_replace,omitempty"`
+	Items       []listItemTagBody `json:"items"`
+}
+
+func (b setListTagsBody) toMutations() []adapter.ListItemTagMutation {
+	items := make([]adapter.ListItemTagMutation, 0, len(b.Items))
+	for _, item := range b.Items {
+		mutation := adapter.ListItemTagMutation{}
+		if item.StringID != nil {
+			mutation.StringID = *item.StringID
+		}
+		if item.IntID != nil {
+			id := *item.IntID
+			mutation.IntID = &id
+		}
+		for _, change := range item.Changes {
+			set := true
+			if change.Set != nil {
+				set = *change.Set
+			}
+			mutation.Changes = append(mutation.Changes, adapter.TagMutation{Value: change.Value, Set: set})
+		}
+		if len(item.Tags) > 0 {
+			for _, tag := range item.Tags {
+				mutation.Changes = append(mutation.Changes, adapter.TagMutation{Value: tag, Set: true})
+			}
+		}
+		items = append(items, mutation)
+	}
+	return items
+}
+
+func (h *Handler) serveW1RSetTags(w *responseWriter, r *http.Request, requestID string) {
+	var body setListTagsBody
+	h.serveWriteBody(w, r, requestID, "setTags", func() bool {
+		return h.decodeStrictBody(w, r, requestID, &body)
+	}, func(ctx context.Context) (any, int, error) {
+		listID, ok := parseListTagID(body.ListID)
+		if !ok {
+			return nil, 0, &adapter.Error{Code: adapter.ErrInvalidRequest, Message: "invalid list_id"}
+		}
+		items := body.toMutations()
+		if err := h.client.Tags().SetListTags(ctx, listID, items, body.FullReplace); err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"updated": len(items)}, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveW1RSetTagsPreview(w *responseWriter, r *http.Request, requestID string) {
+	var body setListTagsBody
+	h.serveWritePreview(w, r, requestID, "setTags", func() bool {
+		return h.decodeStrictBody(w, r, requestID, &body)
+	}, body)
+}
+
+func (h *Handler) serveW1RExportHWInvStorage2(w *responseWriter, r *http.Request, requestID string) {
+	var body struct {
+		ExportType *int `json:"export_type"`
+	}
+	h.serveWriteBody(w, r, requestID, "exportHWInvStorage2", func() bool {
+		return h.decodeStrictBody(w, r, requestID, &body)
+	}, func(ctx context.Context) (any, int, error) {
+		if body.ExportType == nil {
+			return nil, 0, &adapter.Error{Code: adapter.ErrInvalidRequest, Message: "export_type is required"}
+		}
+		asyncID, err := h.client.Inventory().ExportHWInvStorage2(ctx, adapter.HWInvExportType(*body.ExportType))
+		if err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"async_id": asyncID}, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveW1RExportHWInvStorageGetData(w *responseWriter, r *http.Request, requestID string) {
+	var body struct {
+		AsyncID  string `json:"async_id"`
+		MaxBytes int    `json:"max_bytes"`
+	}
+	if !h.decodeStrictBody(w, r, requestID, &body) {
+		return
+	}
+	h.serveWriteBody(w, r, requestID, "exportHWInvStorageGetData", func() bool { return true }, func(ctx context.Context) (any, int, error) {
+		chunk, err := h.client.Inventory().ExportHWInvStorageGetData(ctx, body.AsyncID, body.MaxBytes)
+		if err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"data": chunk.Data, "got_data_size": chunk.GotDataSize, "remaining_bytes": chunk.RemainingBytes}, http.StatusOK, nil
 	})
 }
 
