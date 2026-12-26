@@ -181,10 +181,10 @@ type CredentialProvider func(context.Context) (Credentials, error)
 type Operation string
 
 const (
-	OpGetDevice        Operation = "get_device"
-	OpListDeviceFields Operation = "list_device_fields"
-	OpListGroupRoots   Operation = "list_group_roots"
-	OpSearchDevices    Operation = "search_devices"
+	OpGetDevice        Operation = "devices.get"
+	OpListDeviceFields Operation = "devices.fields.list"
+	OpListGroupRoots   Operation = "groups.roots.list"
+	OpSearchDevices    Operation = "devices.search"
 )
 
 // Intent is a normalized, authorized request passing from the boundary to the
@@ -194,6 +194,9 @@ type Intent struct {
 	Sort             []DeviceSort
 	Filter           *DeviceFilter
 	Operation        Operation
+	Impact           Impact
+	PreviewOnly      bool
+	TargetCount      int
 	TargetGeneration string
 	RequestedGroup   *GroupRef
 	ResolvedGroupID  *int

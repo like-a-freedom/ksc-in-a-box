@@ -61,6 +61,10 @@ type Warning struct {
 // ErrClosed is returned by operations on a closed client.
 var ErrClosed = errors.New("kscapiadapter: client closed")
 
+// ErrPolicyDenied is returned by CapabilityPolicy when an operation is disabled
+// or outside the configured target generation.
+var ErrPolicyDenied = errors.New("kscapiadapter: operation denied by policy")
+
 // Error codes used across the root package. HTTP status mapping lives in
 // internal/httpapi, not here.
 const (
@@ -69,12 +73,18 @@ const (
 	ErrInvalidConfiguration  ErrorCode = "invalid_configuration"
 	ErrInvalidDeviceIdentity ErrorCode = "invalid_device_identity"
 	ErrUnsupportedField      ErrorCode = "unsupported_field"
+	ErrUnsupportedHeader     ErrorCode = "unsupported_header"
+	ErrInvalidHeader         ErrorCode = "invalid_precondition_header"
 	ErrForbidden             ErrorCode = "forbidden"
 	ErrNotFound              ErrorCode = "not_found"
+	ErrConflict              ErrorCode = "conflict"
+	ErrPreconditionFailed    ErrorCode = "precondition_failed"
+	ErrPreconditionRequired  ErrorCode = "precondition_required"
 	ErrBudgetExceeded        ErrorCode = "budget_exceeded"
 	ErrCanceled              ErrorCode = "request_canceled"
 	ErrTimeout               ErrorCode = "timeout"
 	ErrUpstreamError         ErrorCode = "upstream_error"
+	ErrOutcomeUnknown        ErrorCode = "outcome_unknown"
 	ErrUnavailable           ErrorCode = "upstream_unavailable"
 	ErrAuthentication        ErrorCode = "authentication_failed"
 	ErrMFARequired           ErrorCode = "mfa_required"
@@ -117,9 +127,15 @@ func upstreamError(message string, err error) *Error {
 }
 
 const (
-	OutcomeRejected Outcome = "rejected"
-	OutcomeFailed   Outcome = "failed"
-	OutcomePartial  Outcome = "partial"
+	OutcomeRejected           Outcome = "rejected"
+	OutcomeFailed             Outcome = "failed"
+	OutcomePartial            Outcome = "partial"
+	OutcomeSucceeded          Outcome = "succeeded"
+	OutcomeAccepted           Outcome = "accepted"
+	OutcomeInProgress         Outcome = "in_progress"
+	OutcomePartiallySucceeded Outcome = "partially_succeeded"
+	OutcomeConfirmedCancelled Outcome = "confirmed_cancelled"
+	OutcomeUnknown            Outcome = "unknown"
 )
 
 // completeRead records the public outcome only after all resource handling.
