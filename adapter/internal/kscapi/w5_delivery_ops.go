@@ -129,20 +129,6 @@ func (c *Client) GetUpdateAgentsList(ctx context.Context, budget *Budget) ([]map
 	return out, err
 }
 
-func (c *Client) GetUpdateAgentInfo(ctx context.Context, budget *Budget, hostID string) (map[string]jsontext.Value, error) {
-	req, err := BuildUaHostIDRequest(hostID)
-	if err != nil {
-		return nil, err
-	}
-	var out map[string]jsontext.Value
-	err = c.CallRaw(ctx, budget, W5MethodUaGetUpdateAgentInfo, req, func(body []byte) error {
-		var derr error
-		out, derr = DecodeUaInfoOut(body)
-		return derr
-	})
-	return out, err
-}
-
 func (c *Client) GetUpdatesInfo(ctx context.Context, budget *Budget, filter []any) ([]UpdateBundleInfo, error) {
 	var out []UpdateBundleInfo
 	err := c.CallEnvelope(ctx, budget, W5MethodUpdatesGetInfo, BuildGetUpdatesInfoRequest(filter), func(env Envelope) error {

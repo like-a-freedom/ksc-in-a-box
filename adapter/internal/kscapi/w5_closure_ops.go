@@ -802,16 +802,6 @@ func (c *Client) UpdateTrafficRestriction(ctx context.Context, budget *Budget, r
 	return c.CallAck(ctx, budget, W5MethodTrafficUpdateRestriction, req)
 }
 
-func (c *Client) ListTrafficRestrictions(ctx context.Context, budget *Budget) ([]map[string]jsontext.Value, error) {
-	var out []map[string]jsontext.Value
-	err := c.CallRaw(ctx, budget, W5MethodTrafficGetRestrictions, map[string]any{}, func(body []byte) error {
-		var derr error
-		out, derr = DecodeTrafficRestrictions(body)
-		return derr
-	})
-	return out, err
-}
-
 // --- UaControl ---
 
 func (c *Client) GetDefaultUpdateAgentRegistrationInfo(ctx context.Context, budget *Budget) (map[string]jsontext.Value, error) {
@@ -875,16 +865,6 @@ func (c *Client) GetUpdateAgentsDisplayInfoForHost(ctx context.Context, budget *
 	err = c.CallRaw(ctx, budget, W5MethodUaGetDisplayInfoForHost, req, func(body []byte) error {
 		var derr error
 		out, derr = DecodeUaDisplayInfoForHost(body)
-		return derr
-	})
-	return out, err
-}
-
-func (c *Client) ListUpdateAgentsNative(ctx context.Context, budget *Budget) ([]map[string]jsontext.Value, error) {
-	var out []map[string]jsontext.Value
-	err := c.CallRaw(ctx, budget, W5MethodUaGetUpdateAgentsList, map[string]any{}, func(body []byte) error {
-		var derr error
-		out, derr = DecodeUaList(body)
 		return derr
 	})
 	return out, err
@@ -1230,16 +1210,6 @@ func (c *Client) GetEulasIDsForVulnerabilitiesPatches2(ctx context.Context, budg
 
 // --- InvLicenseProducts ---
 
-func (c *Client) ListInvLicenseProducts(ctx context.Context, budget *Budget, params map[string]any) ([]map[string]jsontext.Value, error) {
-	var out []map[string]jsontext.Value
-	err := c.CallEnvelope(ctx, budget, W5MethodInvLicGetProducts, BuildInvLicGetProductsRequest(params), func(env Envelope) error {
-		var derr error
-		out, derr = DecodeInvLicenseProducts(env)
-		return derr
-	})
-	return out, err
-}
-
 func (c *Client) AddInvLicenseProduct(ctx context.Context, budget *Budget, data map[string]any) (int64, error) {
 	req, err := BuildInvLicProductRequest(data)
 	if err != nil {
@@ -1260,14 +1230,6 @@ func (c *Client) UpdateInvLicenseProduct(ctx context.Context, budget *Budget, id
 		return err
 	}
 	return c.CallAck(ctx, budget, W5MethodInvLicUpdateProduct, req)
-}
-
-func (c *Client) DeleteInvLicenseProduct(ctx context.Context, budget *Budget, id int64) error {
-	req, err := BuildInvLicDeleteProductRequest(id)
-	if err != nil {
-		return err
-	}
-	return c.CallAck(ctx, budget, W5MethodInvLicDeleteProduct, req)
 }
 
 func (c *Client) AddInvLicenseKey(ctx context.Context, budget *Budget, data map[string]any) (int64, error) {

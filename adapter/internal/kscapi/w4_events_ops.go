@@ -63,20 +63,6 @@ func (c *Client) DeleteIncident(ctx context.Context, budget *Budget, id int) err
 	return c.CallAck(ctx, budget, MethodHostGroupDeleteIncident, req)
 }
 
-func (c *Client) ListQueries(ctx context.Context, budget *Budget, qType QueryType) ([]QueryRecord, error) {
-	req, err := BuildQueriesByTypeRequest(qType)
-	if err != nil {
-		return nil, err
-	}
-	var out []QueryRecord
-	err = c.CallEnvelope(ctx, budget, MethodQueriesGetList, req, func(env Envelope) error {
-		var derr error
-		out, derr = DecodeQueriesListEnvelope(env)
-		return derr
-	})
-	return out, err
-}
-
 func (c *Client) GetQuery(ctx context.Context, budget *Budget, id int) (QueryRecord, error) {
 	req, err := BuildQueryByIDRequest(id)
 	if err != nil {

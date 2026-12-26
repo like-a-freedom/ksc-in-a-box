@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strings"
 	"testing"
 
 	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
@@ -34,6 +35,28 @@ func TestBusinessRoutesMatchOpenAPIOperationIDs(t *testing.T) {
 
 	if !slices.Equal(routeIDs, specIDs) {
 		t.Fatalf("businessRoutes operationIds != openapi.yaml operationIds\nroutes: %v\nspec:   %v", routeIDs, specIDs)
+	}
+}
+
+// TestPreviewRoutesHaveNoDescriptor pins the preview model: all 49
+// preview routes are descriptor-less dry-run projections of their mutating
+// sibling (descriptor resolved from the sibling's operationID at handler
+// time), and every non-preview business route must resolve to a descriptor.
+func TestPreviewRoutesHaveNoDescriptor(t *testing.T) {
+	for _, r := range businessRoutes() {
+		_, hasDesc := adapter.LookupDescriptorByOpenAPIID(r.operationID)
+		if strings.HasPrefix(r.operationID, "preview") {
+			if hasDesc {
+				t.Errorf("preview route %s unexpectedly has a descriptor", r.operationID)
+			}
+			continue
+		}
+		if r.operationID == "probe" || r.operationID == "unmatched" {
+			continue
+		}
+		if !hasDesc {
+			t.Errorf("route %s (%s) has no descriptor", r.method+" "+r.path, r.operationID)
+		}
 	}
 }
 
