@@ -190,7 +190,7 @@ Session, iterator, async action and secret protection used by every phase.
 
 ## Direct Network Agent (Nag*)
 
-Excluded by the [identity decision](integration-concept.md#resource-identity-and-authority). Requires a separate capability.
+Excluded by the [identity decision](integration-concept.md#resource-identity-and-authority). Requires a separate capability. `NagRdu` (remote diagnostics) is [deferred](contract-decisions.md#d8-excluded-areas) as a candidate disabled-by-default capability after W7.
 
 | Class | Disposition | Phase | R | C | Methods |
 | --- | --- | --- | --- | --- | --- |

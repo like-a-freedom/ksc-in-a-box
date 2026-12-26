@@ -2,7 +2,7 @@
 
 25 December 2026 · Draft for discussion · Extends the [integration concept](integration-concept.md) · [Native coverage map](native-coverage.md)
 
-The [implemented profile](public-api.md) reads roots, field metadata and devices. This draft defines how the adapter grows into a contract that reaches every administrator outcome of the KSC 17 Open API, including changes. It applies the agreed [mutation rules](integration-concept.md#mutation-safety-and-reconciliation), [outcome rules](integration-concept.md#failures-and-observable-outcomes) and [long-running work rules](integration-concept.md#long-running-work-and-cancellation). Nothing here is implemented or verified live. Section 9 lists the decisions still open.
+The [implemented profile](public-api.md) reads roots, field metadata and devices. This draft defines how the adapter grows into a contract that reaches every administrator outcome of the KSC 17 Open API, including changes. It applies the agreed [mutation rules](integration-concept.md#mutation-safety-and-reconciliation), [outcome rules](integration-concept.md#failures-and-observable-outcomes) and [long-running work rules](integration-concept.md#long-running-work-and-cancellation). Nothing here is implemented or verified live. The [decision record](contract-decisions.md) explains each choice.
 
 ## 1. What "full" means
 
@@ -69,7 +69,7 @@ sequenceDiagram
         A->>K: Read current state and revision
         A-->>C: Current, proposed, blast radius, risks, revision
     end
-    C->>A: POST … (change, optional expected_revision)
+    C->>A: POST … (change, optional If-Match)
     A->>A: Check operator switches, scope, input
     A->>K: Recheck revision, then dispatch
     A->>K: Reread where the guarantee allows
@@ -82,13 +82,13 @@ Preview is optional and side-effect free. It returns the resolved targets, curre
 
 ### Precondition
 
-The consumer may pass `expected_revision` from an earlier read or preview. Execution aborts with `409 conflict` if the object changed.
+Every changeable object returns an `ETag` header and an `etag` field. The consumer may send it back in `If-Match` (RFC 9110). Execution aborts with `412 Precondition Failed` before any KSC call if the object changed. Bulk writes carry a per-target `etag` in the body. The operator can make the check mandatory per impact class, and a missing header then returns `428 Precondition Required`.
 
 - `native_revision`: use a native revision where one exists. Policies carry `KLEXTAUD_OBJ_REVISION` (via `ExtAud.GetRevision`), and task revisions are available through `GroupTaskControlApi.GetTaskByRevision`.
-- `fingerprint`: where KSC has no revision, the adapter returns a hash of the fields the change touches as the revision and rechecks it immediately before dispatch. The residual race window is disclosed as `race: possible`.
+- `fingerprint`: where KSC has no revision, the adapter returns a hash of the fields the change touches as the etag and rechecks it immediately before dispatch. The residual race window is disclosed as `race: possible`.
 - `none`: only for operations whose outcome does not depend on prior state, such as a Wake-on-LAN send.
 
-Without `expected_revision` the change applies to the current state, as KSC itself would. The descriptor and preview still disclose the risk.
+Without `If-Match` the change applies to the current state, as KSC itself would. The descriptor and preview still disclose the risk.
 
 ### Operator switches
 
@@ -96,7 +96,7 @@ The operator who runs the adapter enables operation groups in configuration, for
 
 ### Execute and reconcile
 
-Execution checks the switches, scope, input and precondition, then dispatches. When a response is lost after dispatch, the outcome is `unknown` and the response tells the caller how to reconcile, usually by reading the resource or the task run. The adapter never resubmits a write on its own.
+Execution checks the switches, scope, input and precondition, then dispatches. When a response is lost after dispatch, the outcome is `unknown` and the response tells the caller how to reconcile, usually by reading the resource or the task run. The adapter never resubmits a write on its own. It does not offer `Idempotency-Key` replay, because that needs a persistent result store, and rejects the header with `400` so no caller believes it is protected.
 
 ## 5. Write outcomes
 
@@ -121,7 +121,7 @@ One envelope for every change, alongside the existing problem responses for reje
 - `outcome` uses the agreed values: `succeeded`, `accepted`, `in_progress`, `partially_succeeded`, `failed`, `confirmed_cancelled`, `unknown`. Rejection before dispatch stays a `4xx` problem with no envelope.
 - `guarantee` reports what was demonstrated, not what was intended. `accepted` means KSC returned success. `persisted` means a read after the write saw the new state. `verified` means the full touched state, including untouched siblings, matched the plan. `applied` means endpoint application was confirmed, for example through task run statuses. Only task runs and selected device operations can reach `applied`.
 - `targets` appears for bulk operations. Native bulk calls that return `void` or only failed IDs (`MoveHostsToGroup`, `RemoveHosts`, `UpdateHostsMultiple`) are either split into bounded per-target calls or reported per target as `unknown` with a reconciliation hint.
-- HTTP status: `200` for a final outcome including partial, `202` for `accepted` or `in_progress` with `result_ref`, `403` for a disabled operation, `409` for a failed precondition.
+- HTTP status: `200` for a final outcome including partial, `202` for `accepted` or `in_progress` with `result_ref`, `400` for an `Idempotency-Key` header, `403` for a disabled operation, `409` for a state conflict such as a non-empty group, `412` for a stale `If-Match`, `428` for a missing mandatory `If-Match`.
 
 ## 6. Long-running work
 
@@ -131,9 +131,9 @@ The concept forbids a job queue or persistent execution store in the adapter. Na
 | --- | --- | --- |
 | Bounded | `UpdateGroup`, `AddTag`, `SetTaskStartEvent` | Final outcome in the response |
 | KSC task | `Tasks.RunTask`, tasks created by `AddTask` | Return `tsk_` and, where KSC can identify it, a run reference. Status is read through `GET /v1/tasks/{ref}/runs/…` and per-device statuses through the host status iterator. Cancellation is `POST …/cancel` and reports a confirmed result only after observation |
-| Async action | `ReportManager.ExecuteReportAsync`, `PackagesApi.RecordNewPackageAsync`, `CreateExecutablePkgAsync`, `HostGroup.FindHostsAsync`, `VapmControlApi.DownloadPatchAsync`, `SsContents.Ss_ApplyAsync` | Native action state is bound to the originating connection and is consumed by the final poll. The adapter polls within the HTTP invocation up to its deadline. If the deadline passes, it attempts the native cancel, reports `unknown` or `confirmed_cancelled`, and states how to reconcile by reading the resulting resource |
+| Async action | `ReportManager.ExecuteReportAsync`, `PackagesApi.RecordNewPackageAsync`, `CreateExecutablePkgAsync`, `HostGroup.FindHostsAsync`, `VapmControlApi.DownloadPatchAsync`, `SsContents.Ss_ApplyAsync` | Native action state is bound to the originating connection and is consumed by the final poll. The adapter polls within the HTTP invocation up to its deadline. The caller may set the wait with `Prefer: wait=<seconds>`, capped by the descriptor maximum and an operator ceiling that defaults to 120 seconds. If the deadline passes, it attempts the native cancel, reports `unknown` or `confirmed_cancelled`, and states how to reconcile by reading the resulting resource |
 
-Async actions that routinely outlast an HTTP deadline (package recording, distributive download, report generation on large fleets) remain the main gap. Section 9 covers the options.
+Work that routinely outlasts the ceiling goes through KSC's own task mechanism where KSC has a matching task type, and returns `202 Accepted` with `Location` and `Retry-After`. KSC is the job store, so status survives adapter restarts and works across instances. Resources with their own status, such as packages being recorded, may return `202` with `Location` of the resource only after a live check shows the work continues once the adapter stops polling. The adapter keeps no table of running actions. See [D3](contract-decisions.md#d3-long-running-work).
 
 ## 7. Settings and policy edits
 
@@ -173,28 +173,28 @@ Phases are ordered by administrator value and by how far each phase reuses earli
 
 W6 changes who can act, so its operations are `destructive` or `update` with `blast_radius: server` and stay disabled by default. W7 includes server-wide settings with `blast_radius: server`. Mobile management (`UserDevicesApi`) is a large surface that most standalone labs cannot exercise. It sits last until a lab can verify it.
 
-## 9. Decisions to make together
+## 9. Decisions
 
-Resolved:
+All decisions are resolved. The [decision record](contract-decisions.md) gives sources and reasoning.
 
-1. **Approval.** Not an adapter responsibility. The agent or its host decides whether to ask a person. The adapter supplies descriptors, optional preview, revision checks, honest outcomes and operator switches (25 December 2026).
-
-Open, each with a proposed default:
-
-2. **Precondition when there is no native revision.** Proposed: offer `fingerprint` for every operation and let the consumer decide whether to pass it.
-3. **Long async actions.** Options: (a) hold the HTTP call up to a longer per-operation deadline, (b) return `202` and let the consumer reconcile through the resource, (c) add a minimal in-process action table that dies with the process. Proposed: (a) plus (b). (c) contradicts the concept and needs a new decision record.
-4. **Identity for writes.** The read profile uses one KSC account per target. Options: one shared least-privilege service account with adapter-side audit, or separate KSC accounts per consumer. Proposed: one account per adapter instance. Separate instances give separate accounts and audit trails.
-5. **Settings editing depth.** Typed paths for known products only, or generic paths for any product with type discovery from stored values. Proposed: generic paths with type checks against existing values, and refusal for absent paths until product schemas are catalogued.
-6. **Route style for actions.** Subpath actions (`/tasks/{ref}/run`) or colon actions (`/tasks/{ref}:run`). Proposed: subpaths, matching the existing `/devices/search`.
-7. **Excluded areas.** Confirm that `Nag*` remote diagnostics, remote screen, cloud and MSP features, and console plumbing stay out. Remote diagnostics (`NagRdu`) is the most likely candidate to bring back as a separate capability.
-8. **Phase order.** Confirm W1 to W7, or move a specific domain, for example tasks before groups, earlier.
+| # | Topic | Decision |
+| --- | --- | --- |
+| D1 | Approval | Left to the consumer. The adapter supplies facts and switches |
+| D2 | Concurrency | `ETag` and optional `If-Match`, `412` on mismatch, operator can require it (`428`) |
+| D3 | Long work | Wait inside the request up to a capped deadline. Beyond that only KSC tasks or self-tracking resources, with `202` and `Location`. No in-process action table |
+| D4 | Replay | No `Idempotency-Key`. The header is rejected |
+| D5 | Identity | One least-privilege KSC account per instance plus an adapter audit record per write |
+| D6 | Settings | Generic JSON Pointer paths, type-checked against stored values. Merge Patch for flat objects |
+| D7 | Routes | Subpath actions and `/preview` |
+| D8 | Exclusions | Kept. `NagRdu` deferred, not excluded |
+| D9 | Phases | W0 to W7 unchanged |
 
 ## 10. Exposure gate per operation
 
 An operation is exposed only when all of these hold for the build in the lab:
 
 - A complete descriptor with `observed` evidence for replay, precondition and guarantee.
-- Unit tests for preview, revision conflict, lost reply after dispatch and a disabled operation.
+- Unit tests for preview, `If-Match` mismatch, missing mandatory precondition, `Idempotency-Key` rejection, a `Prefer: wait` above the ceiling, deadline cancel, lost reply after dispatch and a disabled operation.
 - A live lab check that records the native calls, the observed result, the reread and the cleanup, following the [validation strategy](validation-strategy.md).
 - For bulk and destructive operations, a live check of per-target outcomes and of the state-dependent split, for example `RemoveHosts` on managed and unassigned devices.
 - An OpenAPI entry generated from the descriptor and a consumer contract test that compares Go and HTTP results.
