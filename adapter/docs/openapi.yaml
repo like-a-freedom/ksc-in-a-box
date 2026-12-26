@@ -947,6 +947,284 @@ paths:
       summary: Preview deleting a report
       parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
       responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/packages:
+    get:
+      operationId: listPackages
+      summary: List installation packages
+      responses: {'200': {description: Packages}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/packages/v2:
+    get:
+      operationId: listPackages2
+      summary: List installation packages (v2)
+      responses: {'200': {description: Packages}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/packages/executables:
+    get:
+      operationId: listExecutablePackages
+      summary: List standalone executable packages
+      responses: {'200': {description: Executable packages}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/packages/executables/{ref}:
+    delete:
+      operationId: deleteExecutablePackage
+      summary: Delete a standalone executable package
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/packages/executables/{ref}/preview:
+    delete:
+      operationId: previewDeleteExecutablePackage
+      summary: Preview deleting a standalone executable package
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/packages/{ref}:
+    get:
+      operationId: getPackageInfo
+      summary: Get installation package details
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Package}, default: {$ref: '#/components/responses/Failure'}}
+    delete:
+      operationId: deletePackage
+      summary: Delete an installation package
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/packages/{ref}/preview:
+    delete:
+      operationId: previewDeletePackage
+      summary: Preview deleting an installation package
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/traffic/restrictions:
+    get:
+      operationId: listTrafficRestrictions
+      summary: List traffic restrictions
+      responses: {'200': {description: Traffic restrictions}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/traffic/restrictions/{id}:
+    delete:
+      operationId: deleteTrafficRestriction
+      summary: Delete a traffic restriction
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/traffic/restrictions/{id}/preview:
+    delete:
+      operationId: previewDeleteTrafficRestriction
+      summary: Preview deleting a traffic restriction
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/update-agents:
+    get:
+      operationId: listUpdateAgents
+      summary: List distribution points and update agents
+      responses: {'200': {description: Update agents}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/update-agents/auto-assign:
+    get:
+      operationId: getUpdateAgentsAutoAssign
+      summary: Get automatic update agent assignment flag
+      responses: {'200': {description: Setting}, default: {$ref: '#/components/responses/Failure'}}
+    put:
+      operationId: setUpdateAgentsAutoAssign
+      summary: Set automatic update agent assignment flag
+      responses: {'200': {description: Updated}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/update-agents/auto-assign/preview:
+    put:
+      operationId: previewSetUpdateAgentsAutoAssign
+      summary: Preview setting automatic update agent assignment flag
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/updates:
+    get:
+      operationId: getUpdatesInfo
+      summary: Get downloaded updates info
+      responses: {'200': {description: Updates}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/updates/available:
+    get:
+      operationId: getAvailableUpdatesInfo
+      summary: Get available updates info
+      responses: {'200': {description: Updates}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/vapm/base-ready:
+    get:
+      operationId: getVapmBaseReady
+      summary: Check VAPM database readiness
+      responses: {'200': {description: Readiness}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/vapm/attributes-version:
+    get:
+      operationId: getVapmAttributesVersion
+      summary: Get VAPM attributes set version
+      responses: {'200': {description: Version}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/licenses/products:
+    get:
+      operationId: listLicenseProducts
+      summary: List inventory license products
+      responses: {'200': {description: Products}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/licenses/products/{ref}:
+    delete:
+      operationId: deleteLicenseProduct
+      summary: Delete an inventory license product
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/licenses/products/{ref}/preview:
+    delete:
+      operationId: previewDeleteLicenseProduct
+      summary: Preview deleting an inventory license product
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/licenses/limited-mode:
+    get:
+      operationId: getLicenseLimitedMode
+      summary: Check license limited mode
+      responses: {'200': {description: Status}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/licenses/total-count:
+    get:
+      operationId: getTotalLicenseCount
+      summary: Get total license count
+      responses: {'200': {description: Count}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/licenses/free-count:
+    get:
+      operationId: getFreeLicenseCount
+      summary: Get free license count
+      responses: {'200': {description: Count}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/licenses/usage:
+    get:
+      operationId: getLicenseUsage
+      summary: Get license usage statistics by serial
+      responses: {'200': {description: Usage}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/access/users:
+    get:
+      operationId: listUsers
+      summary: List KSC users
+      responses: {'200': {description: Users}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/access/users/{ref}:
+    delete:
+      operationId: deleteUser
+      summary: Delete a KSC user
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/access/users/{ref}/preview:
+    delete:
+      operationId: previewDeleteUser
+      summary: Preview deleting a KSC user
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/access/security-groups/{ref}:
+    delete:
+      operationId: deleteSecurityGroup
+      summary: Delete a security group
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/access/security-groups/{ref}/preview:
+    delete:
+      operationId: previewDeleteSecurityGroup
+      summary: Preview deleting a security group
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/access/current-user:
+    get:
+      operationId: getCurrentUser
+      summary: Get current KSC user identity
+      responses: {'200': {description: User}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/access/current-user/details:
+    get:
+      operationId: getCurrentUserDetails
+      summary: Get current KSC user details
+      responses: {'200': {description: User details}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/access/current-user/trustee-id:
+    get:
+      operationId: getCurrentUserTrusteeId
+      summary: Get current KSC user trustee ID
+      responses: {'200': {description: Trustee ID}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/access/current-user/password-expiring:
+    get:
+      operationId: getCurrentUserPasswordExpiring
+      summary: Check whether current user password is expiring
+      responses: {'200': {description: Expiration flag}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/access/roles/{ref}:
+    get:
+      operationId: getRole
+      summary: Get role details
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Role}, default: {$ref: '#/components/responses/Failure'}}
+    delete:
+      operationId: deleteRole
+      summary: Delete a role
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/access/roles/{ref}/preview:
+    delete:
+      operationId: previewDeleteRole
+      summary: Preview deleting a role
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/access/acl:
+    get:
+      operationId: getObjectAcl
+      summary: Get object ACL
+      responses: {'200': {description: ACL}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/access/func-areas:
+    get:
+      operationId: listAccessibleFuncAreas
+      summary: List accessible functional areas
+      responses: {'200': {description: Functional areas}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/access/totp/required-all:
+    get:
+      operationId: getTotpRequiredForAll
+      summary: Get global TOTP requirement
+      responses: {'200': {description: Setting}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/access/totp/settings:
+    get:
+      operationId: getTotpGlobalSettings
+      summary: Get global TOTP settings
+      responses: {'200': {description: Settings}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/access/totp/can-configure:
+    get:
+      operationId: getCanConfigure2Fa
+      summary: Check whether current operator can configure 2FA
+      responses: {'200': {description: Capability}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/topology/servers:
+    get:
+      operationId: listChildServers
+      summary: List child Administration Servers
+      responses: {'200': {description: Servers}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/topology/servers/{ref}:
+    get:
+      operationId: getServerInfo
+      summary: Get Administration Server details
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Server}, default: {$ref: '#/components/responses/Failure'}}
+    delete:
+      operationId: deleteServer
+      summary: Delete a child Administration Server
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/topology/servers/{ref}/preview:
+    delete:
+      operationId: previewDeleteServer
+      summary: Preview deleting a child Administration Server
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/topology/vservers:
+    get:
+      operationId: listVServers
+      summary: List virtual servers
+      responses: {'200': {description: Virtual servers}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/topology/vservers/{ref}:
+    get:
+      operationId: getVServerInfo
+      summary: Get virtual server details
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Virtual server}, default: {$ref: '#/components/responses/Failure'}}
+    delete:
+      operationId: deleteVServer
+      summary: Delete a virtual server
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/topology/vservers/{ref}/preview:
+    delete:
+      operationId: previewDeleteVServer
+      summary: Preview deleting a virtual server
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Preview}, default: {$ref: '#/components/responses/Failure'}}
+  /v1/topology/vservers/{ref}/stats:
+    get:
+      operationId: getVServerStats
+      summary: Get virtual server statistics
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Statistics}, default: {$ref: '#/components/responses/Failure'}}
 components:
   securitySchemes:
     OperatorToken:
