@@ -17,7 +17,7 @@ func w3ClosureRoutes() []route {
 		{method: http.MethodPatch, path: "/v1/policies/{ref}", operationID: "updatePolicy", serve: (*Handler).servePolicyUpdate},
 		{method: http.MethodPost, path: "/v1/policies/{ref}/copy-move", operationID: "copyOrMovePolicy", serve: (*Handler).servePolicyCopyOrMove},
 		{method: http.MethodPatch, path: "/v1/policies/outbreak", operationID: "setOutbreakPolicies", serve: (*Handler).servePolicySetOutbreak},
-		{method: http.MethodGet, path: "/v1/policies/{ref}/contents", operationID: "getPolicyContents", serve: (*Handler).servePolicyContentsGet},
+		{method: http.MethodGet, path: "/v1/policies/{ref}/contents", operationID: "getPolicyContents", acceptsQuery: true, serve: (*Handler).servePolicyContentsGet},
 		{method: http.MethodPost, path: "/v1/policies/{ref}/revert", operationID: "revertPolicy", serve: (*Handler).servePolicyRevert},
 		{method: http.MethodPost, path: "/v1/policies/import", operationID: "importPolicy", serve: (*Handler).servePolicyImport},
 		{method: http.MethodGet, path: "/v1/policies/{ref}/export-uri", operationID: "exportPolicyUri", serve: (*Handler).servePolicyExportURI},
@@ -120,10 +120,10 @@ func (h *Handler) servePolicyUpdate(w *responseWriter, r *http.Request, requestI
 }
 
 type policyCopyBody struct {
-	NewGroupRef   string  `json:"new_group_ref"`
-	DeleteOrigin  bool    `json:"delete_origin,omitempty"`
-	DisplayName   *string `json:"display_name,omitempty"`
-	Active        *bool   `json:"active,omitempty"`
+	NewGroupRef  string  `json:"new_group_ref"`
+	DeleteOrigin bool    `json:"delete_origin,omitempty"`
+	DisplayName  *string `json:"display_name,omitempty"`
+	Active       *bool   `json:"active,omitempty"`
 }
 
 func (h *Handler) servePolicyCopyOrMove(w *responseWriter, r *http.Request, requestID string) {
@@ -338,7 +338,7 @@ func (h *Handler) servePolicyProfileGet(w *responseWriter, r *http.Request, requ
 }
 
 type profileCreateBody struct {
-	Name string         `json:"name"`
+	Name  string         `json:"name"`
 	Attrs map[string]any `json:"attrs,omitempty"`
 }
 
@@ -505,9 +505,9 @@ func (h *Handler) servePolicyProfileImport(w *responseWriter, r *http.Request, r
 // --- ExtAud ---
 
 type extAudQuery struct {
-	ObjectID int64 `json:"object_id"`
-	ObjectType int `json:"object_type"`
-	Revision int64 `json:"revision"`
+	ObjectID   int64 `json:"object_id"`
+	ObjectType int   `json:"object_type"`
+	Revision   int64 `json:"revision"`
 }
 
 func extAudFromQuery(r *http.Request) (int64, adapter.ExtAudObjectType, int64, bool) {

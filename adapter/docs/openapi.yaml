@@ -1159,6 +1159,18 @@ paths:
       summary: Delete an incident
       parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
       responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+    patch:
+      operationId: updateIncident
+      summary: Update an incident
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update an incident}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/incidents/{ref}/preview:
     delete:
       operationId: previewDeleteIncident
@@ -1176,6 +1188,18 @@ paths:
       summary: Delete a stored query
       parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
       responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+    patch:
+      operationId: updateQuery
+      summary: Update a stored query
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update a stored query}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/queries/{ref}/preview:
     delete:
       operationId: previewDeleteQuery
@@ -1208,6 +1232,18 @@ paths:
       summary: Delete a report
       parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
       responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+    patch:
+      operationId: updateReport
+      summary: Update a report
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update a report}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/reports/{ref}/preview:
     delete:
       operationId: previewDeleteReport
@@ -2424,6 +2460,422 @@ paths:
             schema: {type: object, additionalProperties: true}
       responses:
         '200': {description: Final-delete ExtAud objects}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/events/notifications/settings:
+    patch:
+      operationId: setNotificationSettings
+      summary: Set notification settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Set notification settings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/events/notifications/test:
+    post:
+      operationId: testNotification
+      summary: Send a test notification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Send a test notification}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/events/notifications/limits:
+    patch:
+      operationId: setNotificationLimits
+      summary: Set notification limits
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Set notification limits}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/events/processing:
+    post:
+      operationId: createEventProcessing
+      summary: Create event processing iterator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Create event processing iterator}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/events/processing2:
+    post:
+      operationId: createEventProcessing2
+      summary: Create event processing iterator with filter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Create event processing iterator with filter}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/events/processing/for-host:
+    post:
+      operationId: createEventProcessingForHost
+      summary: Create event processing for host
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Create event processing for host}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/events/processing2/for-host:
+    post:
+      operationId: createEventProcessingForHost2
+      summary: Create event processing for host with filter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Create event processing for host with filter}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/events/killchain:
+    get:
+      operationId: getKillChainByIds
+      summary: Read kill chain by IDs
+      responses:
+        '200': {description: Read kill chain by IDs}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/events/killchain2:
+    get:
+      operationId: getKillChainByIds2
+      summary: Read kill chain by IDs v2
+      responses:
+        '200': {description: Read kill chain by IDs v2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/events/siem/settings:
+    patch:
+      operationId: setSiemSettings
+      summary: Set SIEM export settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Set SIEM export settings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/events/siem/test:
+    post:
+      operationId: testSiemSettings
+      summary: Test SIEM export settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Test SIEM export settings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/events/sms/allowed:
+    patch:
+      operationId: allowSmsSenders
+      summary: Allow SMS senders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Allow SMS senders}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/events/spam/remove:
+    post:
+      operationId: removeSpamEvents
+      summary: Remove spam events
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Remove spam events}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/events/spam/exclusion:
+    post:
+      operationId: addSpamExclusion
+      summary: Add spam exclusion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Add spam exclusion}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: removeSpamExclusion
+      summary: Remove spam exclusion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Remove spam exclusion}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/incidents:
+    get:
+      operationId: findIncidents
+      summary: Find incidents
+      responses:
+        '200': {description: Find incidents}
+        default: {$ref: '#/components/responses/Failure'}
+    post:
+      operationId: createIncident
+      summary: Create an incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Create an incident}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/queries/ids:
+    get:
+      operationId: listQueryIds
+      summary: List stored query IDs
+      responses:
+        '200': {description: List stored query IDs}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/queries/by-type:
+    get:
+      operationId: listQueriesByType
+      summary: List stored queries by type
+      responses:
+        '200': {description: List stored queries by type}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/queries:
+    post:
+      operationId: createQuery
+      summary: Create a stored query
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Create a stored query}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/queries/{ref}/export:
+    get:
+      operationId: exportQuery
+      summary: Export a stored query
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Export a stored query}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/queries/import:
+    post:
+      operationId: importQuery
+      summary: Import a stored query
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Import a stored query}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/types/{ref}:
+    get:
+      operationId: getReportTypeDetailedInfo
+      summary: Read detailed report type info
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read detailed report type info}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/default-info:
+    get:
+      operationId: getDefaultReportInfo
+      summary: Read default report info
+      responses:
+        '200': {description: Read default report info}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports:
+    post:
+      operationId: createReport
+      summary: Create a report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Create a report}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/{ref}/execute:
+    post:
+      operationId: executeReportAsync
+      summary: Execute a report asynchronously
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '202': {description: Execute a report asynchronously}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/execute/{ref}/data:
+    get:
+      operationId: getReportAsyncData
+      summary: Read async report data chunk
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read async report data chunk}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/execute/cancel:
+    post:
+      operationId: cancelReportAsync
+      summary: Cancel async report execution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Cancel async report execution}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/chart:
+    post:
+      operationId: createReportChartPng
+      summary: Create report chart PNG
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Create report chart PNG}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/ids:
+    get:
+      operationId: listReportIds
+      summary: List report IDs
+      responses:
+        '200': {description: List report IDs}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/{ref}/common:
+    get:
+      operationId: getReportCommonData
+      summary: Read report common data
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read report common data}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/{ref}/constant-output:
+    get:
+      operationId: getReportConstantOutput
+      summary: Read constant report output
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read constant report output}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/statistics/request:
+    post:
+      operationId: requestReportStatisticsData
+      summary: Request report statistics data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '202': {description: Request report statistics data}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/statistics/cancel:
+    post:
+      operationId: cancelReportStatisticsRequest
+      summary: Cancel report statistics request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Cancel report statistics request}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/statistics/{ref}:
+    get:
+      operationId: getReportStatisticsData
+      summary: Read report statistics data
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read report statistics data}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/statistics/collect:
+    post:
+      operationId: collectReportStatisticsAsync
+      summary: Collect report statistics asynchronously
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '202': {description: Collect report statistics asynchronously}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/statistics/collect/cancel:
+    post:
+      operationId: cancelCollectReportStatistics
+      summary: Cancel statistics collection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Cancel statistics collection}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/{ref}/filter-settings:
+    get:
+      operationId: getReportFilterSettings
+      summary: Read report filter settings
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read report filter settings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/execute/cancel-waiting:
+    post:
+      operationId: cancelReportWaitingForSlaves
+      summary: Cancel waiting for slave servers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Cancel waiting for slave servers}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/statistics/reset:
+    post:
+      operationId: resetReportStatisticsData
+      summary: Reset report statistics data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Reset report statistics data}
         default: {$ref: '#/components/responses/Failure'}
 components:
   securitySchemes:
