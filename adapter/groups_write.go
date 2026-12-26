@@ -55,7 +55,7 @@ func (c *Client) buildGroupView(det kscapi.GroupDetails) (GroupView, error) {
 		ChildHostCount:  det.ChildHostCount,
 		CreatedAt:       det.CreationDate,
 		UpdatedAt:       det.LastUpdate,
-		ETag:            string(etag),
+		ETag:            etag.HeaderValue(),
 	}
 	if det.ParentID >= 0 {
 		parentRef, pErr := encodeGroupChildRef(c.key, c.generation, det.ParentID)
@@ -318,7 +318,7 @@ func (g *Groups) Update(ctx context.Context, ref GroupRef, input UpdateGroupInpu
 	if err != nil {
 		return WriteOutcome[GroupView]{}, apiError(ErrInternalError, "could not compute group ETag", err)
 	}
-	if opts.IfMatch != "" && opts.IfMatch != currentETag {
+	if !opts.IfMatch.IsZero() && !opts.IfMatch.Equal(currentETag) {
 		return WriteOutcome[GroupView]{}, apiError(ErrPreconditionFailed, "group state changed since last read", nil)
 	}
 	if err := c.native.UpdateGroup(opCtx, budget, trace.ID, groupID, input.Name); err != nil {
@@ -409,7 +409,7 @@ func (g *Groups) Delete(ctx context.Context, ref GroupRef, opts WriteOptions) (o
 		if err != nil {
 			return apiError(ErrInternalError, "could not compute group ETag", err)
 		}
-		if opts.IfMatch != "" && opts.IfMatch != currentETag {
+		if !opts.IfMatch.IsZero() && !opts.IfMatch.Equal(currentETag) {
 			return apiError(ErrPreconditionFailed, "group state changed since last read", nil)
 		}
 		actionGUID, sessionID, err = c.native.StartRemoveGroup(opCtx, budget, trace.ID, childID)

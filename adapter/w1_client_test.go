@@ -208,7 +208,11 @@ func TestW1ClientDefaultReadOnlyAndAsyncGateIsolation(t *testing.T) {
 	}
 
 	// Stale ETag must return ErrPreconditionFailed.
-	if _, err := rwClient.Groups().Update(context.Background(), created.Resource.Ref, UpdateGroupInput{Name: "Beta"}, WriteOptions{IfMatch: ETag(`"fp1:stale"`)}); err == nil {
+	staleTag, err := GroupFingerprintETag(0, "Stale")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rwClient.Groups().Update(context.Background(), created.Resource.Ref, UpdateGroupInput{Name: "Beta"}, WriteOptions{IfMatch: staleTag}); err == nil {
 		t.Fatal("expected stale If-Match rejection")
 	} else {
 		var apiErr *Error
@@ -217,15 +221,23 @@ func TestW1ClientDefaultReadOnlyAndAsyncGateIsolation(t *testing.T) {
 		}
 	}
 
-	updated, err := rwClient.Groups().Update(context.Background(), created.Resource.Ref, UpdateGroupInput{Name: "Beta"}, WriteOptions{IfMatch: ETag(created.ETag)})
+	createdTag, err := ParseStrongETag(created.ETag)
+	if err != nil {
+		t.Fatalf("ParseStrongETag(created): %v", err)
+	}
+	updated, err := rwClient.Groups().Update(context.Background(), created.Resource.Ref, UpdateGroupInput{Name: "Beta"}, WriteOptions{IfMatch: createdTag})
 	if err != nil || updated.Resource == nil || updated.Resource.Name != "Beta" {
 		t.Fatalf("Update failed: %+v err=%v", updated, err)
 	}
 
 	// Run Delete on asyncGate while calling Roots on ordinary gate concurrently.
+	updatedTag, err := ParseStrongETag(updated.ETag)
+	if err != nil {
+		t.Fatalf("ParseStrongETag(updated): %v", err)
+	}
 	delErrCh := make(chan error, 1)
 	go func() {
-		_, err := rwClient.Groups().Delete(context.Background(), updated.Resource.Ref, WriteOptions{IfMatch: ETag(updated.ETag), MaxWait: 5 * time.Second})
+		_, err := rwClient.Groups().Delete(context.Background(), updated.Resource.Ref, WriteOptions{IfMatch: updatedTag, MaxWait: 5 * time.Second})
 		delErrCh <- err
 	}()
 	for started.Load() == 0 {

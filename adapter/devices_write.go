@@ -48,13 +48,19 @@ func (d *Devices) Update(ctx context.Context, ref DeviceRef, input DeviceUpdateI
 	if err != nil {
 		return WriteOutcome[Device]{}, upstreamError("could not read device before update", err)
 	}
-	currentGroup, _ := before.GroupID()
-	currentDN, _ := before.DisplayName()
+	currentGroup := 0
+	if before.GroupID != nil {
+		currentGroup = *before.GroupID
+	}
+	currentDN := ""
+	if before.DisplayName != nil {
+		currentDN = *before.DisplayName
+	}
 	currentETag, err := DeviceFingerprintETag(currentGroup, currentDN)
 	if err != nil {
 		return WriteOutcome[Device]{}, apiError(ErrInternalError, "could not compute device ETag", err)
 	}
-	if opts.IfMatch != "" && opts.IfMatch != currentETag {
+	if !opts.IfMatch.IsZero() && !opts.IfMatch.Equal(currentETag) {
 		return WriteOutcome[Device]{}, apiError(ErrPreconditionFailed, "device state changed since last read", nil)
 	}
 	info := map[string]any{"KLHST_WKS_DN": input.DisplayName}
@@ -66,7 +72,7 @@ func (d *Devices) Update(ctx context.Context, ref DeviceRef, input DeviceUpdateI
 		Operation: OpUpdateDevice,
 		Outcome:   OutcomeSucceeded,
 		Guarantee: GuaranteePersisted,
-		ETag:      string(newETag),
+		ETag:      newETag.HeaderValue(),
 	}, nil
 }
 
@@ -121,13 +127,19 @@ func (d *Devices) Move(ctx context.Context, input MoveDevicesInput) (out BulkWri
 			if err != nil {
 				return BulkWriteOutcome{}, upstreamError("could not verify device before move", err)
 			}
-			gid, _ := info.GroupID()
-			dn, _ := info.DisplayName()
+			gid := 0
+			if info.GroupID != nil {
+				gid = *info.GroupID
+			}
+			dn := ""
+			if info.DisplayName != nil {
+				dn = *info.DisplayName
+			}
 			actual, err := DeviceFingerprintETag(gid, dn)
 			if err != nil {
 				return BulkWriteOutcome{}, apiError(ErrInternalError, "could not compute device ETag", err)
 			}
-			if string(actual) != expected {
+			if actual.HeaderValue() != expected {
 				return BulkWriteOutcome{}, apiError(ErrPreconditionFailed, "device state changed before bulk move", nil)
 			}
 		}
@@ -194,13 +206,20 @@ func (d *Devices) Delete(ctx context.Context, ref DeviceRef, opts WriteOptions) 
 	if err != nil {
 		return WriteOutcome[Device]{}, upstreamError("could not read device before delete", err)
 	}
-	gid, hasGroup := info.GroupID()
-	dn, _ := info.DisplayName()
+	hasGroup := info.GroupID != nil
+	gid := 0
+	if hasGroup {
+		gid = *info.GroupID
+	}
+	dn := ""
+	if info.DisplayName != nil {
+		dn = *info.DisplayName
+	}
 	currentETag, err := DeviceFingerprintETag(gid, dn)
 	if err != nil {
 		return WriteOutcome[Device]{}, apiError(ErrInternalError, "could not compute device ETag", err)
 	}
-	if opts.IfMatch != "" && opts.IfMatch != currentETag {
+	if !opts.IfMatch.IsZero() && !opts.IfMatch.Equal(currentETag) {
 		return WriteOutcome[Device]{}, apiError(ErrPreconditionFailed, "device state changed since last read", nil)
 	}
 	if !hasGroup || gid != unassignedID {
