@@ -24,6 +24,8 @@ type Config struct {
 	Credentials      CredentialProvider
 	TOTP             func(context.Context) (string, error)
 	Authorize        Authorizer
+	AuditSink        AuditSink
+	AsyncMaxInFlight int
 	Limits           Limits
 	Clock            func() time.Time
 }
@@ -34,13 +36,17 @@ type Client struct {
 	key        ReferenceKey
 	limits     Limits
 	policy     Authorizer
+	auditSink  AuditSink
 	native     *kscapi.Client
 	gate       chan struct{}
+	asyncGate  chan struct{}
 	closed     chan struct{}
 	closeDone  chan struct{}
-	mu         sync.Mutex
-	active     context.CancelFunc
-	closeErr   error
+	mu           sync.Mutex
+	active       context.CancelFunc
+	asyncNextID  uint64
+	asyncCancels map[uint64]context.CancelFunc
+	closeErr     error
 }
 
 // fmt cannot call ReferenceKey.String through an unexported field. Avoid
@@ -85,12 +91,18 @@ func NewClient(cfg Config) (*Client, error) {
 	if err != nil {
 		return nil, configError("create KSC transport", err)
 	}
+	asyncMax := cfg.AsyncMaxInFlight
+	if asyncMax == 0 {
+		asyncMax = 1
+	}
 	return &Client{
-		generation: cfg.TargetGeneration, key: cfg.ReferenceKey, limits: cfg.Limits, policy: cfg.Authorize,
-		native:    native,
-		gate:      make(chan struct{}, 1),
-		closed:    make(chan struct{}),
-		closeDone: make(chan struct{}),
+		generation: cfg.TargetGeneration, key: cfg.ReferenceKey, limits: cfg.Limits, policy: cfg.Authorize, auditSink: cfg.AuditSink,
+		native:       native,
+		gate:         make(chan struct{}, 1),
+		asyncGate:    make(chan struct{}, asyncMax),
+		closed:       make(chan struct{}),
+		closeDone:    make(chan struct{}),
+		asyncCancels: make(map[uint64]context.CancelFunc),
 	}, nil
 }
 
@@ -103,6 +115,9 @@ func validateConfig(cfg Config) error {
 	}
 	if cfg.ServiceMode && cfg.Authorize == nil {
 		return configError("service mode requires an authorizer", nil)
+	}
+	if cfg.AsyncMaxInFlight < 0 || cfg.AsyncMaxInFlight > 4 {
+		return configError("async_max_in_flight must be between 1 and 4", nil)
 	}
 	limits := cfg.Limits
 	if limits.Timeout < 0 || limits.CleanupTimeout < 0 || limits.MaxRows < 0 || limits.MaxBytes < 0 || limits.MaxRPCs < 0 {
@@ -124,6 +139,60 @@ func (c *Client) Groups() *Groups { return &Groups{client: c} }
 
 // Devices returns the device operations bound to this client.
 func (c *Client) Devices() *Devices { return &Devices{client: c} }
+
+// Descriptors returns cloned descriptors for all registered operations.
+func (c *Client) Descriptors() []OperationDescriptor { return BaselineDescriptors() }
+
+// AuditSink returns the configured optional write audit callback.
+func (c *Client) AuditSink() AuditSink {
+	if c == nil {
+		return nil
+	}
+	return c.auditSink
+}
+
+// beginAsync acquires one isolated async/transfer lane slot without blocking
+// the ordinary gate lane. Closing the client cancels the returned context.
+func (c *Client) beginAsync(ctx context.Context, wait time.Duration) (context.Context, func(), error) {
+	if c == nil || c.asyncGate == nil || c.closed == nil {
+		return nil, nil, configError("operations require a configured client", nil)
+	}
+	if ctx == nil {
+		return nil, nil, apiError(ErrInvalidRequest, "context is required", nil)
+	}
+	if wait <= 0 {
+		wait = c.limits.Timeout
+	}
+	opCtx, timeoutCancel := context.WithTimeout(ctx, wait)
+	select {
+	case c.asyncGate <- struct{}{}:
+	case <-opCtx.Done():
+		timeoutCancel()
+		return nil, nil, contextError(opCtx.Err(), "async lane did not admit operation before its deadline")
+	case <-c.closed:
+		timeoutCancel()
+		return nil, nil, ErrClosed
+	}
+	c.mu.Lock()
+	if c.isClosed() {
+		c.mu.Unlock()
+		<-c.asyncGate
+		timeoutCancel()
+		return nil, nil, ErrClosed
+	}
+	c.asyncNextID++
+	id := c.asyncNextID
+	c.asyncCancels[id] = timeoutCancel
+	c.mu.Unlock()
+	finish := func() {
+		timeoutCancel()
+		c.mu.Lock()
+		delete(c.asyncCancels, id)
+		c.mu.Unlock()
+		<-c.asyncGate
+	}
+	return opCtx, finish, nil
+}
 
 // Close stops admission, cancels active work and ends the KSC session within a
 // finite cleanup deadline. Concurrent calls share the same terminal result.
@@ -151,6 +220,9 @@ func (c *Client) Close(ctx context.Context) error {
 		}
 	}
 	close(c.closed)
+	for _, cancelAsync := range c.asyncCancels {
+		cancelAsync()
+	}
 	if c.active != nil {
 		c.active()
 	}

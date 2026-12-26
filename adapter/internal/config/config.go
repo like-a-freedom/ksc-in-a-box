@@ -29,20 +29,62 @@ const (
 	maxQueueLimit            = 1024
 	defaultDrainTimeout      = 15000
 	defaultStopGracePeriod   = 30000
+	defaultAsyncMaxWaitMS    = 120000
+	defaultAsyncMaxInFlight  = 1
+	maxAsyncInFlightLimit    = 4
+	defaultTransferTimeoutMS = 120000
+	defaultMaxUploadBytes    = int64(64 << 20)
+	defaultMaxDownloadBytes  = int64(64 << 20)
 )
+
+// PolicyConfig configures operator capability switches in config.json.
+// When omitted, the service operates strictly read-only.
+type PolicyConfig struct {
+	AllowedImpacts    []string `json:"allowed_impacts,omitempty"`
+	AllowOperations   []string `json:"allow_operations,omitempty"`
+	DenyOperations    []string `json:"deny_operations,omitempty"`
+	RequireIfMatchFor []string `json:"require_if_match_for,omitempty"`
+}
+
+// ToCapabilityPolicy converts validated JSON strings into an adapter.CapabilityPolicy.
+func (p *PolicyConfig) ToCapabilityPolicy(targetGeneration string) (*adapter.CapabilityPolicy, error) {
+	if p == nil {
+		return adapter.NewCapabilityPolicy(adapter.CapabilityPolicyConfig{TargetGeneration: targetGeneration})
+	}
+	impacts := make([]adapter.Impact, len(p.AllowedImpacts))
+	for i, s := range p.AllowedImpacts {
+		impacts[i] = adapter.Impact(s)
+	}
+	require := make([]adapter.Impact, len(p.RequireIfMatchFor))
+	for i, s := range p.RequireIfMatchFor {
+		require[i] = adapter.Impact(s)
+	}
+	return adapter.NewCapabilityPolicy(adapter.CapabilityPolicyConfig{
+		TargetGeneration:  targetGeneration,
+		AllowedImpacts:    impacts,
+		AllowOperations:   p.AllowOperations,
+		DenyOperations:    p.DenyOperations,
+		RequireIfMatchFor: require,
+	})
+}
 
 // LimitsConfig contains optional positive runtime limits from config.json.
 type LimitsConfig struct {
-	OperationTimeoutMS        *int `json:"operation_timeout_ms"`
-	CleanupTimeoutMS          *int `json:"cleanup_timeout_ms"`
-	ServerReadHeaderTimeoutMS *int `json:"server_read_header_timeout_ms"`
-	ServerReadTimeoutMS       *int `json:"server_read_timeout_ms"`
-	ServerWriteTimeoutMS      *int `json:"server_write_timeout_ms"`
-	ShutdownTimeoutMS         *int `json:"shutdown_timeout_ms"`
-	MaxRows                   *int `json:"max_rows"`
-	MaxBytes                  *int `json:"max_bytes"`
-	MaxRPCs                   *int `json:"max_rpcs"`
-	MaxQueue                  *int `json:"max_queue"`
+	OperationTimeoutMS        *int   `json:"operation_timeout_ms"`
+	CleanupTimeoutMS          *int   `json:"cleanup_timeout_ms"`
+	ServerReadHeaderTimeoutMS *int   `json:"server_read_header_timeout_ms"`
+	ServerReadTimeoutMS       *int   `json:"server_read_timeout_ms"`
+	ServerWriteTimeoutMS      *int   `json:"server_write_timeout_ms"`
+	ShutdownTimeoutMS         *int   `json:"shutdown_timeout_ms"`
+	AsyncActionMaxWaitMS      *int   `json:"async_action_max_wait_ms"`
+	AsyncMaxInFlight          *int   `json:"async_max_in_flight"`
+	TransferTimeoutMS         *int   `json:"transfer_timeout_ms"`
+	MaxUploadBytes            *int64 `json:"max_upload_bytes"`
+	MaxDownloadBytes          *int64 `json:"max_download_bytes"`
+	MaxRows                   *int   `json:"max_rows"`
+	MaxBytes                  *int   `json:"max_bytes"`
+	MaxRPCs                   *int   `json:"max_rpcs"`
+	MaxQueue                  *int   `json:"max_queue"`
 }
 
 // KSCFileConfig is the KSC connection and credential section of config.json.
@@ -63,6 +105,8 @@ type FileConfig struct {
 	TargetGeneration string        `json:"target_generation"`
 	KSC              KSCFileConfig `json:"ksc"`
 	Limits           *LimitsConfig `json:"limits,omitempty"`
+	Policy           *PolicyConfig `json:"policy,omitempty"`
+	AuditLogFile     string        `json:"audit_log_file,omitempty"`
 }
 
 // Load validates a service configuration and resolves paths relative to its file.
@@ -81,6 +125,9 @@ func Load(ctx context.Context, path string) (FileConfig, error) {
 	config.KSC.PasswordFile = resolvePath(dir, config.KSC.PasswordFile)
 	if config.KSC.CAFile != "" {
 		config.KSC.CAFile = resolvePath(dir, config.KSC.CAFile)
+	}
+	if config.AuditLogFile != "" {
+		config.AuditLogFile = resolvePath(dir, config.AuditLogFile)
 	}
 
 	return config, nil
@@ -168,6 +215,13 @@ func ValidateFile(config FileConfig) error {
 	if _, err := endpoint.Origin(config.KSC.Endpoint); err != nil {
 		return fmt.Errorf("config field ksc.endpoint must be an HTTPS origin with an explicit port")
 	}
+	policy, err := config.Policy.ToCapabilityPolicy(config.TargetGeneration)
+	if err != nil {
+		return fmt.Errorf("config field policy: %w", err)
+	}
+	if policy.AllowsMutations() && strings.TrimSpace(config.AuditLogFile) == "" {
+		return errors.New("config field audit_log_file is required when mutating operations are enabled")
+	}
 	if config.Limits == nil {
 		return nil
 	}
@@ -181,6 +235,11 @@ type RuntimeLimits struct {
 	ServerReadTimeout       time.Duration
 	ServerWriteTimeout      time.Duration
 	ShutdownTimeout         time.Duration
+	AsyncActionMaxWait      time.Duration
+	AsyncMaxInFlight        int
+	TransferTimeout         time.Duration
+	MaxUploadBytes          int64
+	MaxDownloadBytes        int64
 	MaxQueue                int
 }
 
@@ -191,6 +250,12 @@ func (limits *LimitsConfig) Effective() RuntimeLimits {
 	}
 	ms := func(value *int, fallback int) time.Duration {
 		return time.Duration(limitOr(value, fallback)) * time.Millisecond
+	}
+	i64 := func(value *int64, fallback int64) int64 {
+		if value == nil {
+			return fallback
+		}
+		return *value
 	}
 	return RuntimeLimits{
 		Client: (adapter.Limits{
@@ -204,6 +269,11 @@ func (limits *LimitsConfig) Effective() RuntimeLimits {
 		ServerReadTimeout:       ms(limits.ServerReadTimeoutMS, defaultReadTimeout),
 		ServerWriteTimeout:      ms(limits.ServerWriteTimeoutMS, defaultWriteTimeout),
 		ShutdownTimeout:         ms(limits.ShutdownTimeoutMS, defaultShutdownTimeout),
+		AsyncActionMaxWait:      ms(limits.AsyncActionMaxWaitMS, defaultAsyncMaxWaitMS),
+		AsyncMaxInFlight:        limitOr(limits.AsyncMaxInFlight, defaultAsyncMaxInFlight),
+		TransferTimeout:         ms(limits.TransferTimeoutMS, defaultTransferTimeoutMS),
+		MaxUploadBytes:          i64(limits.MaxUploadBytes, defaultMaxUploadBytes),
+		MaxDownloadBytes:        i64(limits.MaxDownloadBytes, defaultMaxDownloadBytes),
 		MaxQueue:                limitOr(limits.MaxQueue, defaultMaxQueue),
 	}
 }
@@ -216,6 +286,8 @@ func validateLimits(limits LimitsConfig) error {
 		{"operation_timeout_ms", limits.OperationTimeoutMS}, {"cleanup_timeout_ms", limits.CleanupTimeoutMS},
 		{"server_read_header_timeout_ms", limits.ServerReadHeaderTimeoutMS}, {"server_read_timeout_ms", limits.ServerReadTimeoutMS},
 		{"server_write_timeout_ms", limits.ServerWriteTimeoutMS}, {"shutdown_timeout_ms", limits.ShutdownTimeoutMS},
+		{"async_action_max_wait_ms", limits.AsyncActionMaxWaitMS}, {"async_max_in_flight", limits.AsyncMaxInFlight},
+		{"transfer_timeout_ms", limits.TransferTimeoutMS},
 		{"max_rows", limits.MaxRows}, {"max_bytes", limits.MaxBytes}, {"max_rpcs", limits.MaxRPCs},
 	} {
 		if field.value == nil {
@@ -228,7 +300,21 @@ func validateLimits(limits LimitsConfig) error {
 			return fmt.Errorf("config field limits.%s exceeds the supported duration", field.name)
 		}
 	}
+	for _, field := range []struct {
+		name  string
+		value *int64
+	}{
+		{"max_upload_bytes", limits.MaxUploadBytes},
+		{"max_download_bytes", limits.MaxDownloadBytes},
+	} {
+		if field.value != nil && *field.value <= 0 {
+			return fmt.Errorf("config field limits.%s must be positive", field.name)
+		}
+	}
 	effective := limits.Effective()
+	if effective.AsyncMaxInFlight > maxAsyncInFlightLimit {
+		return fmt.Errorf("config field limits.async_max_in_flight exceeds maximum (%d)", maxAsyncInFlightLimit)
+	}
 	if effective.MaxQueue < 0 {
 		return errors.New("config field limits.max_queue cannot be negative")
 	}
