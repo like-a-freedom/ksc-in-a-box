@@ -1,14 +1,14 @@
 # KSC 17 Open API coverage map
 
-25 December 2026 · Draft for the [full contract](full-contract.md) · Source: [KSC Open API class list](https://support.kaspersky.com/help/KSC/17/KSCAPI/annotated.html)
+26 December 2026 · Reviewed coverage map for the [full contract](full-contract.md) · Source: [KSC Open API class list](https://support.kaspersky.com/help/KSC/17/KSCAPI/annotated.html)
 
-Every public class and method of the KSC 17 Open API reference has exactly one disposition. The list is generated from the public reference and is not a statement of live behavior. The `HostGroup` class is split by subject.
+Every public class and method of the KSC 17 Open API reference has exactly one disposition. The list is generated from the public reference and is not a statement of live behavior. The `HostGroup` class is split by subject. Mixed classes marked `expose` may contain iterator, upload-initializer or password-protection helper methods that are mapped as `internal_helper` in the machine-readable coverage manifest rather than exposed as standalone admin endpoints.
 
 | Disposition | Meaning | Methods |
 | --- | --- | --- |
-| expose | Reachable through a domain operation in the listed phase | 704 |
+| expose | Belongs to an exposed domain in the listed phase (or `internal_helper` within a mixed class) | 704 |
 | internal | Used by the adapter to implement operations, never exposed as such | 69 |
-| exclude | Out of scope, with the reason in the section heading | 126 |
+| exclude | Out of scope, with the reason stated in the section heading or note | 126 |
 | **total** | 127 classes | **899** |
 
 Method classes: **R** reads state. **C** changes state or launches work and needs a [write semantics](full-contract.md#2-operation-descriptor) entry before exposure. The split is a naming heuristic. Each method is reclassified from its reference page when its domain is designed.
@@ -49,7 +49,7 @@ Session, iterator, async action and secret protection used by every phase.
 | [HostGroup](https://support.kaspersky.com/help/KSC/17/KSCAPI/a00560.html) | expose | W1 | 14 | 16 | `AddHost`, `UpdateHost`, `UpdateHostsMultiple`, `RemoveHost`, `RemoveHosts`, `GetHostInfo`, `FindHosts`, `FindHostsAsync`, `FindHostsAsyncCancel`, `FindHostsAsyncGetAccessor`, `ZeroVirusCountForGroup`, `ZeroVirusCountForHosts`, `AddHostsForSync`, `AddGroupHostsForSync`, `GetHostProducts`, `SS_Read`, `SS_Write`, `SS_CreateSection`, `SS_DeleteSection`, `SS_GetNames`, `GetRunTimeInfo`, `GetStaticInfo`, `SetNextMode`, `GetHostfixesForProductOnHost`, `GetAllHostfixes`, `FindUsers`, `SetLocInfo`, `GetHostTasks`, `GetComponentsForProductOnHost`, `GetInstanceStatistics` |
 | [HWInvStorage](https://support.kaspersky.com/help/KSC/17/KSCAPI/a00566.html) | expose | W1 | 6 | 13 | `GetHWInvObject`, `AddHWInvObject`, `SetHWInvObject`, `DelHWInvObject`, `SetWriteOffFlag`, `GetProcessingRules`, `SetProcessingRules`, `ExportHWInvStorage2`, `ExportHWInvStorageCancel`, `ExportHWInvStorageGetData`, `ImportHWInvStorage2`, `ImportHWInvStorageCancel`, `ImportHWInvStorageSetData`, `DelHWInvObject2`, `SetCorpFlag2`, `SetWriteOffFlag2`, `AddDynColumn`, `DelDynColumn`, `EnumDynColumns` |
 | [InventoryApi](https://support.kaspersky.com/help/KSC/17/KSCAPI/a00568.html) | expose | W1 | 6 | 2 | `GetInvProductsList`, `GetInvPatchesList`, `GetSrvCompetitorIniFileInfoList`, `SetObservedApps`, `GetObservedApps`, `DeleteUninstalledApps`, `GetHostInvProducts`, `GetHostInvPatches` |
-| [WolSender](https://support.kaspersky.com/help/KSC/17/KSCAPI/a00649.html) | expose | W5 | 0 | 1 | `SendWolSignal` |
+| [WolSender](https://support.kaspersky.com/help/KSC/17/KSCAPI/a00649.html) | expose | W1 | 0 | 1 | `SendWolSignal` |
 
 ## Tasks
 
@@ -70,6 +70,8 @@ Session, iterator, async action and secret protection used by every phase.
 | [SsContents](https://support.kaspersky.com/help/KSC/17/KSCAPI/a00635.html) | internal | W3 | 0 | 12 | `Ss_Read`, `SS_GetNames`, `Ss_Update`, `Ss_Add`, `Ss_Replace`, `Ss_Clear`, `Ss_Delete`, `Ss_CreateSection`, `Ss_DeleteSection`, `Ss_Apply`, `Ss_Release`, `Ss_ApplyAsync` |
 
 ## Events and notifications
+
+Excluded in this section: `EventNotificationsApi` (`PublishEvent` is internal product event publication, not an admin action) and `SmsQueue` (internal SMS delivery queue plumbing). `EventProcessing` is `internal` because its iterator handle backs both event search and event deletion (`InitiateDelete`, `CancelDelete`) created through `EventProcessingFactory`.
 
 | Class | Disposition | Phase | R | C | Methods |
 | --- | --- | --- | --- | --- | --- |
@@ -130,6 +132,8 @@ Session, iterator, async action and secret protection used by every phase.
 
 ## Access control
 
+Excluded in this section: `TotpRegistration` (self-service TOTP secret generation and enrollment for the logged-in user must not be delegated through a shared service API).
+
 | Class | Disposition | Phase | R | C | Methods |
 | --- | --- | --- | --- | --- | --- |
 | [HstAccessControl](https://support.kaspersky.com/help/KSC/17/KSCAPI/a00565.html) | expose | W6 | 16 | 10 | `ModifyScObjectAcl`, `ModifyScVServerAcl`, `SetScObjectAcl`, `SetScVServerAcl`, `GetScObjectAcl`, `GetScVServerAcl`, `DeleteScObjectAcl`, `DeleteScVServerAcl`, `GetVisualViewForAccessRights`, `AccessCheckToAdmGroup`, `GetAccessibleFuncAreas`, `GetMappingFuncAreaToPolicies`, `GetMappingFuncAreaToSettings`, `GetMappingFuncAreaToTasks`, `GetMappingFuncAreaToReports`, `AddRole`, `UpdateRole`, `DeleteRole`, `GetRole`, `FindRoles`, `GetTrustee`, `FindTrustees`, `GetPolicyReadonlyNodes`, `GetSettingsReadonlyNodes`, `IsTaskTypeReadonly`, `CheckEffectiveRights` |
@@ -181,6 +185,8 @@ Session, iterator, async action and secret protection used by every phase.
 | [FileCategorizer2](https://support.kaspersky.com/help/KSC/17/KSCAPI/a00551.html) | expose | W7 | 12 | 13 | `CreateCategory`, `GetCategory`, `GetCategoryByUUID`, `UpdateCategory`, `DeleteCategory`, `ForceCategoryUpdate`, `DoStaticAnalysisAsync`, `DoStaticAnalysisAsync2`, `DoTestStaticAnalysisAsync`, `DoTestStaticAnalysisAsync2`, `FinishStaticAnalysis`, `GetSerializedCategoryBody`, `GetSerializedCategoryBody2`, `GetCategoriesModificationCounter`, `GetSyncId`, `GetRefPolicies`, `InitFileUpload`, `CancelFileUpload`, `GetFileMetadata`, `GetFilesMetadata`, `GetFilesMetadataFromMSI`, `CancelFileMetadataOperations`, `AddExpressions`, `UpdateExpressions`, `DeleteExpression` |
 
 ## Mobile devices
+
+Note: the three multitenancy methods inside `UserDevicesApi` (`GetMultitenancyServersInfo`, `GetMultitenancyServerSettings`, `SetMultitenancyServerSettings`) remain out of scope under the standalone multitenancy exclusion ([D8](contract-decisions.md#d8-excluded-areas)).
 
 | Class | Disposition | Phase | R | C | Methods |
 | --- | --- | --- | --- | --- | --- |

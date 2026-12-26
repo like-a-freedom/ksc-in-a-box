@@ -1,102 +1,162 @@
 # Write contract decisions
 
-26 December 2026 · Resolves the open questions of the [full read and write contract](full-contract.md#9-decisions) · Documentation research, nothing verified live
+26 December 2026 · Resolves all architectural questions for the [full read and write contract](full-contract.md) · Documentation research and design review, nothing verified live
 
-The owner delegated these decisions. Each one weighs current API practice against what KSC 17 actually offers and against the agreed [integration concept](integration-concept.md): no job queue, no persistent execution store, no background worker, and human approval left to the consumer.
+The owner delegated these decisions and requested a strict review and autonomous design-tree stress test against the existing Go codebase, documented standards, SOLID, DRY, KISS, and DDD principles. Each decision weighs current API standards against what KSC 17 actually provides and against the agreed [integration concept](integration-concept.md): no job queue, no persistent execution store, no background worker, zero external Go dependencies, and human approval left to the consumer.
 
 ## Sources
 
 | Source | State in December 2026 | Used for |
 | --- | --- | --- |
-| [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html) HTTP Semantics, sections 8.8.3 (`ETag`), 13.1.1 (`If-Match`), 15.5.13 (`412`) | Internet Standard | Concurrency checks |
+| [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html) HTTP Semantics, sections 8.8.3 (`ETag`), 13.1.1 (`If-Match`), 15.5.13 (`412`) | Internet Standard | Concurrency checks and strong ETags |
 | [RFC 6585](https://www.rfc-editor.org/rfc/rfc6585.html) section 3 (`428 Precondition Required`) | Proposed Standard | Making preconditions mandatory |
-| [RFC 7240](https://www.rfc-editor.org/rfc/rfc7240.html) `Prefer: wait`, `respond-async` | Proposed Standard | Caller-chosen wait time |
-| [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html) JSON Pointer, [RFC 7396](https://www.rfc-editor.org/rfc/rfc7396.html) JSON Merge Patch | Proposed Standards | Settings paths, simple field changes |
+| [RFC 7240](https://www.rfc-editor.org/rfc/rfc7240.html) `Prefer: wait`, `Preference-Applied` | Proposed Standard | Caller-chosen wait time |
+| [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html) JSON Pointer | Proposed Standard | Settings paths inside a KSC section |
+| [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) Problem Details for HTTP APIs | Proposed Standard | Rejection and post-dispatch error/unknown responses |
 | [Idempotency-Key draft 09](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header) | Internet-Draft, November 2026, not an RFC | Replay protection, rejected below |
 | [AIP-151](https://google.aip.dev/151) long-running operations, [AIP-154](https://google.aip.dev/154) freshness validation, [AIP-163](https://google.aip.dev/163) change validation, [AIP-136](https://google.aip.dev/136) custom methods | Google API Improvement Proposals | Operations, etags, preview, actions |
 | [Azure REST API guidelines](https://github.com/microsoft/api-guidelines/blob/vNext/azure/Guidelines.md) | vNext | Status monitors, `Retry-After`, conditional requests |
 | [Zalando RESTful API guidelines](https://opensource.zalando.com/restful-api-guidelines/) | Current | Verb-free URLs, counterpoint on actions |
 | [MCP Tasks extension 2026-07-28](https://tasks.extensions.modelcontextprotocol.io/specification/2026-07-28/tasks) | MCP extension | Future MCP layer over long work |
-| [KSC 17 lifetimes research](research/resource-lifetimes.md) | Project research, 17 December 2026 | What KSC can track between calls |
+| [KSC 17 research](research/resource-lifetimes.md) (`resource-lifetimes`, `data-and-settings`, `errors`, `files`, `authorization`) | Project research | What KSC 17 tracks, persists and constrains |
+| Existing Go codebase (`adapter/client.go`, `internal/httpapi`, `internal/strictjson`, `internal/config`, `boundary_test.go`) | Implemented read profile | Hard invariants that writes must not break |
 
-The common thread in all of them: a long operation is modelled as a resource that the server keeps, and a concurrent edit is caught by a server-issued tag. Both patterns assume the server owns durable state. In this project that server is KSC, not the adapter.
+The common thread across HTTP and cloud API guidelines: a long operation is modelled as a server-owned resource, and concurrent edits are caught by a server-issued tag. Both patterns assume durable server state. In this project that server is KSC, not the adapter.
 
-## D1. Approval
+## D1. Approval and boundary of authority
 
-Resolved on 25 December 2026. The consumer decides whether to ask a person. The adapter supplies descriptors, optional preview, concurrency checks, honest outcomes and operator switches.
+**Decision.** Human approval is out of scope for the HTTP adapter. The agent or its host owns the human decision and confirmation UI.
 
-## D2. Concurrency checks
+- The HTTP adapter provides no plan tokens, no approval keys and no confirmation protocol. It supplies operation descriptors, optional side-effect-free previews, `ETag` concurrency checks, honest outcomes and operator capability switches (default read-only).
+- The Go library (`kscapiadapter`) keeps its single-method `Config.Authorize` (`Authorizer`) hook from the [client contract](client-contract.md#5-authority-and-approval). A Go host such as an interactive CLI or future MCP server may enforce its own policy or approval binding inside that callback. The standalone REST service installs a `CapabilityPolicy` authorizer built from operator configuration. A nil `Authorize` continues to reject all mutations.
 
-**Question.** How does a caller avoid silently overwriting someone else's change, especially where KSC has no revision number?
+## D2. Concurrency checks and oracle safety
 
-**Options.** (a) Body field `expected_revision` with `409`. (b) Standard HTTP `ETag` and `If-Match` with `412`. (c) Always require a check.
+**Question.** How does a caller prevent lost updates, especially where KSC exposes no revision number, without leaking object existence?
 
-**Decision.** (b), optional by default.
+**Decision.** Standard HTTP `ETag` and `If-Match` (RFC 9110), optional by default, with strict syntax and oracle-safe ordering.
 
-- Every readable object that can change returns an `ETag` header and an `etag` field. The value is a native revision where KSC has one (policy `KLEXTAUD_OBJ_REVISION`, task revisions) and otherwise a strong hash of the fields that writes on that object can touch. The descriptor records which one as `precondition: native_revision | fingerprint | none`.
-- A write may send `If-Match`. A mismatch returns `412 Precondition Failed` before any KSC call. A fingerprint is rechecked immediately before dispatch and the remaining race is disclosed as `race: possible` in the outcome.
-- Without `If-Match` the write applies to current state, as AIP-154 recommends and as KSC itself behaves.
-- The operator can make the check mandatory per impact class, for example for every `destructive` operation. A missing header then returns `428 Precondition Required`.
-- Bulk writes take a per-target `etag` in the body, because one header cannot cover many objects.
+- Every readable object that supports writes returns a strong quoted `ETag` header and an `etag` field. The value carries its provenance prefix: `"rev:<kind>:<revision>"` where KSC has a native revision (policy `KLEXTAUD_OBJ_REVISION`, task revisions) or `"fp1:<base64url-sha256>"` over the canonical JSON of writable fields otherwise. The descriptor records `precondition: native_revision | fingerprint | none`.
+- A single-target write may send `If-Match` containing exactly one strong quoted entity-tag. Wildcard `*`, weak tags (`W/"..."`), comma-separated lists, malformed syntax and `If-None-Match` on writes are rejected with `400 Bad Request` before any KSC call.
+- A stale `If-Match` returns `412 Precondition Failed` **after** reference MAC verification, target resolution and object-level authorization pass, and **before any mutating KSC call**. Checking `If-Match` before authorization would create an existence and content oracle (`412` vs `404`), violating [REST conventions](rest-conventions.md#authentication-and-authority).
+- Fingerprint checks re-read immediately before dispatch and disclose the residual race window as `race: "possible"` in the write outcome.
+- Without `If-Match`, the write applies to current state, matching AIP-154 and KSC itself.
+- The operator may require `If-Match` per impact class (for example `require_if_match_for: ["destructive"]`). A missing header on an enabled operation then returns `428 Precondition Required` before any KSC call (after `403` checks so disabled operations always return `403`, never `428`).
+- Bulk writes reject the HTTP `If-Match` header with `400` and instead accept an optional per-target `etag` field in the JSON body (mandatory per target under `require_if_match_for`). The adapter prechecks every target in the bounded batch before dispatching any mutation; if any target fails `If-Match`, the entire batch aborts with `412` and zero mutations dispatched.
+- `409 Conflict` stays reserved for domain state conflicts unrelated to freshness (for example deleting a non-empty group or deleting a device that is still in Managed instead of Unassigned).
 
-**Why.** RFC 9110 already defines this exact mechanism, so every HTTP client, proxy and code generator understands it. `409` stays reserved for state conflicts that are not about freshness, such as a group that is no longer empty. Making the check optional keeps simple scripts simple, and the operator switch covers labs that want strictness.
+## D3. Long-running work, deadlines and concurrency lanes
 
-## D3. Long-running work
+**Question.** How should the adapter handle KSC work that outlasts an ordinary 15-second HTTP request without breaking `http.Server.WriteTimeout`, container shutdown, or blocking ordinary reads?
 
-**Question.** What happens when KSC work outlasts one HTTP request?
+**Facts from KSC and existing code.**
+- KSC async actions (`AsyncActionStateChecker`) can only be polled on the TCP connection that started them, the final poll consumes the result, and accumulated unpolled actions can close the connection. Whether work continues after session closure is [unverified](research/resource-lifetimes.md).
+- Existing code serializes ordinary operations behind a single `gate` slot (`adapter/client.go`), defaults `operation_timeout_ms` to 15 s and `server_write_timeout_ms` to 20 s (`adapter/internal/config/config.go`), and enforces `shutdown_timeout_ms < 30 s`.
+- Holding the single ordinary `gate` for a 120-second `Prefer: wait` action would cause head-of-line blocking across every read and fast write on that instance, and the fixed 20 s `http.Server.WriteTimeout` would sever the response socket early.
 
-**Facts that decide it.** KSC async actions (`AsyncActionStateChecker`) can only be polled from the connection that started them, the final poll consumes the result, and unfinished actions that pile up can close the connection. Whether the work continues after the session closes is [unknown](research/resource-lifetimes.md). Common proxies and load balancers close idle requests after about 60 seconds. AIP-151, Azure status monitors and MCP Tasks all hand out an operation handle, which requires someone to keep that handle alive.
+**Decision.** Two isolated execution lanes, per-request write deadlines via `http.ResponseController`, and KSC tasks as the only durable job store. Never an in-process action table.
 
-**Options.** (a) Hold the request longer. (b) Return `202` and let the caller check the resulting resource. (c) Keep an in-process table of running actions.
+1. **Ordinary lane (`gate`, capacity 1):** Bounded reads, bounded writes and KSC task launches (`202`). Uses `operation_timeout_ms` (default 15 s). Never blocked by long async polling or binary transfers.
+2. **Async-action and transfer lane (`asyncGate`, configurable capacity, default 1, max 4):** Connection-bound `AsyncActionStateChecker` actions and chunked file transfers. Each slot uses a dedicated `ClientConn` (per [KSC transport](ksc-transport.md#connection-and-session-ownership)) that is closed rather than returned to the ordinary pool if its state becomes uncertain.
+3. **Bounded wait with `Prefer: wait=<seconds>` (RFC 7240):** Each `async_action` descriptor declares a typical and maximum wait. A caller may request a positive integer `wait` in seconds (malformed values return `400`). The effective wait is `min(requested, descriptor.MaxWait, config.AsyncActionMaxWait)` where `async_action_max_wait_ms` defaults to 120 s. When accepted, the response echoes `Preference-Applied: wait=<effective>`. On non-`async_action` operations, `Prefer: wait` is ignored per RFC 7240.
+4. **Per-request write deadline:** `http.Server.WriteTimeout` is replaced by centralized per-request `http.NewResponseController(w).SetWriteDeadline(...)` in `internal/httpapi` (zero external dependencies): `operation_timeout + cleanup_timeout + 5 s` for ordinary routes, and `effective_wait + cleanup_timeout + 5 s` for admitted async-action routes.
+5. **Deadline and shutdown behavior:** When the effective wait expires or container shutdown begins, the adapter stops polling immediately, attempts the native cancel method within `CleanupTimeout` (default 3 s), closes the dedicated connection if state is uncertain, and returns `confirmed_cancelled` or `unknown` with a reconciliation hint. Container shutdown is never delayed past `shutdown_timeout_ms`.
+6. **KSC tasks are the job store:** Operations that routinely exceed the async ceiling (update downloads, remote deployment, scheduled reports) use KSC's own task mechanism and return `202 Accepted` with `Location` pointing to the task resource and `Retry-After`. Status survives adapter restarts and works across instances because KSC owns it.
+7. **Self-tracking resources:** Resources with independent KSC status (packages being recorded, patches downloading) may return `202` with `Location` of the resource only after a live lab test proves KSC continues the work after the adapter stops polling and ends its session. Until verified, they use rule 3.
+8. **Explicit gaps:** Native async actions that exceed the ceiling and have neither an equivalent KSC task nor verified post-disconnect continuation remain unexposed and are recorded as gaps in the coverage manifest.
 
-**Decision.** (a) for short actions, (b) only where KSC itself holds addressable state, and never (c). In detail:
+## D4. Replay protection (`Idempotency-Key`)
 
-1. **Bounded calls** return a final outcome. Default deadline 30 seconds.
-2. **Async actions** are polled inside the request. Each descriptor declares a typical and a maximum duration. The caller can ask for a shorter or longer wait with `Prefer: wait=<seconds>` (RFC 7240), capped by the descriptor maximum and an operator ceiling that defaults to 120 seconds. When the deadline passes, the adapter attempts the native cancel where one exists and reports `confirmed_cancelled` or `unknown`, together with the resource to read for reconciliation. It never leaves an action unpolled on purpose.
-3. **KSC tasks are the job store.** Work that routinely exceeds the ceiling is exposed through KSC's own task mechanism wherever KSC has an equivalent task type, for example update downloads, remote installation and report delivery. The response is `202 Accepted` with `Location` pointing to the task, a `Retry-After` hint, and a run reference where KSC can identify the run. Status survives adapter restarts and works across instances because KSC stores it.
-4. **Resources with their own status** (packages, distributives, patches being downloaded) may also return `202` with `Location` of the resource, but only after a live check shows the work continues once the adapter stops polling and the session ends. Until then those operations use rule 2.
-5. Operations that fit none of these stay unexposed and are listed as gaps in the coverage map.
+**Decision.** Not supported. Any request carrying an `Idempotency-Key` header is rejected with `400 Bad Request` (`unsupported_header`) before any KSC call.
 
-**Why not (c).** A table of running actions dies with the process, breaks with more than one instance, and still cannot outlive the KSC connection that owns the action. It would add a job system whose failure modes are worse than an honest `unknown`. The MCP layer may still wrap a long adapter request in an MCP task handle, because MCP Tasks lets the server keep the original invocation open while the client polls. That state lives in the MCP host, as the concept already says.
+**Why.** The IETF draft requires server-side key and response persistence across a retention window, which contradicts the stateless adapter design and remains a draft. Silently ignoring the header would mislead callers into assuming replay protection. Callers decide retries using the descriptor `replay` property, `If-Match`, natural uniqueness in KSC (for example group names under one parent), and the `unknown` outcome reconciliation hint.
 
-## D4. Replay protection
+**Status code boundary (`400` vs `422`).** Existing read routes use `422` for body, query and reference validation. Writes preserve that rule: `400 Bad Request` is used strictly for malformed or unsupported HTTP control headers (`Idempotency-Key`, invalid `If-Match`, `If-None-Match` on writes, invalid `Prefer: wait`), while `422 Unprocessable Entity` remains the code for JSON body, query parameter and reference syntax/domain validation.
 
-**Question.** Should writes accept an `Idempotency-Key` so a retry cannot run twice?
+## D5. Identity for writes and audit separation
 
-**Decision.** No. Requests carrying `Idempotency-Key` are rejected with `400` and a problem that names the reason.
+**Decision.** One least-privilege KSC account per adapter instance, with operational telemetry strictly separated from write audit records.
 
-**Why.** The draft requires the server to store keys and results for a retention period, which is exactly the persistent store the concept forbids, and it is still a draft. Silently ignoring the header would be worse: the caller would believe it is protected. Retries stay the caller's decision, guided by the descriptor `replay` value, `If-Match`, and the `unknown` outcome with its reconciliation hint. Creates use natural keys where KSC enforces them (a group name is unique within its parent), so a blind retry fails visibly instead of creating a duplicate.
+- Read-only and write-capable deployments run as separate instances with separate KSC accounts and separate operator bearer credentials.
+- **Operational telemetry (stderr)** keeps the strict allowlist in [observability](observability.md): no tokens, credentials, references, hostnames, bodies or KSC strings. For writes it adds only non-inventory metadata (`impact`, `guarantee`, `target_count`, outcome counts, `precondition_mode`).
+- **Write audit log (separate channel)** is required when any mutating operation is enabled in service mode. It writes one structured JSONL record per attempted write (including denials and unknown outcomes) to a dedicated mode-0600 file or Go `Config.AuditSink` callback: UTC time, `request_id`, `trace_id`, `operation_id`, `impact`, `ksc_account`, `caller_identity` (if supplied by a trusted host), `target_refs`, `outcome`, `guarantee`, `http_status` and sanitized `error_code`. Secrets, passwords, protected policy blobs and raw payloads never appear in it. Audit sink writability is verified at startup; a post-dispatch write failure logs a sanitized `audit_write_failed` warning to stderr without altering the confirmed KSC outcome.
 
-## D5. Identity for writes
+## D6. Patch format and settings editing depth
 
-**Decision.** One KSC account per adapter instance. Read-only and write-capable deployments are separate instances with separate least-privilege accounts. Every write emits one structured audit record: operation ID, targets, outcome, guarantee, request ID, KSC account, and the caller identity if a trusted host supplies it through the adapter's authenticated channel. Secrets never appear in it.
+**Question.** How should flat resource updates (`PATCH`) and KSC settings-storage edits work without violating `strictjson`?
 
-**Why.** It follows the [authorization research](research/authorization.md): choose the outbound identity before dispatch, never fall back to another account, and record both identities when a shared service account acts for several callers. KSC's own audit then shows the instance account, and the adapter record links it to the real caller. Per-caller KSC accounts or delegated tokens stay a later option once a delegation flow is verified.
+**Decision.** Drop RFC 7396 JSON Merge Patch. Use `application/json` everywhere with typed closed patch objects for flat resources, and section-addressed RFC 6901 JSON Pointers for KSC settings storage.
 
-## D6. Settings editing depth
+- **Why not RFC 7396 (`application/merge-patch+json`):** [REST conventions](rest-conventions.md#decoding-requests) and `internal/strictjson` forbid explicit `null` values in all JSON bodies and allow only `application/json`. RFC 7396 uses `null` to delete fields and requires a second media type, breaking both invariants.
+- **Flat resource `PATCH`:** Uses `application/json` with a closed typed object containing only the fields to change (omitted fields stay unchanged) plus an optional `"clear": ["field_name"]` array allowlisted to clearable fields. Setting and clearing the same field returns `422`. Explicit `null` remains forbidden everywhere.
+- **Settings storage (`SsContents`, `HostGroup.SS_*`, `PackagesApi.SS_*`):** Each edit addresses a setting by explicit `section` name plus an RFC 6901 `path` pointer within that section (`{"section": "KLWFAPolicy", "path": "/EnableAntivirus", "op": "set", "value": true, "lock": "locked"}`), because KSC's `Ss_Read(product, version, section)` keys sections separately from inner tree paths. Operations are `set`, `remove`, `append` (concatenated arrays), `remove_item` (concatenated arrays by `KLPRSS_ValConcatItemName` key, never numeric index), `inherit`, `lock` and `unlock`.
+- **Type safety and native write sequence:** Values are checked against the type stored at the existing path; absent paths are refused until that product's schema is catalogued. The engine selects the verified `SsContents` mutation call (`Ss_Update` for existing keys, `Ss_Replace` for catalogued new keys, `Ss_Delete` for removals), commits via `Ss_ApplyAsync` (preferred because finalized `pStateData` returns `KLEXTAUD_OBJ_REVISION`) or `Ss_Apply`, always calls `Ss_Release` within reserved cleanup budget, and re-reads to verify preservation of siblings, locks, `KLPRSS_ValConcatArray` metadata and untouched encrypted secrets.
 
-**Decision.** Generic paths for any product, written as JSON Pointers (RFC 6901), with the edit operations from the contract (`set`, `remove`, `append`, `inherit`, `lock`, `unlock`). The adapter checks each value against the type already stored at that path and refuses paths that do not exist yet until that product's schema is catalogued. Simple flat objects such as groups use JSON Merge Patch (RFC 7396).
+## D7. Route style, verb-preserving preview and operation IDs
 
-**Why.** Typed paths for known products only would block most of the policy surface for months. JSON Patch (RFC 6902) cannot express KSC's lock and inheritance flags, so a small custom operation list over standard pointers is the honest fit. Checking against stored values gives type safety without shipping product schemas the project cannot verify.
+**Decision.** Subpath actions, verb-preserving `/preview` routes, and a single descriptor mapping canonical dotted IDs to camelCase OpenAPI `operationId`s.
 
-## D7. Route style for actions
-
-**Decision.** Subpath actions: `POST /v1/tasks/{ref}/run`, and `/preview` appended for a dry run.
-
-**Why.** AIP-136 prefers colon actions (`{ref}:run`) and Zalando prefers verb-free URLs, so there is no single industry rule. Two local facts decide it. The existing API already uses `/v1/devices/search`. Go's standard `net/http` router only matches whole path segments, so `{ref}:run` would need a custom router. A separate `/preview` route fits AIP-163's intent (validate with the same checks as the real call), while its response shows the change set rather than a fake result. Preview reports `would_be_allowed: false` when an operator switch or permission would block the real call.
+- **Actions:** Subpaths (`POST /v1/tasks/{ref}/run`, `POST /v1/devices/move`), matching existing `POST /v1/devices/search` and Go's path-segment routing.
+- **Preview collision fix:** Because `PATCH /v1/{collection}/{ref}` and `DELETE /v1/{collection}/{ref}` share a path, appending `/preview` with a fixed `POST` would collide. Every mutating route therefore exposes its preview under the **same HTTP method** with `/preview` appended:
+  - Create preview: `POST /v1/{collection}/preview`
+  - Update preview: `PATCH /v1/{collection}/{ref}/preview`
+  - Delete preview: `DELETE /v1/{collection}/{ref}/preview`
+  - Action preview: `POST /v1/{collection}/{ref}/{action}/preview`
+  - Bulk preview: `POST /v1/{collection}/{action}/preview`
+  Static `/preview` segments always take precedence over `{ref}` matching, and preview never shares a URL with execution so a missing flag can never execute accidentally. Preview runs the same validation, switch and authorization checks and reports `would_be_allowed: false` (or `403` when policy denies even previewing the operation, configurable) without mutating KSC.
+- **Operation IDs (DRY):** Existing `openapi.yaml` and HTTP telemetry use `camelCase` (`listGroupRoots`, `searchDevices`, `getDevice`), while existing Go `Operation` constants use `snake_case`. Every `OperationDescriptor` declares both:
+  - `ID` (`Operation`, dotted `domain.action`, e.g. `groups.roots.list`, `devices.search`, `tasks.run`) for Go `Operation`, operator capability switches (`tasks.*`, `devices.move`), audit records and future MCP tool mapping;
+  - `OpenAPIOperationID` (`camelCase`, e.g. `listGroupRoots`, `searchDevices`, `runTask`) for `openapi.yaml` and OpenAPI codegen compatibility.
+  The four pre-1.0 Go `Operation` string values migrate to dotted form in W0 while `OpenAPIOperationID` stays backward compatible.
+- **Contract-First parity:** `openapi.yaml` remains authoritative for wire shapes ([quality and release](quality-and-release.md#contract-first)); `OperationDescriptor` is authoritative in Go for runtime switches, limits, preconditions, telemetry and MCP hints. `TestOpenAPIContract` enforces strict bidirectional parity between them.
 
 ## D8. Excluded areas
 
-**Decision.** Keep the exclusions in the [coverage map](native-coverage.md): direct Network Agent calls, remote screen, cloud and MSP features, local crypto helpers and console internals. Remote diagnostics (`NagRdu`) moves from "excluded" to "deferred": it may return after W7 as a separate, disabled-by-default capability, because it is useful for lab troubleshooting but needs a direct agent connection the adapter does not yet model.
+**Decision.** Keep the exclusions in the [coverage map](native-coverage.md): direct Network Agent calls (`Nag*`), remote screen, cloud and MSP features, local crypto helpers, console internals, self-service TOTP secret registration (`TotpRegistration`), internal event publishing (`EventNotificationsApi`) and SMS queue plumbing (`SmsQueue`), plus the multitenancy subset of `UserDevicesApi`. Every excluded class has an explicit reason in `native-coverage.md`. Remote diagnostics (`NagRdu`) is marked as a deferred post-W7 candidate capability, disabled by default, requiring a separate direct-agent transport design.
 
 ## D9. Phase order
 
-**Decision.** Keep W0 to W7. Groups and devices come first because tasks and policies target them. Tasks come before policies because they exercise the execute path, `202` with `Location`, and the strongest `applied` guarantee early. Policies then reuse the settings engine from W0. Access control stays late and disabled by default.
+**Decision.** Keep W0 to W7, with `WolSender` moved from W5 into W1 (`Devices`) where it belongs by domain. Groups and devices come first (gated on resolving the [child group identity gate](resource-references.md#child-group-release-gate) for child group writes). Tasks come before policies to prove the `execute` path, `202` with `Location`, and the `applied` guarantee early. Policies reuse W0's settings engine. Access control stays late (W6) and disabled by default.
 
-## Consequences for the contract
+## D10. Go library design and DDD scaling
 
-- Section 4 uses `ETag`, `If-Match`, `412` and `428` instead of an `expected_revision` field and `409`.
-- Section 5 adds `412`, `428` and the `400` for `Idempotency-Key`.
-- Section 6 replaces the open gap with D3.
-- New unit tests: `If-Match` mismatch, missing mandatory precondition, `Idempotency-Key` rejection, `Prefer: wait` above the ceiling, deadline cancel.
-- New live checks before exposure: whether an async action continues after the session ends, and run identification for tasks started twice.
+**Decision.** Keep the module root (`kscapiadapter`) as the public Go library with domain facades on `Client` (`Groups()`, `Devices()`, `Tasks()`, `Policies()`, etc.), zero external dependencies in `go.mod`, and strict package boundaries enforced by `boundary_test.go`.
+
+- **No God-packages (SRP / DDD):** Split private implementation by bounded context inside `internal/kscapi` (native anti-corruption layer per domain plus shared `async_action`, `settings_store`, `file_transfer` runners) and `internal/httpapi` (one descriptor-driven middleware pipeline handling auth, drain, headers, switches, preconditions, admission, strict JSON decoding, dispatch and rendering, with thin per-domain route binders).
+- **Single policy engine (DRY / DIP):** Operator capability switches (`CapabilityPolicy`: allowed impacts, operation allowlist/denylist, `require_if_match_for`) live in the root package and implement `Authorizer`. Both Go callers and the HTTP server execute the exact same authorization and switch logic.
+- **Strong value objects:** Represent `ETag`, `Operation`, `Impact`, `ReplaySafety`, `Guarantee`, `BlastRadius` and versioned resource references (`grp_1_`, `dev_1_`, `tsk_1_`, `pol_1_`, etc.) as typed Go values rather than raw strings. Every new resource kind requires its own verified Identity Witness Gate (matching `resource-references.md`) before enabling writes.
+
+## D11. File and binary transfers
+
+**Decision.** Separate binary import/export/upload/download routes from the 1 MiB strict JSON control plane.
+
+- Uploads (`POST /v1/policies/import`, `POST /v1/packages/upload`, etc.) accept `application/octet-stream` with mandatory `Content-Length`, bounded by operator-configured `max_upload_bytes`, and optional caller `X-Content-SHA256` verified end to end.
+- Inside `internal/kscapi`, uploads run on a dedicated connection in the async/transfer lane (never the ordinary session socket, because KSC closes TCP on HTTP `413`), enforce `Expect: 100-continue` with chunks at most 1 MiB, reconnect with smaller chunks on `413`, and call `CancelFileUpload` on abort or error. The adapter never stages untrusted uploads on local disk.
+- Downloads stream bounded bytes with `application/octet-stream`, `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`, `Cache-Control: no-store` and `X-Content-SHA256`.
+
+## D12. Write outcome HTTP status codes and no-null envelopes
+
+**Decision.** Never return HTTP `200` for an `unknown` single-target or all-unknown write outcome, and omit absent fields instead of emitting JSON `null`.
+
+- `201 Created` (with `Location` and optional `ETag`): synchronous resource creation with `outcome: "succeeded"`.
+- `200 OK` (with optional `ETag`): synchronous `succeeded` (non-create), `confirmed_cancelled`, or `partially_succeeded` bulk outcomes (carrying per-target `targets[]`, `counts`, and per-target `error` reusing `problemDiagnostic`).
+- `202 Accepted` (with `Location` and `Retry-After`): `accepted` or `in_progress` KSC task or verified self-tracking resource.
+- `4xx` (`application/problem+json`): rejection before any mutating KSC call (guaranteed zero side effect).
+- `502 Bad Gateway` / `504 Gateway Timeout` (`application/problem+json` extended with `outcome: "unknown"`, `recovery: "reconcile"`, optional `reconcile` hint and `targets[]`): post-dispatch failure or timeout whose remote effect is uncertain. No HTTP client checking `2xx` can mistake an unknown write for success.
+
+## Review and grill defects resolved
+
+The strict code/architecture review and autonomous design-tree session caught and fixed twelve defects in the initial draft:
+
+1. **RFC 7396 vs `strictjson` collision:** Dropped `application/merge-patch+json` (which relies on `null`) in favor of `application/json` closed patch objects with explicit `clear` lists (D6).
+2. **`PATCH`/`DELETE` `/preview` URL collision:** Switched from fixed `POST …/preview` to verb-preserving `/preview` routes (D7).
+3. **Three competing operation ID formats:** Unified dotted `ID` and camelCase `OpenAPIOperationID` in one descriptor with 1:1 parity testing (D7).
+4. **OpenAPI authority contradiction:** Realigned with Contract-First (`openapi.yaml` authoritative for wire schemas, bidirectional parity test against Go descriptors) (D7).
+5. **Impossible `412` before any KSC call and existence oracle:** Clarified `412` aborts before any *mutating* KSC call, strictly after object-level authorization; added bulk all-or-nothing precheck and `400` rejection of wildcard/weak/list `If-Match` (D2).
+6. **Head-of-line blocking and `ServerWriteTimeout` (20 s) vs 120 s `Prefer: wait`:** Added two-lane concurrency isolation (`gate` vs `asyncGate`), `http.ResponseController.SetWriteDeadline`, `Preference-Applied`, and immediate shutdown cancel (D3).
+7. **HTTP `200` for `unknown` write outcome and `"result_ref": null`:** Mapped uncertain single-target/all-unknown writes to `502`/`504` problem documents and removed JSON `null`s from the outcome envelope (D12).
+8. **Settings storage method and addressing bugs:** Replaced hardcoded `Ss_Update`/`Ss_Apply` with explicit `(section, path)` addressing, method selection (`Ss_Update`/`Ss_Replace`/`Ss_Delete`), `Ss_ApplyAsync` (for `KLEXTAUD_OBJ_REVISION`), `Ss_Release`, key-addressed array removal and parent-lock detection (D6).
+9. **Missing binary transfer contract:** Added bounded `application/octet-stream` streaming over dedicated connections with `Expect: 100-continue`, `413` reconnect and `CancelFileUpload` (D11).
+10. **Audit log vs `observability.md` redaction collision:** Separated strict no-reference stderr telemetry from a dedicated mode-0600 write audit sink (D5).
+11. **Missing Go library API, DDD scaling and Identity Witness Gates:** Specified `kscapiadapter` write types, `CapabilityPolicy` as `Authorizer`, bounded-context package structure, versioned `*_1_` prefixes and per-resource identity gates including W1's child-group dependency (D10).
+12. **Coverage map inconsistencies:** Moved `WolSender` to W1, documented exclusion reasons for `TotpRegistration`/`EventNotificationsApi`/`SmsQueue` and `UserDevicesApi` multitenancy methods, and split exposed vs internal counts (D8, D9).
