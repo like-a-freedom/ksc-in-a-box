@@ -24,6 +24,7 @@ const (
 	MethodRemoveHost                    = "/api/v1.0/HostGroup.RemoveHost"
 	MethodFindHostsAsync                = "/api/v1.0/HostGroup.FindHostsAsync"
 	MethodFindHostsAsyncCancel          = "/api/v1.0/HostGroup.FindHostsAsyncCancel"
+	MethodFindHostsAsyncGetAccessor     = "/api/v1.0/HostGroup.FindHostsAsyncGetAccessor"
 	MethodZeroVirusCountForGroup        = "/api/v1.0/HostGroup.ZeroVirusCountForGroup"
 	MethodZeroVirusCountForHosts        = "/api/v1.0/HostGroup.ZeroVirusCountForHosts"
 	MethodAddHostsForSync               = "/api/v1.0/HostGroup.AddHostsForSync"
@@ -80,6 +81,7 @@ func w1RemainderMethodPolicies() map[string]methodPolicy {
 		MethodRemoveHost:                    {replayUnsafe: true, ackOnly: true},
 		MethodFindHostsAsync:                {replayUnsafe: true, rawDecode: true},
 		MethodFindHostsAsyncCancel:          {replayUnsafe: true, ackOnly: true},
+		MethodFindHostsAsyncGetAccessor:     {replayUnsafe: true, rawDecode: true},
 		MethodZeroVirusCountForGroup:        {replayUnsafe: true, rawDecode: true},
 		MethodZeroVirusCountForHosts:        {replayUnsafe: true, rawDecode: true},
 		MethodAddHostsForSync:               {replayUnsafe: true, ackOnly: true},
@@ -236,6 +238,26 @@ func (c *Client) FindHostsAsync(ctx context.Context, budget *Budget, params map[
 		return "", ErrMalformedResponse
 	}
 	return wire.RequestID, nil
+}
+
+// FindHostsAsyncGetAccessor exchanges a finished FindHostsAsync request ID
+// for a ChunkAccessor over its host results.
+func (c *Client) FindHostsAsyncGetAccessor(ctx context.Context, budget *Budget, requestID string) (string, error) {
+	v, err := c.callRawParams(ctx, budget, MethodFindHostsAsyncGetAccessor, map[string]any{"wstrRequestId": requestID})
+	if err != nil {
+		return "", err
+	}
+	var wire struct {
+		Accessor string `json:"strAccessor"`
+	}
+	if err := json.Unmarshal(v, &wire); err == nil && wire.Accessor != "" {
+		return wire.Accessor, nil
+	}
+	var accessor string
+	if err := json.Unmarshal(v, &accessor); err != nil || accessor == "" {
+		return "", ErrMalformedResponse
+	}
+	return accessor, nil
 }
 
 func (c *Client) FindHostsAsyncCancel(ctx context.Context, budget *Budget, requestID string) error {

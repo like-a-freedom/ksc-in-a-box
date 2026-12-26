@@ -21,6 +21,7 @@ const (
 	OpW1RHostGroupRemoveHost                    Operation = "groups.remove_host"
 	OpW1RHostGroupFindHostsAsync                Operation = "groups.find_hosts_async"
 	OpW1RHostGroupFindHostsAsyncCancel          Operation = "groups.find_hosts_async_cancel"
+	OpW1RHostGroupFindHostsAsyncGetAccessor     Operation = "groups.find_hosts_async_get_accessor"
 	OpW1RHostGroupZeroVirusCountForGroup        Operation = "groups.zero_virus_count_for_group"
 	OpW1RHostGroupZeroVirusCountForHosts        Operation = "groups.zero_virus_count_for_hosts"
 	OpW1RHostGroupAddHostsForSync               Operation = "groups.add_hosts_for_sync"
@@ -82,6 +83,7 @@ func W1RemainderDescriptors() []OperationDescriptor {
 		deleteDesc(OpW1RHostGroupRemoveHost, "removeHost", EvidenceDocumented, "HostGroup.RemoveHost"),
 		readDesc(OpW1RHostGroupFindHostsAsync, "findHostsAsync", "HostGroup.FindHostsAsync"),
 		readDesc(OpW1RHostGroupFindHostsAsyncCancel, "findHostsAsyncCancel", "HostGroup.FindHostsAsyncCancel"),
+		readDesc(OpW1RHostGroupFindHostsAsyncGetAccessor, "findHostsAsyncGetAccessor", "HostGroup.FindHostsAsyncGetAccessor"),
 		execDesc(OpW1RHostGroupZeroVirusCountForGroup, "zeroVirusCountForGroup", DurationBounded, "HostGroup.ZeroVirusCountForGroup"),
 		execDesc(OpW1RHostGroupZeroVirusCountForHosts, "zeroVirusCountForHosts", DurationBounded, "HostGroup.ZeroVirusCountForHosts"),
 		updateDesc(OpW1RHostGroupAddHostsForSync, "addHostsForSync", BlastRadiusTarget, "HostGroup.AddHostsForSync"),

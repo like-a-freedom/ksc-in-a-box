@@ -52,6 +52,7 @@ func w4ClosureRoutes() []route {
 		{method: http.MethodGet, path: "/v1/reports/statistics/{ref}", operationID: "getReportStatisticsData", serve: (*Handler).serveReportStatsDataGet},
 		{method: http.MethodPost, path: "/v1/reports/statistics/collect", operationID: "collectReportStatisticsAsync", serve: (*Handler).serveReportStatsCollect},
 		{method: http.MethodPost, path: "/v1/reports/statistics/collect/cancel", operationID: "cancelCollectReportStatistics", serve: (*Handler).serveReportStatsCollectCancel},
+		{method: http.MethodPost, path: "/v1/reports/statistics/collect/data", operationID: "collectStatisticsAsyncGetData", serve: (*Handler).serveReportStatsCollectGetData},
 		{method: http.MethodGet, path: "/v1/reports/{ref}/filter-settings", operationID: "getReportFilterSettings", serve: (*Handler).serveReportFilterSettingsGet},
 		{method: http.MethodPost, path: "/v1/reports/execute/cancel-waiting", operationID: "cancelReportWaitingForSlaves", serve: (*Handler).serveReportCancelWaiting},
 		{method: http.MethodPost, path: "/v1/reports/statistics/reset", operationID: "resetReportStatisticsData", serve: (*Handler).serveReportStatsReset},
@@ -687,6 +688,20 @@ func (h *Handler) serveReportStatsCollect(w *responseWriter, r *http.Request, re
 			return nil, 0, err
 		}
 		return map[string]any{"request_id": reqID}, http.StatusAccepted, nil
+	})
+}
+
+func (h *Handler) serveReportStatsCollectGetData(w *responseWriter, r *http.Request, requestID string) {
+	var body requestIDBody
+	if !h.decodeStrictBody(w, r, requestID, &body) {
+		return
+	}
+	h.serveWriteBody(w, r, requestID, "collectStatisticsAsyncGetData", func() bool { return true }, func(ctx context.Context) (any, int, error) {
+		out, err := h.client.Reports().CollectStatisticsAsyncGetData(ctx, body.RequestID)
+		if err != nil {
+			return nil, 0, err
+		}
+		return out, http.StatusOK, nil
 	})
 }
 

@@ -812,6 +812,19 @@ func (d *Delivery) CancelDownloadPatch(ctx context.Context, requestID string) er
 	})
 }
 
+func (d *Delivery) GetDownloadPatchDataChunk(ctx context.Context, requestID string, startPos, maxSize int) ([]byte, error) {
+	var out []byte
+	err := d.client.runExtOp(ctx, OpW5VapmControlGetDownloadPatchDataChunk, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		var rerr error
+		out, rerr = d.client.native.GetDownloadPatchDataChunk(ctx, b, requestID, startPos, maxSize)
+		return rerr
+	})
+	if err != nil {
+		return nil, upstreamError("could not read patch data chunk", err)
+	}
+	return out, nil
+}
+
 func (d *Delivery) GetDownloadPatchResult(ctx context.Context, requestID string) (VapmDownloadPatchResult, error) {
 	var out VapmDownloadPatchResult
 	err := d.client.runExtOp(ctx, OpW5VapmControlGetDownloadPatchResult, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {

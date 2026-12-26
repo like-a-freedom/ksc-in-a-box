@@ -417,6 +417,19 @@ func (r *Reports) CollectStatisticsAsync(ctx context.Context, params map[string]
 	return out, nil
 }
 
+func (r *Reports) CollectStatisticsAsyncGetData(ctx context.Context, requestID string) (map[string]any, error) {
+	var out map[string]jsontext.Value
+	err := r.client.runExtOp(ctx, OpCollectReportStatsGetData, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		var rerr error
+		out, rerr = r.client.native.CollectStatisticsAsyncGetData(ctx, b, requestID)
+		return rerr
+	})
+	if err != nil {
+		return nil, upstreamError("could not read collected report statistics", err)
+	}
+	return decodeRawMap(out)
+}
+
 func (r *Reports) CancelCollectStatistics(ctx context.Context, requestID string) error {
 	return r.client.runExtOp(ctx, OpCancelCollectReportStats, ImpactExecute, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		return r.client.native.CollectReportStatisticsAsyncCancel(ctx, b, requestID)

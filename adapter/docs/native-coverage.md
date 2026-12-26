@@ -2,7 +2,7 @@
 
 26 December 2026 · Reviewed coverage map for the [full contract](full-contract.md) · Source: [KSC Open API class list](https://support.kaspersky.com/help/KSC/17/KSCAPI/annotated.html)
 
-Every public class and method of the KSC 17 Open API reference has exactly one disposition. The list is generated from the public reference and is not a statement of live behavior. The `HostGroup` class is split by subject. Mixed classes marked `expose` may contain iterator, upload-initializer or password-protection helper methods that are mapped as `internal_helper` in the machine-readable coverage manifest rather than exposed as standalone admin endpoints.
+Every public class and method of the KSC 17 Open API reference has exactly one disposition. The list is generated from the public reference and is not a statement of live behavior. The `HostGroup` class is split by subject. Mixed classes marked `expose` may contain iterator, upload-initializer or password-protection helper methods that are mapped as `internal_helper` in the machine-readable coverage manifest rather than exposed as standalone admin endpoints. As of the batch-14 audit, user-facing data reads were promoted out of that bucket (HWInvStorage.ExportHWInvStorageGetData; HostGroup.FindHostsAsyncGetAccessor; ReportManager.CollectStatisticsAsyncGetData; VapmControlApi.GetDownloadPatchDataChunk); the 18 remaining expose internal helpers are plumbing only: task/host-status iterator reset/next/release pairs, upload initializers (Policy/MigrationData/FileCategorizer2 InitFileUpload, FileCategorizer2.CancelFileUpload), Tasks.ProtectPassword, and HWInvStorage.ImportHWInvStorageSetData (data-push leg of the already exposed importHWInvStorage2 flow).
 
 | Disposition | Meaning | Methods |
 | --- | --- | --- |

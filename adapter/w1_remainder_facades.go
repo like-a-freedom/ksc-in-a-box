@@ -154,6 +154,19 @@ func (g *Groups) FindHostsAsync(ctx context.Context, params map[string]any) (str
 	return out, nil
 }
 
+func (g *Groups) FindHostsAsyncGetAccessor(ctx context.Context, requestID string) (string, error) {
+	var out string
+	err := g.client.runExtOp(ctx, OpW1RHostGroupFindHostsAsyncGetAccessor, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		var rerr error
+		out, rerr = g.client.native.FindHostsAsyncGetAccessor(ctx, b, requestID)
+		return rerr
+	})
+	if err != nil {
+		return "", upstreamError("could not get accessor for async host search", err)
+	}
+	return out, nil
+}
+
 func (g *Groups) FindHostsAsyncCancel(ctx context.Context, requestID string) error {
 	return g.client.runExtOp(ctx, OpW1RHostGroupFindHostsAsyncCancel, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		return g.client.native.FindHostsAsyncCancel(ctx, b, requestID)

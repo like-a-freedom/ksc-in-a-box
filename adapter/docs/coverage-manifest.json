@@ -23,8 +23,8 @@
   "effective_excluded_methods": 129,
   "effective_internal_methods": 69,
   "summary_by_mapping_status": {
-    "descriptor": 684,
-    "internal_helper": 86,
+    "descriptor": 687,
+    "internal_helper": 83,
     "excluded": 129,
     "gap": 0
   },
@@ -1536,8 +1536,11 @@
       "phase": "W1",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00560.html",
       "effective_disposition": "expose",
-      "mapping_status": "internal_helper",
-      "kscapi_present": false
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "groups.find_hosts_async_get_accessor"
+      ]
     },
     {
       "class": "HostGroup",
@@ -4533,8 +4536,11 @@
       "phase": "W4",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00612.html",
       "effective_disposition": "expose",
-      "mapping_status": "internal_helper",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "reports.statistics.collect_async_get_data"
+      ]
     },
     {
       "class": "ReportManager",
@@ -6216,8 +6222,11 @@
       "phase": "W5",
       "doc_url": "https://support.kaspersky.com/help/KSC/17/KSCAPI/a00646.html",
       "effective_disposition": "expose",
-      "mapping_status": "internal_helper",
-      "kscapi_present": true
+      "mapping_status": "descriptor",
+      "kscapi_present": true,
+      "descriptor_ids": [
+        "vapm.get_download_patch_data_chunk"
+      ]
     },
     {
       "class": "VapmControlApi",

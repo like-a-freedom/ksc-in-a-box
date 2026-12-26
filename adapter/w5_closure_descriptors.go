@@ -92,6 +92,7 @@ const (
 	OpW5VapmControlDownloadPatchAsync                     Operation = "vapm.download_patch_async"
 	OpW5VapmControlCancelDownloadPatch                    Operation = "vapm.cancel_download_patch"
 	OpW5VapmControlGetDownloadPatchResult                 Operation = "vapm.get_download_patch_result"
+	OpW5VapmControlGetDownloadPatchDataChunk              Operation = "vapm.get_download_patch_data_chunk"
 	OpW5VapmControlDeleteFilesForUpdates                  Operation = "vapm.delete_files_for_updates"
 	OpW5VapmControlDeleteFilesForAllMicrosoftUpdates      Operation = "vapm.delete_files_for_all_microsoft_updates"
 	OpW5VapmControlDeleteFilesForAll3rdPartyUpdates       Operation = "vapm.delete_files_for_all3rd_party_updates"
@@ -227,6 +228,7 @@ func W5ClosureDescriptors() []OperationDescriptor {
 		execDesc(OpW5VapmControlDownloadPatchAsync, "downloadPatchAsync", DurationAsyncAction, "VapmControlApi.DownloadPatchAsync"),
 		execDesc(OpW5VapmControlCancelDownloadPatch, "cancelDownloadPatch", DurationBounded, "VapmControlApi.CancelDownloadPatch"),
 		readDesc(OpW5VapmControlGetDownloadPatchResult, "getDownloadPatchResult", "VapmControlApi.GetDownloadPatchResult"),
+		readDesc(OpW5VapmControlGetDownloadPatchDataChunk, "getDownloadPatchDataChunk", "VapmControlApi.GetDownloadPatchDataChunk"),
 		deleteDesc(OpW5VapmControlDeleteFilesForUpdates, "deleteFilesForUpdates", EvidenceDocumented, "VapmControlApi.DeleteFilesForUpdates"),
 		deleteDesc(OpW5VapmControlDeleteFilesForAllMicrosoftUpdates, "deleteFilesForAllMicrosoftUpdates", EvidenceDocumented, "VapmControlApi.DeleteFilesForAllMicrosoftUpdates"),
 		deleteDesc(OpW5VapmControlDeleteFilesForAll3rdPartyUpdates, "deleteFilesForAll3rdPartyUpdates", EvidenceDocumented, "VapmControlApi.DeleteFilesForAll3rdPartyUpdates"),

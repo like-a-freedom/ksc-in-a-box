@@ -26,6 +26,7 @@ func w1RemainderRoutes() []route {
 		{method: http.MethodDelete, path: "/v1/devices/{ref}/host", operationID: "removeHost", serve: (*Handler).serveW1RRemoveHost},
 		{method: http.MethodPost, path: "/v1/devices/search-async", operationID: "findHostsAsync", serve: (*Handler).serveW1RFindHostsAsync},
 		{method: http.MethodPost, path: "/v1/devices/search-async/cancel", operationID: "findHostsAsyncCancel", serve: (*Handler).serveW1RFindHostsAsyncCancel},
+		{method: http.MethodPost, path: "/v1/devices/search-async/accessor", operationID: "findHostsAsyncGetAccessor", serve: (*Handler).serveW1RFindHostsAsyncGetAccessor},
 		{method: http.MethodPost, path: "/v1/groups/{ref}/zero-virus-count", operationID: "zeroVirusCountForGroup", serve: (*Handler).serveW1RZeroVirusCountForGroup},
 		{method: http.MethodPost, path: "/v1/devices/zero-virus-count", operationID: "zeroVirusCountForHosts", serve: (*Handler).serveW1RZeroVirusCountForHosts},
 		{method: http.MethodPost, path: "/v1/devices/sync", operationID: "addHostsForSync", serve: (*Handler).serveW1RAddHostsForSync},
@@ -272,6 +273,22 @@ func (h *Handler) serveW1RFindHostsAsync(w *responseWriter, r *http.Request, req
 			return nil, 0, err
 		}
 		return out, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveW1RFindHostsAsyncGetAccessor(w *responseWriter, r *http.Request, requestID string) {
+	var body struct {
+		RequestID string `json:"request_id"`
+	}
+	if !h.decodeStrictBody(w, r, requestID, &body) {
+		return
+	}
+	h.serveWriteBody(w, r, requestID, "findHostsAsyncGetAccessor", func() bool { return true }, func(ctx context.Context) (any, int, error) {
+		accessor, err := h.client.Groups().FindHostsAsyncGetAccessor(ctx, body.RequestID)
+		if err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"accessor": accessor}, http.StatusOK, nil
 	})
 }
 

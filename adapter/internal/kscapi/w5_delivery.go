@@ -366,7 +366,7 @@ func w5DeliveryMethodPolicies() map[string]methodPolicy {
 		W5MethodVapmDownloadPatchAsync:            {replayUnsafe: true, ackOnly: true},
 		W5MethodVapmCancelDownloadPatch:           {replayUnsafe: true, ackOnly: true},
 		W5MethodVapmGetDownloadPatchResult:        {rawDecode: true},
-		W5MethodVapmGetDownloadPatchDataChunk:     {},
+		W5MethodVapmGetDownloadPatchDataChunk:     {rawDecode: true},
 		W5MethodVapmDeleteFilesForUpdates:         {replayUnsafe: true, ackOnly: true},
 		W5MethodVapmDeleteFilesForAllMicrosoft:    {replayUnsafe: true, ackOnly: true},
 		W5MethodVapmDeleteFilesForAll3rdParty:     {replayUnsafe: true, ackOnly: true},

@@ -496,6 +496,22 @@ func (c *Client) CollectReportStatisticsAsync(ctx context.Context, budget *Budge
 	return out, err
 }
 
+// CollectStatisticsAsyncGetData reads the finished result of
+// CollectStatisticsAsync (raw out-parameter pResultData).
+func (c *Client) CollectStatisticsAsyncGetData(ctx context.Context, budget *Budget, requestID string) (map[string]jsontext.Value, error) {
+	req, err := BuildReportCollectStatsRequestIDRequest(requestID)
+	if err != nil {
+		return nil, err
+	}
+	var out map[string]jsontext.Value
+	err = c.CallRaw(ctx, budget, MethodReportCollectStatsGetData, req, func(body []byte) error {
+		var derr error
+		out, derr = DecodeReportStatsResultResponse(body)
+		return derr
+	})
+	return out, err
+}
+
 func (c *Client) CollectReportStatisticsAsyncCancel(ctx context.Context, budget *Budget, requestID string) error {
 	req, err := BuildReportCollectStatsRequestIDRequest(requestID)
 	if err != nil {

@@ -9417,6 +9417,49 @@ paths:
         '413': {$ref: '#/components/responses/Failure'}
         '415': {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
+  /v1/reports/statistics/collect/data:
+    post:
+      operationId: collectStatisticsAsyncGetData
+      summary: Read collected report statistics
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: Read collected report statistics
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '401':
+          {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          {$ref: '#/components/responses/Failure'}
+        '404':
+          {$ref: '#/components/responses/Failure'}
+        '405':
+          {$ref: '#/components/responses/WrongMethod'}
+        '422':
+          {$ref: '#/components/responses/Failure'}
+        '429':
+          {$ref: '#/components/responses/Throttled'}
+        '500':
+          {$ref: '#/components/responses/Failure'}
+        '502':
+          {$ref: '#/components/responses/Failure'}
+        '503':
+          {$ref: '#/components/responses/Failure'}
+        '504':
+          {$ref: '#/components/responses/Failure'}
+        '413':
+          {$ref: '#/components/responses/Failure'}
+        '415':
+          {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/reports/statistics/collect/cancel:
     post:
       operationId: cancelCollectReportStatistics
@@ -12133,6 +12176,49 @@ paths:
         '504': {$ref: '#/components/responses/Failure'}
         '413': {$ref: '#/components/responses/Failure'}
         '415': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/patches/download-chunk:
+    post:
+      operationId: getDownloadPatchDataChunk
+      summary: Read a downloaded patch data chunk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: Read a downloaded patch data chunk
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '401':
+          {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          {$ref: '#/components/responses/Failure'}
+        '404':
+          {$ref: '#/components/responses/Failure'}
+        '405':
+          {$ref: '#/components/responses/WrongMethod'}
+        '422':
+          {$ref: '#/components/responses/Failure'}
+        '429':
+          {$ref: '#/components/responses/Throttled'}
+        '500':
+          {$ref: '#/components/responses/Failure'}
+        '502':
+          {$ref: '#/components/responses/Failure'}
+        '503':
+          {$ref: '#/components/responses/Failure'}
+        '504':
+          {$ref: '#/components/responses/Failure'}
+        '413':
+          {$ref: '#/components/responses/Failure'}
+        '415':
+          {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
   /v1/vapm/patches/{ref}/download-result:
     parameters:
@@ -20105,6 +20191,49 @@ paths:
         '504': {$ref: '#/components/responses/Failure'}
         '413': {$ref: '#/components/responses/Failure'}
         '415': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/search-async/accessor:
+    post:
+      operationId: findHostsAsyncGetAccessor
+      summary: Get accessor for an async host search
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: Get accessor for an async host search
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '401':
+          {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          {$ref: '#/components/responses/Failure'}
+        '404':
+          {$ref: '#/components/responses/Failure'}
+        '405':
+          {$ref: '#/components/responses/WrongMethod'}
+        '422':
+          {$ref: '#/components/responses/Failure'}
+        '429':
+          {$ref: '#/components/responses/Throttled'}
+        '500':
+          {$ref: '#/components/responses/Failure'}
+        '502':
+          {$ref: '#/components/responses/Failure'}
+        '503':
+          {$ref: '#/components/responses/Failure'}
+        '504':
+          {$ref: '#/components/responses/Failure'}
+        '413':
+          {$ref: '#/components/responses/Failure'}
+        '415':
+          {$ref: '#/components/responses/Failure'}
         default: {$ref: '#/components/responses/Failure'}
   /v1/devices/search-async/cancel:
     post:

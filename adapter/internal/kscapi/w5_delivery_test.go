@@ -148,7 +148,7 @@ func TestW5DeliveryMethodPoliciesCompleteness(t *testing.T) {
 		{W5MethodVapmDownloadPatchAsync, true, true, false, false},
 		{W5MethodVapmCancelDownloadPatch, true, true, false, false},
 		{W5MethodVapmGetDownloadPatchResult, false, false, true, false},
-		{W5MethodVapmGetDownloadPatchDataChunk, false, false, false, false},
+		{W5MethodVapmGetDownloadPatchDataChunk, false, false, true, false},
 		{W5MethodVapmDeleteFilesForUpdates, true, true, false, false},
 		{W5MethodVapmDeleteFilesForAllMicrosoft, true, true, false, false},
 		{W5MethodVapmDeleteFilesForAll3rdParty, true, true, false, false},

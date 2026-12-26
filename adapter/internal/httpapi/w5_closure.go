@@ -98,6 +98,7 @@ func w5ClosureRoutes() []route {
 		{method: http.MethodPost, path: "/v1/vapm/patches/download-async", operationID: "downloadPatchAsync", serve: (*Handler).serveW5DownloadPatchAsync},
 		{method: http.MethodPost, path: "/v1/vapm/patches/cancel-download", operationID: "cancelDownloadPatch", serve: (*Handler).serveW5CancelDownloadPatch},
 		{method: http.MethodGet, path: "/v1/vapm/patches/{ref}/download-result", operationID: "getDownloadPatchResult", serve: (*Handler).serveW5GetDownloadPatchResult},
+		{method: http.MethodPost, path: "/v1/vapm/patches/download-chunk", operationID: "getDownloadPatchDataChunk", serve: (*Handler).serveW5GetDownloadPatchDataChunk},
 		{method: http.MethodPost, path: "/v1/vapm/files/delete", operationID: "deleteFilesForUpdates", serve: (*Handler).serveW5DeleteFilesForUpdates},
 		{method: http.MethodPost, path: "/v1/vapm/files/delete-microsoft", operationID: "deleteFilesForAllMicrosoftUpdates", serve: (*Handler).serveW5DeleteFilesForAllMicrosoftUpdates},
 		{method: http.MethodPost, path: "/v1/vapm/files/delete-thirdparty", operationID: "deleteFilesForAll3rdPartyUpdates", serve: (*Handler).serveW5DeleteFilesForAll3rdPartyUpdates},
@@ -1541,6 +1542,24 @@ func (h *Handler) serveW5GetDownloadPatchResult(w *responseWriter, r *http.Reque
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Delivery().GetDownloadPatchResult(ctx, body.RequestID)
+	})
+}
+
+func (h *Handler) serveW5GetDownloadPatchDataChunk(w *responseWriter, r *http.Request, requestID string) {
+	var body struct {
+		RequestID string `json:"request_id"`
+		StartPos  int    `json:"start_pos"`
+		MaxSize   int    `json:"max_size"`
+	}
+	if !h.decodeStrictBody(w, r, requestID, &body) {
+		return
+	}
+	h.serveWriteBody(w, r, requestID, "getDownloadPatchDataChunk", func() bool { return true }, func(ctx context.Context) (any, int, error) {
+		data, err := h.client.Delivery().GetDownloadPatchDataChunk(ctx, body.RequestID, body.StartPos, body.MaxSize)
+		if err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"data": data}, http.StatusOK, nil
 	})
 }
 

@@ -53,6 +53,12 @@ func newClosurePeer(t *testing.T) *ktest.Peer {
 			_, _ = w.Write([]byte(`{"PxgRetVal":"async-1"}`))
 		case "/api/v1.0/HWInvStorage.ExportHWInvStorageGetData":
 			_, _ = w.Write([]byte(`{"pChunk":{"type":"binary","value":"aGk="},"nGotDataSize":2,"nDataSizeRest":0}`))
+		case "/api/v1.0/HostGroup.FindHostsAsyncGetAccessor":
+			_, _ = w.Write([]byte(`{"strAccessor":"acc-1"}`))
+		case "/api/v1.0/ReportManager.CollectStatisticsAsyncGetData":
+			_, _ = w.Write([]byte(`{"pResultData": {"type": "params", "value": {"ok": true}}}`))
+		case "/api/v1.0/VapmControlApi.GetDownloadPatchDataChunk":
+			_, _ = w.Write([]byte(`{"pChunk": {"type": "binary", "value": "aGk="}}`))
 		case "/api/v1.0/AdHosts.GetChildOUs":
 			_, _ = w.Write([]byte(`{"PxgRetVal":"acc2"}`))
 		default:
@@ -197,6 +203,19 @@ func TestW1ClosureHTTPWritesAndPolicy(t *testing.T) {
 	w = closureReq(t, rw, http.MethodPost, "/v1/inventory/hardware/export/data", map[string]any{"async_id": "async-1", "max_bytes": 1024})
 	if w.Code != http.StatusOK {
 		t.Fatalf("exportHWInvStorageGetData = %d, want 200 body=%s", w.Code, w.Body.String())
+	}
+	// Async-chain GetData reads.
+	w = closureReq(t, rw, http.MethodPost, "/v1/devices/search-async/accessor", map[string]any{"request_id": "r-1"})
+	if w.Code != http.StatusOK {
+		t.Fatalf("findHostsAsyncGetAccessor = %d, want 200 body=%s", w.Code, w.Body.String())
+	}
+	w = closureReq(t, rw, http.MethodPost, "/v1/reports/statistics/collect/data", map[string]any{"request_id": "r-1"})
+	if w.Code != http.StatusOK {
+		t.Fatalf("collectStatisticsAsyncGetData = %d, want 200 body=%s", w.Code, w.Body.String())
+	}
+	w = closureReq(t, rw, http.MethodPost, "/v1/vapm/patches/download-chunk", map[string]any{"request_id": "r-1", "start_pos": 0, "max_size": 1024})
+	if w.Code != http.StatusOK {
+		t.Fatalf("getDownloadPatchDataChunk = %d, want 200 body=%s", w.Code, w.Body.String())
 	}
 	// Subnet create.
 	w = closureReq(t, rw, http.MethodPost, "/v1/subnets", map[string]any{"cidr": "10.0.0.0/24", "name": "lab"})
