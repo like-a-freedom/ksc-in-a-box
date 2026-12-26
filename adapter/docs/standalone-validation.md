@@ -300,3 +300,12 @@ Read-only queries used `EVP_INCLUDE_VS: false`, `EVP_INCL_GNRL_EVENTS: true`, `E
 - `DELETE` with `Prefer: wait=30` returned `200` with `Preference-Applied: wait=10` for both child and parent, restoring `0` leftover groups.
 - Mode-0600 JSONL audit log recorded all write attempts without credentials or bearer tokens.
 - Device mutations (`MoveHostsToGroup`, `UpdateHost`, `RemoveUnassignedHosts`, `SendWolSignal`) remain unit-tested only because this lab has no connected Network Agent.
+
+## Live W1.4 subdomain probes (26 December 2026)
+
+Parallel read-only (plus cleaned disposable) probes against `kscl17-server-1` (`KSC Linux 17.0.0.3992`) recorded full wire shapes in `adapter/docs/research/w1-4{a-tags-params,b-network-rules,c-inventory}.md` and pure-Go codecs with `-race` tests in `adapter/internal/kscapi/{tags_params,network_rules,inventory}.go`:
+
+- **Critical safety caveat (`W1.4a`):** `HostTagsApi.GetHostsTags` crashed `kladminserver_srv` (`NRestarts=1`, recovered healthy) on a nonexistent host GUID; callers must verify host existence before calling `GetHostTags`/`GetHostsTags`.
+- **Instance-qualified `ListTags` (`W1.4a`):** requires `<ListTagID>.ListTags.*` (`HostsTags`, `InventoryTags`, `UmdmDeviceTags`); bare `ListTags.*` returns `KLSTD 1194` and `Limits.IsMethodPresent` falsely reports `false`. `HostTagsRulesApi.ExecuteRule` returns `wstrActionGuid` (not `strActionGuid`).
+- **Silent no-ops and missing fields (`W1.4b`):** all 30 methods across `HostMoveRules`, `ScanDiapasons`, `NlaDefinedNetworks`, `SubnetMasks`, and `AdHosts` reported `IsMethodPresent: true` with zero `KLSTD 1194`. `ScanDiapasons.GetDiapasons` omits `KLDPNS_ILS` (use `GetDiapason`). Several write methods are silent no-ops on missing IDs.
+- **Unimplemented async export and envelope mismatches (`W1.4c`):** `HWInvStorage.ExportHWInvStorage2` reports `IsMethodPresent: true` yet finalizes asynchronously with `KLSTD 1194` (`Function is not implemented`). `InventoryApi.GetInvProductsList`/`GetInvPatchesList` return `GNRL_EA_PARAM_1` (not documented `KLEVP_EA_PARAM_1`). `DpeKeyService.GetDeviceKeys3` returns `KLDPE 1186` on missing device; key bytes are redacted via `json:"-"` and `String()`/`GoString()`.
