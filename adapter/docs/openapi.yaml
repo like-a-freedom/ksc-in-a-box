@@ -919,6 +919,18 @@ paths:
       summary: Delete a task
       parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
       responses: {'200': {description: Deleted}, default: {$ref: '#/components/responses/Failure'}}
+    patch:
+      operationId: updateTask
+      summary: Update a task
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update a task}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/tasks/{ref}/preview:
     delete:
       operationId: previewDeleteTask
@@ -1954,6 +1966,236 @@ paths:
       parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
       responses:
         '200': {description: Read one hardware inventory object}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tasks/statistics/request:
+    post:
+      operationId: requestTaskStatistics
+      summary: Request statistics refresh for tasks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '202': {description: Request statistics refresh for tasks}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tasks/{ref}/stats2:
+    get:
+      operationId: getTaskStats2
+      summary: Read extended task statistics
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read extended task statistics}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tasks/{ref}/history-iterator:
+    get:
+      operationId: getTaskHistory
+      summary: Create task history iterator
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Create task history iterator}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tasks/{ref}/data:
+    get:
+      operationId: getTaskData
+      summary: Read raw task data
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read raw task data}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tasks:
+    post:
+      operationId: createTask
+      summary: Create a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Create a task}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tasks/{ref}/hosts/add:
+    post:
+      operationId: addHostToTask
+      summary: Add a host to a task
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Add a host to a task}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tasks/{ref}/start-event:
+    patch:
+      operationId: setTaskStartEvent
+      summary: Set task start event
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Set task start event}
+        default: {$ref: '#/components/responses/Failure'}
+    get:
+      operationId: getTaskStartEvent
+      summary: Read task start event
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read task start event}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tasks/resolve:
+    post:
+      operationId: resolveTaskId
+      summary: Resolve a PRTS task ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Resolve a PRTS task ID}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tasks/credentials/update:
+    post:
+      operationId: updateTaskCredPasswords
+      summary: Update task credential passwords
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '202': {description: Update task credential passwords}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tasks/credentials/cancel:
+    post:
+      operationId: cancelTaskCredUpdate
+      summary: Cancel credential password update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Cancel credential password update}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tasks/revisions/{ref}:
+    get:
+      operationId: getTaskByRevision
+      summary: Read task by revision
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read task by revision}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tasks/revisions/{ref}/restore:
+    post:
+      operationId: restoreTaskFromRevision
+      summary: Restore task from revision
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Restore task from revision}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tasks/import:
+    post:
+      operationId: importTask
+      summary: Import a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Import a task}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/tasks/import/commit:
+    post:
+      operationId: commitImportedTask
+      summary: Commit an imported task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Commit an imported task}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/devices/{ref}/tasks:
+    get:
+      operationId: listDeviceTasks
+      summary: List tasks of a device
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: List tasks of a device}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/host-tasks/{ref}/data:
+    get:
+      operationId: getHostTaskData
+      summary: Read host task data
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read host task data}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/host-tasks:
+    post:
+      operationId: createHostTask
+      summary: Create a host task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '201': {description: Create a host task}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/host-tasks/{ref}:
+    patch:
+      operationId: updateHostTask
+      summary: Update a host task
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Update a host task}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: deleteHostTask
+      summary: Delete a host task
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Delete a host task}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/host-tasks/{ref}/start-event:
+    patch:
+      operationId: setHostTaskStartEvent
+      summary: Set host task start event
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Set host task start event}
+        default: {$ref: '#/components/responses/Failure'}
+    get:
+      operationId: getHostTaskStartEvent
+      summary: Read host task start event
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Read host task start event}
         default: {$ref: '#/components/responses/Failure'}
 components:
   securitySchemes:
