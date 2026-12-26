@@ -15,10 +15,12 @@ type PxgError struct {
 }
 
 type Envelope struct {
-	PxgError  *PxgError
-	PxgRetVal jsontext.Value
-	Accessor  jsontext.Value
-	Chunk     jsontext.Value
+	PxgError   *PxgError
+	PxgRetVal  jsontext.Value
+	Accessor   jsontext.Value
+	Chunk      jsontext.Value
+	ActionGUID jsontext.Value
+	RequestID  jsontext.Value
 }
 
 var ErrMissingPxgRetVal = errors.New("kscapi: missing method result")
@@ -27,15 +29,23 @@ var ErrMissingPxgRetVal = errors.New("kscapi: missing method result")
 // exact key spelling. A void method legitimately returns an empty object.
 func DecodeEnvelope(body []byte) (Envelope, error) {
 	var wire *struct {
-		Error    jsontext.Value `json:"PxgError"`
-		Result   jsontext.Value `json:"PxgRetVal"`
-		Accessor jsontext.Value `json:"strAccessor"`
-		Chunk    jsontext.Value `json:"pChunk"`
+		Error      jsontext.Value `json:"PxgError"`
+		Result     jsontext.Value `json:"PxgRetVal"`
+		Accessor   jsontext.Value `json:"strAccessor"`
+		Chunk      jsontext.Value `json:"pChunk"`
+		ActionGUID jsontext.Value `json:"strActionGuid"`
+		RequestID  jsontext.Value `json:"strRequestId"`
 	}
 	if err := json.Unmarshal(body, &wire); err != nil || wire == nil {
 		return Envelope{}, ErrMalformedResponse
 	}
-	env := Envelope{PxgRetVal: wire.Result, Accessor: wire.Accessor, Chunk: wire.Chunk}
+	env := Envelope{
+		PxgRetVal:  wire.Result,
+		Accessor:   wire.Accessor,
+		Chunk:      wire.Chunk,
+		ActionGUID: wire.ActionGUID,
+		RequestID:  wire.RequestID,
+	}
 	if len(wire.Error) != 0 {
 		var native *PxgError
 		if err := json.Unmarshal(wire.Error, &native); err != nil || native == nil {

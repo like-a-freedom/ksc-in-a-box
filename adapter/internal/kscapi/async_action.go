@@ -108,7 +108,7 @@ func (r *AsyncActionRunner) Close() {
 	}
 }
 
-// Poll repeatedly checks strActionGuid on the originating connection, honoring
+// Poll repeatedly checks wstrActionGuid on the originating connection, honoring
 // lNextCheckDelay. On context expiry, it invokes cancelFn (when non-nil) within
 // CleanupTimeout and retires the connection if the final state is unknown.
 func (r *AsyncActionRunner) Poll(ctx context.Context, sessionID, actionGUID string, cancelFn func(context.Context) (bool, error)) (ActionResult, error) {

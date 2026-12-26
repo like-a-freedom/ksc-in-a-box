@@ -101,7 +101,8 @@ func NewClient(cfg TransportConfig) (*Client, error) {
 func (c *Client) call(ctx context.Context, budget *Budget, traceID [16]byte, rpc rpcRequest) (rpcResult, error) {
 	switch rpc.method {
 	case MethodGroupIdGroups, MethodGroupIdUnassigned, MethodGetGroupInfoEx, MethodGetHostInfo:
-	case MethodFindHosts:
+	case MethodFindHosts, MethodFindGroups, MethodAddGroup, MethodUpdateGroup, MethodRemoveGroup,
+		MethodMoveHostsToGroup, MethodRemoveHosts, MethodUpdateHost, MethodSendWolSignal:
 		rpc.replayUnsafe = true
 	default:
 		return rpcResult{}, transportErr(rpc.method, "validation", false, ErrInvalidTransportCfg)
@@ -304,9 +305,19 @@ func (rpc rpcRequest) decodeResponse(resp *http.Response, body []byte, result *r
 			return rpc.failure(resp.StatusCode, ErrMissingSessionID)
 		}
 		result.sessionID = id
-	case rpc.method == MethodChunkRelease || rpc.method == MethodEndSession:
+	case rpc.method == MethodChunkRelease || rpc.method == MethodEndSession ||
+		rpc.method == MethodUpdateGroup || rpc.method == MethodMoveHostsToGroup ||
+		rpc.method == MethodUpdateHost || rpc.method == MethodRemoveHosts ||
+		rpc.method == MethodSendWolSignal:
 		if !emptyAcknowledgement(body) {
 			return rpc.failure(resp.StatusCode, ErrMalformedResponse)
+		}
+	case rpc.method == MethodRemoveGroup:
+		if rpc.decode == nil {
+			return rpc.failure(resp.StatusCode, ErrInvalidTransportCfg)
+		}
+		if err := rpc.decode(envelope); err != nil {
+			return rpc.failure(resp.StatusCode, err)
 		}
 	case rpc.decode == nil:
 		return rpc.failure(resp.StatusCode, ErrInvalidTransportCfg)

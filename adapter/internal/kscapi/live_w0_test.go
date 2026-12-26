@@ -200,3 +200,80 @@ func TestLiveW0AsyncActionAndChunkedUpload(t *testing.T) {
 		t.Fatalf("UploadChunked result mismatch: got %+v, want bytes=%d sha256=%s", upRes, len(payload), hexSum)
 	}
 }
+
+func TestLiveW1GroupsCRUD(t *testing.T) {
+	endpoint, account, password, roots := liveKSCEnv(t)
+	client, err := NewClient(TransportConfig{
+		Endpoint:       endpoint,
+		RootCAs:        roots,
+		IdleLimit:      time.Minute,
+		MaxSessionAge:  5 * time.Minute,
+		CleanupTimeout: 3 * time.Second,
+		Now:            time.Now,
+		Credentials: func(context.Context) (string, string, error) {
+			return account, password, nil
+		},
+	})
+	if err != nil {
+		t.Fatalf("NewClient: %v", err)
+	}
+	defer func() { _ = client.Close(context.Background()) }()
+
+	runner := NewAsyncActionRunner(AsyncActionConfig{
+		Endpoint:       endpoint,
+		RootCAs:        roots,
+		CleanupTimeout: 3 * time.Second,
+	})
+	defer runner.Close()
+
+	budget := &Budget{MaxRPCs: 40, MaxBytes: 4 << 20, ReserveRPCs: 4, ReserveBytes: 16384}
+	trace := [16]byte{0x11, 0x22, 0x33}
+	rootID, err := client.GroupIdGroups(t.Context(), budget, trace)
+	if err != nil {
+		t.Fatalf("GroupIdGroups: %v", err)
+	}
+	name := fmt.Sprintf("w1-live-%d", time.Now().UnixNano())
+	parentID, err := client.AddGroup(t.Context(), budget, trace, rootID, name)
+	if err != nil {
+		t.Fatalf("AddGroup parent: %v", err)
+	}
+	childID, err := client.AddGroup(t.Context(), budget, trace, parentID, "sub")
+	if err != nil {
+		t.Fatalf("AddGroup child: %v", err)
+	}
+	defer func() {
+		_ = client.RemoveGroup(context.Background(), budget, trace, runner, childID)
+		_ = client.RemoveGroup(context.Background(), budget, trace, runner, parentID)
+	}()
+
+	if err := client.UpdateGroup(t.Context(), budget, trace, parentID, name+"-ren"); err != nil {
+		t.Fatalf("UpdateGroup: %v", err)
+	}
+	det, err := client.GetGroupDetails(t.Context(), budget, trace, parentID)
+	if err != nil || det.Name != name+"-ren" || det.ParentID != rootID {
+		t.Fatalf("GetGroupDetails got %+v err=%v", det, err)
+	}
+	children, err := client.FindChildGroups(t.Context(), budget, trace, parentID, 10, 60)
+	if err != nil || len(children.Rows) != 1 || children.Rows[0].ID != childID || !children.Exhausted {
+		t.Fatalf("FindChildGroups got %+v err=%v", children, err)
+	}
+	// Non-empty delete must map to ErrGroupNotEmpty.
+	if err := client.RemoveGroup(t.Context(), budget, trace, runner, parentID); err != ErrGroupNotEmpty {
+		t.Fatalf("RemoveGroup non-empty got %v, want ErrGroupNotEmpty", err)
+	}
+	if err := client.RemoveGroup(t.Context(), budget, trace, runner, childID); err != nil {
+		t.Fatalf("RemoveGroup child: %v", err)
+	}
+	if err := client.RemoveGroup(t.Context(), budget, trace, runner, parentID); err != nil {
+		t.Fatalf("RemoveGroup parent: %v", err)
+	}
+	after, err := client.FindChildGroups(t.Context(), budget, trace, rootID, 10, 60)
+	if err != nil {
+		t.Fatalf("FindChildGroups baseline after: %v", err)
+	}
+	for _, row := range after.Rows {
+		if row.ID == parentID || row.ID == childID {
+			t.Fatalf("leftover group %d after cleanup", row.ID)
+		}
+	}
+}
