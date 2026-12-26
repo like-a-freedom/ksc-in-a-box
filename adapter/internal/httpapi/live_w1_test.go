@@ -74,9 +74,11 @@ func TestLiveW1HTTPGroupsAcceptance(t *testing.T) {
 		TargetGeneration: "live-w1",
 		ReferenceKey:     key,
 		RootCAs:          roots,
-		Credentials:      func(context.Context) (adapter.Credentials, error) { return adapter.PasswordCredentials(account, password), nil },
-		Authorize:        policy.Authorize,
-		Limits:           adapter.Limits{Timeout: 15 * time.Second},
+		Credentials: func(context.Context) (adapter.Credentials, error) {
+			return adapter.PasswordCredentials(account, password), nil
+		},
+		Authorize: policy.Authorize,
+		Limits:    adapter.Limits{Timeout: 15 * time.Second},
 	})
 	if err != nil {
 		t.Fatal(err)

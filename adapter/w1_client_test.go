@@ -146,7 +146,7 @@ func TestW1ClientDefaultReadOnlyAndAsyncGateIsolation(t *testing.T) {
 		TargetGeneration: "gen-1",
 		ReferenceKey:     key,
 		RootCAs:          pool,
-		Credentials:      func(context.Context) (Credentials, error) { return NewCredentials("u", "p") },
+		Credentials:      func(context.Context) (Credentials, error) { return PasswordCredentials("u", "p"), nil },
 		Authorize:        roPolicy.Authorize,
 		Limits:           Limits{Timeout: 5 * time.Second},
 	})
@@ -184,7 +184,7 @@ func TestW1ClientDefaultReadOnlyAndAsyncGateIsolation(t *testing.T) {
 		TargetGeneration: "gen-1",
 		ReferenceKey:     key,
 		RootCAs:          pool,
-		Credentials:      func(context.Context) (Credentials, error) { return NewCredentials("u", "p") },
+		Credentials:      func(context.Context) (Credentials, error) { return PasswordCredentials("u", "p"), nil },
 		Authorize:        rwPolicy.Authorize,
 		AuditSink: func(_ context.Context, ev AuditEvent) error {
 			auditMu.Lock()

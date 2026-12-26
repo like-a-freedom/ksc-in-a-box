@@ -285,3 +285,18 @@ Read-only queries used `EVP_INCLUDE_VS: false`, `EVP_INCL_GNRL_EVENTS: true`, `E
 - `WolSender.SendWolSignal` exists and returned `KLSTD 1186` for an empty host list.
 - `Policy.GetPoliciesForGroup` returned `{"PxgRetVal": []}` on group 0.
 - Final baseline check: managed root children count was `0` after cleanup.
+
+## Live W1 core HTTP acceptance (26 December 2026)
+
+26 December 2026 · OrbStack against `kscl17-server-1` · KSC Linux `17.0.0.3992` · TLS verified via `ksc-ca.pem` · `kscadmin` password-only session · Disposable groups cleaned up
+
+`TestLiveW1HTTPGroupsAcceptance` (`adapter/internal/httpapi/live_w1_test.go`, `-tags=live`) exercised the full HTTP W1 write pipeline against the live server in `2.85s`:
+
+- `GET /v1/groups/roots` returned `200` with both root references.
+- `POST /v1/groups/preview` returned `200` with `would_be_allowed: true` without creating a group.
+- `POST /v1/groups` returned `201 Created` with a strong `"fp1:..."` `ETag` and opaque `grp_c_1_` ref.
+- `PATCH /v1/groups/{ref}` with stale `If-Match` returned `412 Precondition Failed`; valid `If-Match` returned `200` with an updated `ETag`.
+- Deleting a non-empty parent group returned `409 Conflict` without removing either parent or child.
+- `DELETE` with `Prefer: wait=30` returned `200` with `Preference-Applied: wait=10` for both child and parent, restoring `0` leftover groups.
+- Mode-0600 JSONL audit log recorded all write attempts without credentials or bearer tokens.
+- Device mutations (`MoveHostsToGroup`, `UpdateHost`, `RemoveUnassignedHosts`, `SendWolSignal`) remain unit-tested only because this lab has no connected Network Agent.
