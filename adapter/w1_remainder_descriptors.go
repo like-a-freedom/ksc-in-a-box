@@ -63,7 +63,7 @@ const (
 func W1RemainderDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		readDesc(OpW1RAdHostsGetChildComputer, "getChildComputer", "AdHosts.GetChildComputer"),
-		updateDesc(OpW1RHostGroupGroupIdSuper, "groupIdSuper", BlastRadiusTarget, "HostGroup.GroupIdSuper"),
+		readDesc(OpW1RHostGroupGroupIdSuper, "groupIdSuper", "HostGroup.GroupIdSuper"),
 		readDesc(OpW1RHostGroupGetGroupInfo, "getGroupInfo", "HostGroup.GetGroupInfo"),
 		readDesc(OpW1RHostGroupGetSubgroups, "getSubgroups", "HostGroup.GetSubgroups"),
 		readDesc(OpW1RHostGroupGetGroupId, "getGroupId", "HostGroup.GetGroupId"),
@@ -86,11 +86,11 @@ func W1RemainderDescriptors() []OperationDescriptor {
 		updateDesc(OpW1RHostGroupAddHostsForSync, "addHostsForSync", BlastRadiusTarget, "HostGroup.AddHostsForSync"),
 		updateDesc(OpW1RHostGroupAddGroupHostsForSync, "addGroupHostsForSync", BlastRadiusTarget, "HostGroup.AddGroupHostsForSync"),
 		readDesc(OpW1RHostGroupGetHostProducts, "getHostProducts", "HostGroup.GetHostProducts"),
-		updateDesc(OpW1RHostGroupSS_Read, "groupSettingsRead", BlastRadiusTarget, "HostGroup.SS_Read"),
+		readDesc(OpW1RHostGroupSS_Read, "groupSettingsRead", "HostGroup.SS_Read"),
 		updateDesc(OpW1RHostGroupSS_Write, "groupSettingsWrite", BlastRadiusTarget, "HostGroup.SS_Write"),
 		updateDesc(OpW1RHostGroupSS_CreateSection, "groupSettingsCreateSection", BlastRadiusTarget, "HostGroup.SS_CreateSection"),
 		updateDesc(OpW1RHostGroupSS_DeleteSection, "groupSettingsDeleteSection", BlastRadiusTarget, "HostGroup.SS_DeleteSection"),
-		updateDesc(OpW1RHostGroupSS_GetNames, "groupSettingsGetNames", BlastRadiusTarget, "HostGroup.SS_GetNames"),
+		readDesc(OpW1RHostGroupSS_GetNames, "groupSettingsGetNames", "HostGroup.SS_GetNames"),
 		readDesc(OpW1RHostGroupGetRunTimeInfo, "getRunTimeInfo", "HostGroup.GetRunTimeInfo"),
 		readDesc(OpW1RHostGroupGetStaticInfo, "getStaticInfo", "HostGroup.GetStaticInfo"),
 		updateDesc(OpW1RHostGroupSetNextMode, "setNextMode", BlastRadiusTarget, "HostGroup.SetNextMode"),

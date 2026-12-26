@@ -10,7 +10,7 @@ import (
 
 func (g *Groups) GroupIdSuper(ctx context.Context) (int, error) {
 	var out int
-	err := g.client.runExtOp(ctx, OpW1RHostGroupGroupIdSuper, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	err := g.client.runExtOp(ctx, OpW1RHostGroupGroupIdSuper, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = g.client.native.GroupIdSuper(ctx, b)
 		return rerr
@@ -213,7 +213,7 @@ func (g *Groups) GetHostProductsParams(ctx context.Context, hostName string) (js
 
 func (g *Groups) HostGroupSSRead(ctx context.Context, params map[string]any) (jsontext.Value, error) {
 	var out jsontext.Value
-	err := g.client.runExtOp(ctx, OpW1RHostGroupSS_Read, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	err := g.client.runExtOp(ctx, OpW1RHostGroupSS_Read, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = g.client.native.HostGroupSSRead(ctx, b, params)
 		return rerr
@@ -244,7 +244,7 @@ func (g *Groups) HostGroupSSDeleteSection(ctx context.Context, params map[string
 
 func (g *Groups) HostGroupSSGetNames(ctx context.Context, params map[string]any) (jsontext.Value, error) {
 	var out jsontext.Value
-	err := g.client.runExtOp(ctx, OpW1RHostGroupSS_GetNames, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	err := g.client.runExtOp(ctx, OpW1RHostGroupSS_GetNames, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = g.client.native.HostGroupSSGetNames(ctx, b, params)
 		return rerr
