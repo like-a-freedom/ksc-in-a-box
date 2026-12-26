@@ -1299,6 +1299,17 @@ paths:
       operationId: listTrafficRestrictions
       summary: List traffic restrictions
       responses: {'200': {description: Traffic restrictions}, default: {$ref: '#/components/responses/Failure'}}
+    post:
+      operationId: addRestriction
+      summary: Add a traffic restriction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Add a traffic restriction}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/traffic/restrictions/{id}:
     delete:
       operationId: deleteTrafficRestriction
@@ -1316,6 +1327,17 @@ paths:
       operationId: listUpdateAgents
       summary: List distribution points and update agents
       responses: {'200': {description: Update agents}, default: {$ref: '#/components/responses/Failure'}}
+    post:
+      operationId: registerUpdateAgent
+      summary: Register an update agent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Register an update agent}
+        default: {$ref: '#/components/responses/Failure'}
   /v1/update-agents/auto-assign:
     get:
       operationId: getUpdateAgentsAutoAssign
@@ -2876,6 +2898,1384 @@ paths:
             schema: {type: object, additionalProperties: true}
       responses:
         '200': {description: Reset report statistics data}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/published:
+    get:
+      operationId: isPackagePublished
+      summary: PackagesApi.IsPackagePublished
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PackagesApi.IsPackagePublished}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/publish-standalone:
+    post:
+      operationId: publishStandalonePackage
+      summary: PackagesApi.PublishStandalonePackage
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.PublishStandalonePackage}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/publish-standalone/remote:
+    post:
+      operationId: publishStandalonePackageForRemoteWebSrv
+      summary: PackagesApi.PublishStandalonePackageForRemoteWebSrv
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.PublishStandalonePackageForRemoteWebSrv}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/publish-mobile-manifest:
+    post:
+      operationId: publishMobileManifest
+      summary: PackagesApi.PublishMobileManifest
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.PublishMobileManifest}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/prepublish-mobile:
+    post:
+      operationId: prePublishMobilePackage
+      summary: PackagesApi.PrePublishMobilePackage
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.PrePublishMobilePackage}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/prepublish-mobile/remote:
+    post:
+      operationId: prePublishMobilePackageForRemoteWebSrv
+      summary: PackagesApi.PrePublishMobilePackageForRemoteWebSrv
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.PrePublishMobilePackageForRemoteWebSrv}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/publish-mobile:
+    post:
+      operationId: publishMobilePackage
+      summary: PackagesApi.PublishMobilePackage
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.PublishMobilePackage}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: unpublishMobilePackage
+      summary: PackagesApi.UnpublishMobilePackage
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.UnpublishMobilePackage}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/executables/{ref}/publish-ios:
+    post:
+      operationId: publishStandaloneIosPackage
+      summary: PackagesApi.PublishStandaloneIosPackage
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.PublishStandaloneIosPackage}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/record/cancel:
+    post:
+      operationId: cancelRecordNewPackage
+      summary: PackagesApi.CancelRecordNewPackage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.CancelRecordNewPackage}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/allow-shared-prerequisites:
+    post:
+      operationId: allowSharedPrerequisitesInstallation
+      summary: PackagesApi.AllowSharedPrerequisitesInstallation
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.AllowSharedPrerequisitesInstallation}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/resolve-lcid:
+    post:
+      operationId: resolvePackageLcid
+      summary: PackagesApi.ResolvePackageLcid
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.ResolvePackageLcid}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/user-agreements:
+    get:
+      operationId: getUserAgreements
+      summary: PackagesApi.GetUserAgreements
+      responses:
+        '200': {description: PackagesApi.GetUserAgreements}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/record-vapm-async:
+    post:
+      operationId: recordVapmPackageAsync
+      summary: PackagesApi.RecordVapmPackageAsync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.RecordVapmPackageAsync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/intranet-folder/new:
+    post:
+      operationId: getIntranetFolderForNewPackage
+      summary: PackagesApi.GetIntranetFolderForNewPackage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.GetIntranetFolderForNewPackage}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/intranet-folder:
+    get:
+      operationId: getIntranetFolderForPackage
+      summary: PackagesApi.GetIntranetFolderForPackage
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PackagesApi.GetIntranetFolderForPackage}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/record:
+    post:
+      operationId: recordNewPackage
+      summary: PackagesApi.RecordNewPackage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.RecordNewPackage}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/record2:
+    post:
+      operationId: recordNewPackage2
+      summary: PackagesApi.RecordNewPackage2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.RecordNewPackage2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/record-async:
+    post:
+      operationId: recordNewPackageAsync
+      summary: PackagesApi.RecordNewPackageAsync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.RecordNewPackageAsync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/record3:
+    post:
+      operationId: recordNewPackage3
+      summary: PackagesApi.RecordNewPackage3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.RecordNewPackage3}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/record3-async:
+    post:
+      operationId: recordNewPackage3Async
+      summary: PackagesApi.RecordNewPackage3Async
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.RecordNewPackage3Async}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/remove2:
+    delete:
+      operationId: removePackage2
+      summary: PackagesApi.RemovePackage2
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.RemovePackage2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/login-script:
+    get:
+      operationId: getLoginScript
+      summary: PackagesApi.GetLoginScript
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PackagesApi.GetLoginScript}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/license-key:
+    get:
+      operationId: getLicenseKey
+      summary: PackagesApi.GetLicenseKey
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PackagesApi.GetLicenseKey}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: setLicenseKey
+      summary: PackagesApi.SetLicenseKey
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.SetLicenseKey}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/cfg-file:
+    get:
+      operationId: readPkgCfgFile
+      summary: PackagesApi.ReadPkgCfgFile
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PackagesApi.ReadPkgCfgFile}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: writePkgCfgFile
+      summary: PackagesApi.WritePkgCfgFile
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.WritePkgCfgFile}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/kpd-file:
+    get:
+      operationId: readKpdFile
+      summary: PackagesApi.ReadKpdFile
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PackagesApi.ReadKpdFile}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/kpd/profile-string:
+    get:
+      operationId: getKpdProfileString
+      summary: PackagesApi.GetKpdProfileString
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PackagesApi.GetKpdProfileString}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: writeKpdProfileString
+      summary: PackagesApi.WriteKpdProfileString
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.WriteKpdProfileString}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/reboot-options:
+    get:
+      operationId: getRebootOptionsEx
+      summary: PackagesApi.GetRebootOptionsEx
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PackagesApi.GetRebootOptionsEx}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/incompatible-apps:
+    get:
+      operationId: getIncompatibleAppsInfo
+      summary: PackagesApi.GetIncompatibleAppsInfo
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PackagesApi.GetIncompatibleAppsInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/incompatible-apps/remove:
+    patch:
+      operationId: setRemoveIncompatibleApps
+      summary: PackagesApi.SetRemoveIncompatibleApps
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.SetRemoveIncompatibleApps}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/executable/create-async:
+    post:
+      operationId: createExecutablePkgAsync
+      summary: PackagesApi.CreateExecutablePkgAsync
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.CreateExecutablePkgAsync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/executables/cancel-create:
+    post:
+      operationId: cancelCreateExecutablePkg
+      summary: PackagesApi.CancelCreateExecutablePkg
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.CancelCreateExecutablePkg}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/update-bases-async:
+    post:
+      operationId: updateBasesInPackagesAsync
+      summary: PackagesApi.UpdateBasesInPackagesAsync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.UpdateBasesInPackagesAsync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/update-bases/cancel:
+    post:
+      operationId: cancelUpdateBasesInPackages
+      summary: PackagesApi.CancelUpdateBasesInPackages
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.CancelUpdateBasesInPackages}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/retranslate-async:
+    post:
+      operationId: retranslateToVServerAsync
+      summary: PackagesApi.RetranslateToVServerAsync
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.RetranslateToVServerAsync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/move-rules/{ref}:
+    get:
+      operationId: getMoveRuleInfo
+      summary: PackagesApi.GetMoveRuleInfo
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PackagesApi.GetMoveRuleInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/executables/{ref}/file-async:
+    post:
+      operationId: getExecutablePkgFileAsync
+      summary: PackagesApi.GetExecutablePkgFileAsync
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.GetExecutablePkgFileAsync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/executables/cancel-file:
+    post:
+      operationId: cancelGetExecutablePkgFile
+      summary: PackagesApi.CancelGetExecutablePkgFile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.CancelGetExecutablePkgFile}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/eulas/{ref}:
+    get:
+      operationId: getEulaText
+      summary: PackagesApi.GetEulaText
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PackagesApi.GetEulaText}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/eulas/accept:
+    post:
+      operationId: acceptEulas
+      summary: PackagesApi.AcceptEulas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.AcceptEulas}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/reset-server-settings:
+    post:
+      operationId: resetDefaultServerSpecificSettings
+      summary: PackagesApi.ResetDefaultServerSpecificSettings
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.ResetDefaultServerSpecificSettings}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/extended-sign:
+    post:
+      operationId: addExtendedSign
+      summary: PackagesApi.AddExtendedSign
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.AddExtendedSign}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/extended-sign-async:
+    post:
+      operationId: addExtendedSignAsync
+      summary: PackagesApi.AddExtendedSignAsync
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.AddExtendedSignAsync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/from-archive/{ref}:
+    get:
+      operationId: getPackageInfoFromArchive
+      summary: PackagesApi.GetPackageInfoFromArchive
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PackagesApi.GetPackageInfoFromArchive}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/plugin:
+    get:
+      operationId: getPackagePlugin
+      summary: PackagesApi.GetPackagePlugin
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PackagesApi.GetPackagePlugin}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/cleaner/update-async:
+    post:
+      operationId: updateCleanerFileAsync2
+      summary: PackagesApi.UpdateCleanerFileAsync2
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.UpdateCleanerFileAsync2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/cleaner/cancel:
+    post:
+      operationId: cancelUpdateCleanerFileAsync
+      summary: PackagesApi.CancelUpdateCleanerFileAsync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.CancelUpdateCleanerFileAsync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/info3:
+    get:
+      operationId: getPackageInfo3
+      summary: PackagesApi.GetPackageInfo3
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PackagesApi.GetPackageInfo3}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/settings/{section}:
+    get:
+      operationId: sS_Read
+      summary: PackagesApi.SS_Read
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PackagesApi.SS_Read}
+        default: {$ref: '#/components/responses/Failure'}
+    patch:
+      operationId: sS_Write
+      summary: PackagesApi.SS_Write
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.SS_Write}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/settings/{section}/operation:
+    post:
+      operationId: sS_SectionOperation
+      summary: PackagesApi.SS_SectionOperation
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PackagesApi.SS_SectionOperation}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/settings:
+    get:
+      operationId: sS_GetNames
+      summary: PackagesApi.SS_GetNames
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PackagesApi.SS_GetNames}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/patches/{ref}/template:
+    get:
+      operationId: getTemplate
+      summary: PatchParameters.GetTemplate
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PatchParameters.GetTemplate}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/patches/{ref}/values:
+    patch:
+      operationId: setValues
+      summary: PatchParameters.SetValues
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PatchParameters.SetValues}
+        default: {$ref: '#/components/responses/Failure'}
+    get:
+      operationId: getValues
+      summary: PatchParameters.GetValues
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PatchParameters.GetValues}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/packages/{ref}/patch-values:
+    patch:
+      operationId: setValuesByPkg
+      summary: PatchParameters.SetValuesByPkg
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: PatchParameters.SetValuesByPkg}
+        default: {$ref: '#/components/responses/Failure'}
+    get:
+      operationId: getValuesByPkg
+      summary: PatchParameters.GetValuesByPkg
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: PatchParameters.GetValuesByPkg}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/patches/approve:
+    post:
+      operationId: approvePatch
+      summary: AKPatches.ApprovePatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: AKPatches.ApprovePatch}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/patches/forbid:
+    post:
+      operationId: forbidPatch
+      summary: AKPatches.ForbidPatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: AKPatches.ForbidPatch}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/products/auto-update:
+    patch:
+      operationId: setProductAutoUpdateState
+      summary: IVapmSrvService.SetProductAutoUpdateState
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: IVapmSrvService.SetProductAutoUpdateState}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/traffic/restrictions/{ref}:
+    patch:
+      operationId: updateRestriction
+      summary: TrafficManager.UpdateRestriction
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: TrafficManager.UpdateRestriction}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/update-agents/default-registration:
+    get:
+      operationId: getDefaultUpdateAgentRegistrationInfo
+      summary: UaControl.GetDefaultUpdateAgentRegistrationInfo
+      responses:
+        '200': {description: UaControl.GetDefaultUpdateAgentRegistrationInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/update-agents/{ref}:
+    patch:
+      operationId: modifyUpdateAgent
+      summary: UaControl.ModifyUpdateAgent
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: UaControl.ModifyUpdateAgent}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: unregisterUpdateAgent
+      summary: UaControl.UnregisterUpdateAgent
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: UaControl.UnregisterUpdateAgent}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/update-agents/{ref}/info:
+    get:
+      operationId: getUpdateAgentInfo
+      summary: UaControl.GetUpdateAgentInfo
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: UaControl.GetUpdateAgentInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/update-agents/host/{ref}/display-info:
+    get:
+      operationId: getUpdateAgentsDisplayInfoForHost
+      summary: UaControl.GetUpdateAgentsDisplayInfoForHost
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: UaControl.GetUpdateAgentsDisplayInfoForHost}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/update-agents/dmz-gateways:
+    post:
+      operationId: registerDmzGateway
+      summary: UaControl.RegisterDmzGateway
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: UaControl.RegisterDmzGateway}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/updates/remove:
+    post:
+      operationId: removeUpdates
+      summary: Updates.RemoveUpdates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Updates.RemoveUpdates}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/updates/remove/cancel:
+    post:
+      operationId: removeUpdatesCancel
+      summary: Updates.RemoveUpdatesCancel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Updates.RemoveUpdatesCancel}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/component-updates/update-async:
+    post:
+      operationId: updateAsync
+      summary: UpdComps.UpdateAsync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: UpdComps.UpdateAsync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/component-updates/async-update:
+    post:
+      operationId: asyncUpdate
+      summary: UpdComps.AsyncUpdate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: UpdComps.AsyncUpdate}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/component-updates/stop:
+    post:
+      operationId: stop
+      summary: UpdComps.Stop
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: UpdComps.Stop}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/distributives/{ref}/download-async:
+    post:
+      operationId: downloadDistributiveAsync
+      summary: KLEVerControl.DownloadDistributiveAsync
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: KLEVerControl.DownloadDistributiveAsync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/distributives/cancel-download:
+    post:
+      operationId: cancelDownloadDistributive
+      summary: KLEVerControl.CancelDownloadDistributive
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: KLEVerControl.CancelDownloadDistributive}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/distributives/{ref}/download-result:
+    get:
+      operationId: getDownloadDistributiveResult
+      summary: KLEVerControl.GetDownloadDistributiveResult
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: KLEVerControl.GetDownloadDistributiveResult}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/distributives/change-create:
+    post:
+      operationId: changeCreatePackage
+      summary: KLEVerControl.ChangeCreatePackage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: KLEVerControl.ChangeCreatePackage}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/patches/{ref}/eula-ids:
+    get:
+      operationId: getEulasIdsForPatchPrerequisites
+      summary: VapmControlApi.GetEulasIdsForPatchPrerequisites
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: VapmControlApi.GetEulasIdsForPatchPrerequisites}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/patches/{ref}/supported-lcids:
+    get:
+      operationId: getSupportedLcidsForPatchPrerequisites
+      summary: VapmControlApi.GetSupportedLcidsForPatchPrerequisites
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: VapmControlApi.GetSupportedLcidsForPatchPrerequisites}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/patches/download-async:
+    post:
+      operationId: downloadPatchAsync
+      summary: VapmControlApi.DownloadPatchAsync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: VapmControlApi.DownloadPatchAsync}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/patches/cancel-download:
+    post:
+      operationId: cancelDownloadPatch
+      summary: VapmControlApi.CancelDownloadPatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: VapmControlApi.CancelDownloadPatch}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/patches/{ref}/download-result:
+    get:
+      operationId: getDownloadPatchResult
+      summary: VapmControlApi.GetDownloadPatchResult
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: VapmControlApi.GetDownloadPatchResult}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/files/delete:
+    post:
+      operationId: deleteFilesForUpdates
+      summary: VapmControlApi.DeleteFilesForUpdates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: VapmControlApi.DeleteFilesForUpdates}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/files/delete-microsoft:
+    post:
+      operationId: deleteFilesForAllMicrosoftUpdates
+      summary: VapmControlApi.DeleteFilesForAllMicrosoftUpdates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: VapmControlApi.DeleteFilesForAllMicrosoftUpdates}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/files/delete-thirdparty:
+    post:
+      operationId: deleteFilesForAll3rdPartyUpdates
+      summary: VapmControlApi.DeleteFilesForAll3rdPartyUpdates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: VapmControlApi.DeleteFilesForAll3rdPartyUpdates}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/files/delete-all:
+    post:
+      operationId: deleteFilesForAllUpdates
+      summary: VapmControlApi.DeleteFilesForAllUpdates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: VapmControlApi.DeleteFilesForAllUpdates}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/files/cancel-delete:
+    post:
+      operationId: cancelDeleteFilesForUpdates
+      summary: VapmControlApi.CancelDeleteFilesForUpdates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: VapmControlApi.CancelDeleteFilesForUpdates}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/download/initiate:
+    post:
+      operationId: initiateDownload
+      summary: VapmControlApi.InitiateDownload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: VapmControlApi.InitiateDownload}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/languages:
+    get:
+      operationId: getUpdateSupportedLanguagesFilter
+      summary: VapmControlApi.GetUpdateSupportedLanguagesFilter
+      responses:
+        '200': {description: VapmControlApi.GetUpdateSupportedLanguagesFilter}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/pending-tasks:
+    get:
+      operationId: getPendingRulesTasks
+      summary: VapmControlApi.GetPendingRulesTasks
+      responses:
+        '200': {description: VapmControlApi.GetPendingRulesTasks}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/patches/approval:
+    post:
+      operationId: changeApproval
+      summary: VapmControlApi.ChangeApproval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: VapmControlApi.ChangeApproval}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/eulas/ids-for-updates:
+    get:
+      operationId: getEulasIdsForUpdates
+      summary: VapmControlApi.GetEulasIdsForUpdates
+      responses:
+        '200': {description: VapmControlApi.GetEulasIdsForUpdates}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/eulas/{ref}:
+    get:
+      operationId: getEulaParams
+      summary: VapmControlApi.GetEulaParams
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: VapmControlApi.GetEulaParams}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/eulas/info:
+    post:
+      operationId: getEulasInfo
+      summary: VapmControlApi.GetEulasInfo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: VapmControlApi.GetEulasInfo}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/eulas/accept:
+    post:
+      operationId: acceptVapmEulas
+      summary: VapmControlApi.AcceptEulas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: VapmControlApi.AcceptEulas}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/eulas/decline:
+    post:
+      operationId: declineEulas
+      summary: VapmControlApi.DeclineEulas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: VapmControlApi.DeclineEulas}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/vulnerabilities/ignorance:
+    post:
+      operationId: changeVulnerabilityIgnorance
+      summary: VapmControlApi.ChangeVulnerabilityIgnorance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: VapmControlApi.ChangeVulnerabilityIgnorance}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/vulnerabilities/fix-packages:
+    post:
+      operationId: setPackagesToFixVulnerability
+      summary: VapmControlApi.SetPackagesToFixVulnerability
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: VapmControlApi.SetPackagesToFixVulnerability}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/vulnerabilities/eula-ids:
+    get:
+      operationId: getEulasIdsForVulnerabilitiesPatches
+      summary: VapmControlApi.GetEulasIdsForVulnerabilitiesPatches
+      responses:
+        '200': {description: VapmControlApi.GetEulasIdsForVulnerabilitiesPatches}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/vapm/vulnerabilities/eula-ids2:
+    get:
+      operationId: getEulasIdsForVulnerabilitiesPatches2
+      summary: VapmControlApi.GetEulasIdsForVulnerabilitiesPatches2
+      responses:
+        '200': {description: VapmControlApi.GetEulasIdsForVulnerabilitiesPatches2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/inventory/products:
+    post:
+      operationId: addLicenseProduct
+      summary: InvLicenseProducts.AddLicenseProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: InvLicenseProducts.AddLicenseProduct}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/inventory/products/{ref}:
+    patch:
+      operationId: updateLicenseProduct
+      summary: InvLicenseProducts.UpdateLicenseProduct
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: InvLicenseProducts.UpdateLicenseProduct}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/inventory/keys:
+    post:
+      operationId: addLicenseKey
+      summary: InvLicenseProducts.AddLicenseKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: InvLicenseProducts.AddLicenseKey}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/inventory/keys/{ref}:
+    patch:
+      operationId: updateLicenseKey
+      summary: InvLicenseProducts.UpdateLicenseKey
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: InvLicenseProducts.UpdateLicenseKey}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: deleteLicenseKey
+      summary: InvLicenseProducts.DeleteLicenseKey
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: InvLicenseProducts.DeleteLicenseKey}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/sync:
+    post:
+      operationId: synchronizeLicInfo2
+      summary: LicenseInfoSync.SynchronizeLicInfo2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: LicenseInfoSync.SynchronizeLicInfo2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/uninstall:
+    post:
+      operationId: tryToUnistallLicense
+      summary: LicenseInfoSync.TryToUnistallLicense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: LicenseInfoSync.TryToUnistallLicense}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/saas/valid:
+    post:
+      operationId: isLicForSaasValid2
+      summary: LicenseInfoSync.IsLicForSaasValid2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: LicenseInfoSync.IsLicForSaasValid2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/saas/install:
+    post:
+      operationId: tryToInstallLicForSaas2
+      summary: LicenseInfoSync.TryToInstallLicForSaas2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: LicenseInfoSync.TryToInstallLicForSaas2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/pcloud/{ref}:
+    get:
+      operationId: isPCloudKey
+      summary: LicenseInfoSync.IsPCloudKey
+      parameters: [{name: ref, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: LicenseInfoSync.IsPCloudKey}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/pcloud/check:
+    post:
+      operationId: isPCloudKey2
+      summary: LicenseInfoSync.IsPCloudKey2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: LicenseInfoSync.IsPCloudKey2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/host-keys:
+    get:
+      operationId: acquireKeysForProductOnHost
+      summary: LicenseInfoSync.AcquireKeysForProductOnHost
+      responses:
+        '200': {description: LicenseInfoSync.AcquireKeysForProductOnHost}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/host-keys2:
+    get:
+      operationId: acquireKeysForProductOnHost2
+      summary: LicenseInfoSync.AcquireKeysForProductOnHost2
+      responses:
+        '200': {description: LicenseInfoSync.AcquireKeysForProductOnHost2}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/host-key-data:
+    get:
+      operationId: getKeyDataForHost
+      summary: LicenseInfoSync.GetKeyDataForHost
+      responses:
+        '200': {description: LicenseInfoSync.GetKeyDataForHost}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/keys/install:
+    post:
+      operationId: installKey
+      summary: LicenseKeys.InstallKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: LicenseKeys.InstallKey}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/keys/uninstall:
+    post:
+      operationId: uninstallKey
+      summary: LicenseKeys.UninstallKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: LicenseKeys.UninstallKey}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/keys/data:
+    post:
+      operationId: getKeyData
+      summary: LicenseKeys.GetKeyData
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: LicenseKeys.GetKeyData}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/keys/enum:
+    post:
+      operationId: enumKeys
+      summary: LicenseKeys.EnumKeys
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: LicenseKeys.EnumKeys}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/keys/hosts:
+    post:
+      operationId: acquireKeyHosts
+      summary: LicenseKeys.AcquireKeyHosts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: LicenseKeys.AcquireKeyHosts}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/keys/saas-valid:
+    post:
+      operationId: checkIfSaasLicenseIsValid
+      summary: LicenseKeys.CheckIfSaasLicenseIsValid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: LicenseKeys.CheckIfSaasLicenseIsValid}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/keys/saas-install:
+    post:
+      operationId: saasTryToInstall
+      summary: LicenseKeys.SaasTryToInstall
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: LicenseKeys.SaasTryToInstall}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/keys/saas-uninstall:
+    post:
+      operationId: saasTryToUninstall
+      summary: LicenseKeys.SaasTryToUninstall
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: LicenseKeys.SaasTryToUninstall}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/keys/adjust:
+    post:
+      operationId: adjustKey
+      summary: LicenseKeys.AdjustKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: LicenseKeys.AdjustKey}
+        default: {$ref: '#/components/responses/Failure'}
+  /v1/licenses/keys/download-files:
+    post:
+      operationId: downloadKeyFiles
+      summary: LicenseKeys.DownloadKeyFiles
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: LicenseKeys.DownloadKeyFiles}
         default: {$ref: '#/components/responses/Failure'}
 components:
   securitySchemes:
