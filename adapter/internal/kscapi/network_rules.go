@@ -179,9 +179,9 @@ type HostMoveRuleInput struct {
 // Wire IPv4 values use network byte order interpreted as a little-endian uint32
 // (for example, a /24 netmask is 16777215 / 0x00ffffff).
 type ScanInterval struct {
-	IsSubnet    bool
-	MaskOrLow   uint32
-	SubnetOrHi  uint32
+	IsSubnet   bool
+	MaskOrLow  uint32
+	SubnetOrHi uint32
 }
 
 // ScanDiapason represents a decoded ScanDiapasons record.

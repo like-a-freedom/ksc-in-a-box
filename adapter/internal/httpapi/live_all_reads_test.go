@@ -54,7 +54,9 @@ func TestLiveReadRoutesW1ExtToW4(t *testing.T) {
 		RootCAs:          roots,
 		Authorize:        policy.Authorize,
 		Limits:           adapter.Limits{Timeout: 15 * time.Second, CleanupTimeout: 3 * time.Second},
-		Credentials:      func(context.Context) (adapter.Credentials, error) { return adapter.PasswordCredentials(user, pass), nil },
+		Credentials: func(context.Context) (adapter.Credentials, error) {
+			return adapter.PasswordCredentials(user, pass), nil
+		},
 	})
 	if err != nil {
 		t.Fatal(err)

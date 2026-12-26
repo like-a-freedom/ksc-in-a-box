@@ -46,13 +46,13 @@ const (
 	OpCanConfigure2Fa         Operation = "access.totp.can_configure.get"
 
 	// W6 Server Topology & Virtual Servers
-	OpGetChildServers       Operation = "topology.servers.list"
-	OpGetServerInfo         Operation = "topology.servers.get"
-	OpDeleteServer          Operation = "topology.servers.delete"
-	OpGetVServers           Operation = "topology.vservers.list"
-	OpGetVServerInfo        Operation = "topology.vservers.get"
-	OpGetVServerStatistic2  Operation = "topology.vservers.stats.get"
-	OpDeleteVServer         Operation = "topology.vservers.delete"
+	OpGetChildServers      Operation = "topology.servers.list"
+	OpGetServerInfo        Operation = "topology.servers.get"
+	OpDeleteServer         Operation = "topology.servers.delete"
+	OpGetVServers          Operation = "topology.vservers.list"
+	OpGetVServerInfo       Operation = "topology.vservers.get"
+	OpGetVServerStatistic2 Operation = "topology.vservers.stats.get"
+	OpDeleteVServer        Operation = "topology.vservers.delete"
 )
 
 // W5To6Descriptors returns OperationDescriptors for W5 Delivery/Licensing and
