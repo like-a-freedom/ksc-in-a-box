@@ -19,12 +19,17 @@ import (
 
 // HandlerConfig supplies the shared library client and HTTP boundary policy.
 type HandlerConfig struct {
-	Client       *adapter.Client
-	BearerToken  string `json:"-"`
-	MaxInFlight  int
-	MaxQueue     int
-	MaxBodyBytes int64
-	Logger       *slog.Logger
+	Client             *adapter.Client
+	BearerToken        string `json:"-"`
+	MaxInFlight        int
+	MaxQueue           int
+	MaxBodyBytes       int64
+	Policy             *adapter.CapabilityPolicy `json:"-"`
+	AuditSink          adapter.AuditSink         `json:"-"`
+	KSCAccount         string
+	AsyncActionMaxWait time.Duration
+	CleanupTimeout     time.Duration
+	Logger             *slog.Logger
 }
 
 func (HandlerConfig) String() string     { return "httpapi.HandlerConfig{[REDACTED]}" }
@@ -32,14 +37,19 @@ func (c HandlerConfig) GoString() string { return c.String() }
 
 // Handler serves the versioned REST API and unauthenticated process probes.
 type Handler struct {
-	client       *adapter.Client
-	tokenDigest  [sha256.Size]byte
-	inFlight     chan struct{}
-	queue        chan struct{}
-	maxBodyBytes int64
-	logger       *slog.Logger
-	readyMu      sync.RWMutex
-	drain        chan struct{}
+	client             *adapter.Client
+	tokenDigest        [sha256.Size]byte
+	inFlight           chan struct{}
+	queue              chan struct{}
+	maxBodyBytes       int64
+	policy             *adapter.CapabilityPolicy
+	auditSink          adapter.AuditSink
+	kscAccount         string
+	asyncActionMaxWait time.Duration
+	cleanupTimeout     time.Duration
+	logger             *slog.Logger
+	readyMu            sync.RWMutex
+	drain              chan struct{}
 }
 
 // NewHandler validates local configuration without making network calls.
@@ -56,14 +66,23 @@ func NewHandler(cfg HandlerConfig) (*Handler, error) {
 	if cfg.Logger == nil {
 		cfg.Logger = slog.Default()
 	}
+	cleanupTimeout := cfg.CleanupTimeout
+	if cleanupTimeout <= 0 {
+		cleanupTimeout = 3 * time.Second
+	}
 	h := &Handler{
 		client:      cfg.Client,
 		tokenDigest: bearerDigest(cfg.BearerToken),
 		// These channels represent independent in-flight permits and queued admission slots.
-		inFlight:     make(chan struct{}, cfg.MaxInFlight),
-		queue:        make(chan struct{}, cfg.MaxQueue),
-		maxBodyBytes: cfg.MaxBodyBytes,
-		logger:       cfg.Logger,
+		inFlight:           make(chan struct{}, cfg.MaxInFlight),
+		queue:              make(chan struct{}, cfg.MaxQueue),
+		maxBodyBytes:       cfg.MaxBodyBytes,
+		policy:             cfg.Policy,
+		auditSink:          cfg.AuditSink,
+		kscAccount:         cfg.KSCAccount,
+		asyncActionMaxWait: cfg.AsyncActionMaxWait,
+		cleanupTimeout:     cleanupTimeout,
+		logger:             cfg.Logger,
 	}
 	h.drain = make(chan struct{})
 	return h, nil
@@ -116,24 +135,6 @@ func businessRoutes() []route {
 	}
 }
 
-func matchRoute(path string) route {
-	for _, r := range businessRoutes() {
-		if prefix, dynamic := strings.CutSuffix(r.path, "{ref}"); dynamic {
-			if ref, ok := strings.CutPrefix(path, prefix); ok && ref != "" && !strings.Contains(ref, "/") {
-				return r
-			}
-			continue
-		}
-		if r.path == path {
-			return r
-		}
-	}
-	if path == "/livez" || path == "/readyz" {
-		return route{method: http.MethodGet, path: path, operationID: "probe"}
-	}
-	return route{path: "unmatched", operationID: "unmatched"}
-}
-
 // ServeHTTP routes probes before bearer authentication and secures every /v1 path.
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
@@ -142,7 +143,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Request-ID", requestID)
 	tracked := &responseWriter{ResponseWriter: w, trace: trace}
-	matched := matchRoute(r.URL.Path)
+	matched, allowed := matchRouteFrom(businessRoutes(), r.Method, r.URL.Path)
 	defer h.logCompletion(ctx, r.Method, matched, tracked, start)
 	if matched.operationID == "probe" {
 		status := http.StatusOK
@@ -160,9 +161,13 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		WriteProblem(tracked, http.StatusNotFound, "not_found", "Resource not found", requestID, "", nil)
 		return
 	}
-	opCtx, cancel := context.WithDeadline(ctx, start.Add(h.client.OperationTimeout()))
+	opTimeout := h.client.OperationTimeout()
+	opCtx, cancel := context.WithDeadline(ctx, start.Add(opTimeout))
 	defer cancel()
 	r = r.WithContext(opCtx)
+	// Per-request write deadline replaces global http.Server.WriteTimeout so
+	// future async actions can use Prefer: wait without breaking ordinary routes.
+	_ = http.NewResponseController(w).SetWriteDeadline(start.Add(opTimeout + h.cleanupTimeout + 5*time.Second))
 	if !h.authorized(r) {
 		extra := make(http.Header)
 		extra.Set("WWW-Authenticate", `Bearer realm="ksc-api-adapter"`)
@@ -173,14 +178,18 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.writeOperationError(tracked, requestID, errDraining)
 		return
 	}
-	if matched.serve == nil {
+	if len(allowed) == 0 {
 		WriteProblem(tracked, http.StatusNotFound, "not_found", "Resource not found", requestID, "", nil)
 		return
 	}
-	if r.Method != matched.method {
+	if matched.serve == nil {
 		extra := make(http.Header)
-		extra.Set("Allow", matched.method)
+		extra.Set("Allow", strings.Join(allowed, ", "))
 		WriteProblem(tracked, http.StatusMethodNotAllowed, "method_not_allowed", "Method not allowed", requestID, "", extra)
+		return
+	}
+	if len(r.Header.Values("Idempotency-Key")) != 0 {
+		WriteProblem(tracked, http.StatusBadRequest, string(adapter.ErrUnsupportedHeader), "Idempotency-Key is not supported by this stateless adapter", requestID, "", nil)
 		return
 	}
 	if !matched.acceptsQuery && validateEmptyQuery(r.URL) != nil {
@@ -297,6 +306,16 @@ func operationProblem(err error) (int, string, string) {
 	var apiErr *adapter.Error
 	if errors.As(err, &apiErr) {
 		switch apiErr.Code {
+		case adapter.ErrUnsupportedHeader, adapter.ErrInvalidHeader:
+			return http.StatusBadRequest, string(apiErr.Code), "Request header is invalid or unsupported"
+		case adapter.ErrConflict:
+			return http.StatusConflict, string(apiErr.Code), "Operation conflicts with current resource state"
+		case adapter.ErrPreconditionFailed:
+			return http.StatusPreconditionFailed, string(apiErr.Code), "Resource changed since it was read"
+		case adapter.ErrPreconditionRequired:
+			return http.StatusPreconditionRequired, string(apiErr.Code), "If-Match header is required for this operation"
+		case adapter.ErrOutcomeUnknown:
+			return http.StatusBadGateway, string(apiErr.Code), "Write outcome could not be confirmed"
 		case adapter.ErrForbidden:
 			return http.StatusForbidden, string(adapter.ErrForbidden), "Operation is not authorized"
 		case adapter.ErrNotFound:

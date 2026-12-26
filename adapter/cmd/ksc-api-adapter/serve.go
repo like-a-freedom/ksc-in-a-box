@@ -12,6 +12,8 @@ import (
 	"net/http"
 	"time"
 
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
+	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/audit"
 	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/config"
 	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/httpapi"
 	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/telemetry"
@@ -42,8 +44,46 @@ func runServe(ctx context.Context, args []string, stderr io.Writer) (resultErr e
 		}
 		logger.InfoContext(cleanupCtx, "service_stopped", "failed", resultErr != nil, "trace_id", trace.TraceID(), "request_id", trace.RequestID, "cleanup", trace.Cleanup, "rpc_count", trace.RPCs)
 	}()
+	policy, err := cfg.Policy.ToCapabilityPolicy(cfg.TargetGeneration)
+	if err != nil {
+		return fmt.Errorf("load capability policy: %w", err)
+	}
+	var auditSink *audit.FileSink
+	var auditFunc func(context.Context, adapter.AuditEvent) error
+	if cfg.AuditLogFile != "" {
+		auditSink, err = audit.OpenFileSink(cfg.AuditLogFile)
+		if err != nil {
+			return fmt.Errorf("open audit log: %w", err)
+		}
+		defer func() {
+			if cerr := auditSink.Close(); cerr != nil {
+				resultErr = errors.Join(resultErr, fmt.Errorf("close audit log: %w", cerr))
+			}
+		}()
+		auditFunc = func(actx context.Context, ev adapter.AuditEvent) error {
+			refs := make([]string, len(ev.TargetRefs))
+			copy(refs, ev.TargetRefs)
+			return auditSink.Write(actx, audit.Record{
+				Time:           ev.Time,
+				RequestID:      ev.RequestID,
+				TraceID:        ev.TraceID,
+				OperationID:    string(ev.OperationID),
+				Impact:         string(ev.Impact),
+				KSCAccount:     ev.KSCAccount,
+				CallerIdentity: ev.CallerIdentity,
+				TargetRefs:     refs,
+				Outcome:        string(ev.Outcome),
+				Guarantee:      string(ev.Guarantee),
+				HTTPStatus:     ev.HTTPStatus,
+				ErrorCode:      string(ev.ErrorCode),
+			})
+		}
+	}
 	handler, err := httpapi.NewHandler(httpapi.HandlerConfig{
-		Client: client, BearerToken: operatorToken, MaxInFlight: 1, MaxQueue: limits.MaxQueue, Logger: logger,
+		Client: client, BearerToken: operatorToken, MaxInFlight: 1, MaxQueue: limits.MaxQueue,
+		Policy: policy, AuditSink: auditFunc, KSCAccount: cfg.KSC.Account,
+		AsyncActionMaxWait: limits.AsyncActionMaxWait, CleanupTimeout: limits.Client.CleanupTimeout,
+		Logger: logger,
 	})
 	if err != nil {
 		return fmt.Errorf("create HTTP handler: %w", err)
@@ -58,9 +98,10 @@ func runServe(ctx context.Context, args []string, stderr io.Writer) (resultErr e
 }
 
 func serveHTTPS(ctx context.Context, listener net.Listener, handler *httpapi.Handler, limits config.RuntimeLimits, logger *slog.Logger) error {
+	// Per-request write deadlines are set via http.ResponseController inside httpapi.
 	server := &http.Server{
 		Handler: handler, ReadHeaderTimeout: limits.ServerReadHeaderTimeout,
-		ReadTimeout: limits.ServerReadTimeout, WriteTimeout: limits.ServerWriteTimeout,
+		ReadTimeout: limits.ServerReadTimeout,
 		IdleTimeout: 60 * time.Second, MaxHeaderBytes: 1 << 20,
 		ErrorLog: log.New(serverErrorWriter{logger: logger}, "", 0),
 	}

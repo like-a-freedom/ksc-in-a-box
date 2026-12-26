@@ -94,12 +94,16 @@ func renderDevicePage(w http.ResponseWriter, page adapter.DevicePage, requestID 
 }
 
 func writeJSON(w http.ResponseWriter, value any) error {
+	return writeJSONStatus(w, http.StatusOK, value)
+}
+
+func writeJSONStatus(w http.ResponseWriter, status int, value any) error {
 	body, err := json.Marshal(value)
 	if err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
+	w.WriteHeader(status)
 	_, err = w.Write(append(body, '\n'))
 	return err
 }

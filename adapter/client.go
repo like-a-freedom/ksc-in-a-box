@@ -32,16 +32,16 @@ type Config struct {
 
 // Client owns one serialized KSC session and its immutable target settings.
 type Client struct {
-	generation string
-	key        ReferenceKey
-	limits     Limits
-	policy     Authorizer
-	auditSink  AuditSink
-	native     *kscapi.Client
-	gate       chan struct{}
-	asyncGate  chan struct{}
-	closed     chan struct{}
-	closeDone  chan struct{}
+	generation   string
+	key          ReferenceKey
+	limits       Limits
+	policy       Authorizer
+	auditSink    AuditSink
+	native       *kscapi.Client
+	gate         chan struct{}
+	asyncGate    chan struct{}
+	closed       chan struct{}
+	closeDone    chan struct{}
 	mu           sync.Mutex
 	active       context.CancelFunc
 	asyncNextID  uint64
