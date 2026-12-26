@@ -92,10 +92,13 @@ func TestW2TaskMethodPoliciesCompleteness(t *testing.T) {
 	if ackCount != 17 {
 		t.Errorf("ackOnly count = %d, want 17", ackCount)
 	}
-	// Ensure no collision with already registered base/w1 methods.
-	for m := range policies {
-		if _, exists := lookupMethodPolicy(m); exists {
-			t.Errorf("W2 method %s already exists in registry", m)
+	// Ensure every W2 method is registered with its exact policy.
+	for m, want := range policies {
+		got, exists := lookupMethodPolicy(m)
+		if !exists {
+			t.Errorf("W2 method %s missing from registry", m)
+		} else if got != want {
+			t.Errorf("W2 method %s policy = %+v, want %+v", m, got, want)
 		}
 	}
 }

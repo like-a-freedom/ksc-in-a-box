@@ -21,6 +21,7 @@ func init() {
 	registerMethodPolicies(w1ExtMethodPolicies())
 	registerMethodPolicies(w2TaskMethodPolicies())
 	registerMethodPolicies(w3PolicyMethodPolicies())
+	registerMethodPolicies(w4EventMethodPolicies())
 }
 
 // registerMethodPolicies inserts method policies into the transport allowlist.
