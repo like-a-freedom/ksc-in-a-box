@@ -20,3 +20,11 @@ func TestOperationOwnsTraceThroughDetachedCleanup(t *testing.T) {
 		t.Error("later cleanup erased an earlier unconfirmed result")
 	}
 }
+
+func TestTraceWriteMetadataStoresOnlyNonInventoryFields(t *testing.T) {
+	_, trace := Start(t.Context(), nil)
+	trace.SetWriteMeta("update", "persisted", "fingerprint", "succeeded", 3)
+	if trace.Impact != "update" || trace.Guarantee != "persisted" || trace.PreconditionMode != "fingerprint" || trace.Outcome != "succeeded" || trace.TargetCount != 3 {
+		t.Fatalf("unexpected write metadata: %+v", trace)
+	}
+}

@@ -16,17 +16,35 @@ type traceKey struct{}
 // Trace is owned by a single operation. HTTP reads the accumulated evidence
 // after the operation returns. Detached cleanup retains the same trace.
 type Trace struct {
-	ID        [16]byte
-	RequestID string
-	Queue     time.Duration
-	RPCs      int
-	Coverage  string
-	Returned  int
-	Cleanup   string
-	ErrorCode string
+	ID               [16]byte
+	RequestID        string
+	Queue            time.Duration
+	RPCs             int
+	Coverage         string
+	Returned         int
+	Cleanup          string
+	ErrorCode        string
+	Impact           string
+	Guarantee        string
+	PreconditionMode string
+	Outcome          string
+	TargetCount      int
 
 	claimed atomic.Bool
 	logger  *slog.Logger
+}
+
+// SetWriteMeta records non-inventory write metadata for stderr completion logs.
+// It never accepts references, hostnames, credentials or KSC payload strings.
+func (t *Trace) SetWriteMeta(impact, guarantee, preconditionMode, outcome string, targetCount int) {
+	if t == nil {
+		return
+	}
+	t.Impact = impact
+	t.Guarantee = guarantee
+	t.PreconditionMode = preconditionMode
+	t.Outcome = outcome
+	t.TargetCount = targetCount
 }
 
 // Start always creates a local ID. Caller-supplied headers are not consulted.

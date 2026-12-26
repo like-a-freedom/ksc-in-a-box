@@ -188,7 +188,7 @@ func classifyPackage(relSlash string) pkgRole {
 		return roleKSCAPI
 	case "internal/httpapi":
 		return roleHTTPAPI
-	case "internal/telemetry", "internal/endpoint", "internal/strictjson", "internal/secretfile":
+	case "internal/telemetry", "internal/endpoint", "internal/strictjson", "internal/secretfile", "internal/audit":
 		return roleStdlibLeaf
 	default:
 		return roleOther
@@ -226,7 +226,7 @@ func checkImportViolation(mod string, role pkgRole, isTest bool, imp *ast.Import
 	switch role {
 	case roleCommand:
 		switch sub {
-		case "", "internal/httpapi", "internal/config", "internal/secretfile":
+		case "", "internal/httpapi", "internal/config", "internal/secretfile", "internal/audit":
 			return ""
 		}
 		return "command cannot import " + ip
