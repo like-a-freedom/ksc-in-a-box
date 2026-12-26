@@ -300,6 +300,7 @@ func (h *Handler) serveGroupDelete(w *responseWriter, r *http.Request, requestID
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
 		return
 	}
+	var resolvedView adapter.GroupView
 	executeWritePipeline(w, r, requestID, rawRef, WritePipelineConfig{
 		TargetGeneration:   h.client.TargetGeneration(),
 		KSCAccount:         h.kscAccount,
@@ -321,18 +322,15 @@ func (h *Handler) serveGroupDelete(w *responseWriter, r *http.Request, requestID
 			if err != nil {
 				return adapter.ETag{}, err
 			}
+			resolvedView = view
 			return adapter.ParseStrongETag(view.ETag)
 		},
-		CheckState: func(ctx context.Context, ref string) error {
+		CheckState: func(_ context.Context, ref string) error {
 			parsed, _ := h.client.VerifyGroupRef(ref)
 			if !parsed.IsChild() {
 				return &adapter.Error{Code: adapter.ErrConflict, Message: "Root groups cannot be deleted"}
 			}
-			view, err := h.client.Groups().Get(ctx, parsed)
-			if err != nil {
-				return err
-			}
-			if (view.ChildGroupCount != nil && *view.ChildGroupCount > 0) || (view.ChildHostCount != nil && *view.ChildHostCount > 0) {
+			if (resolvedView.ChildGroupCount != nil && *resolvedView.ChildGroupCount > 0) || (resolvedView.ChildHostCount != nil && *resolvedView.ChildHostCount > 0) {
 				return &adapter.Error{Code: adapter.ErrConflict, Message: "Group is not empty"}
 			}
 			return nil

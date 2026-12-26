@@ -432,7 +432,11 @@ func (g *Groups) Delete(ctx context.Context, ref GroupRef, opts WriteOptions) (o
 
 	res, err := runner.Poll(asyncCtx, sessionID, actionGUID, nil)
 	if err != nil {
-		return WriteOutcome[GroupView]{}, apiError(ErrOutcomeUnknown, "group deletion outcome could not be confirmed", err)
+		return WriteOutcome[GroupView]{
+			Operation: OpDeleteGroup,
+			Outcome:   OutcomeUnknown,
+			Reconcile: &ReconcileHint{Method: "GET", Href: "/v1/groups/" + ref.String()},
+		}, apiError(ErrOutcomeUnknown, "group deletion outcome could not be confirmed", err)
 	}
 	if res.Outcome == kscapi.ActionFailed {
 		if kscapi.IsGroupNotEmptyState(res.StateData) {
@@ -441,7 +445,11 @@ func (g *Groups) Delete(ctx context.Context, ref GroupRef, opts WriteOptions) (o
 		return WriteOutcome[GroupView]{}, apiError(ErrUpstreamError, "group deletion failed", nil)
 	}
 	if res.Outcome != kscapi.ActionSucceeded {
-		return WriteOutcome[GroupView]{}, apiError(ErrOutcomeUnknown, "group deletion did not finalize cleanly", nil)
+		return WriteOutcome[GroupView]{
+			Operation: OpDeleteGroup,
+			Outcome:   OutcomeUnknown,
+			Reconcile: &ReconcileHint{Method: "GET", Href: "/v1/groups/" + ref.String()},
+		}, apiError(ErrOutcomeUnknown, "group deletion did not finalize cleanly", nil)
 	}
 	return WriteOutcome[GroupView]{
 		Operation: OpDeleteGroup,
