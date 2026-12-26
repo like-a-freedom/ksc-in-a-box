@@ -16,15 +16,15 @@ func w2To4Routes() []route {
 		{method: http.MethodGet, path: "/v1/tasks/{ref}/group", operationID: "getTaskGroup", serve: (*Handler).serveTaskGroup},
 		{method: http.MethodGet, path: "/v1/tasks/{ref}/export", operationID: "exportTask", serve: (*Handler).serveTaskExport},
 		{method: http.MethodPost, path: "/v1/tasks/{ref}/run", operationID: "runTask", serve: (*Handler).serveTaskRun},
-		{method: http.MethodPost, path: "/v1/tasks/{ref}/run/preview", operationID: "previewRunTask", serve: (*Handler).serveTaskActionPreview("runTask")},
+		{method: http.MethodPost, path: "/v1/tasks/{ref}/run/preview", operationID: "previewRunTask", serve: serveTaskActionPreview("runTask")},
 		{method: http.MethodPost, path: "/v1/tasks/{ref}/suspend", operationID: "suspendTask", serve: (*Handler).serveTaskSuspend},
-		{method: http.MethodPost, path: "/v1/tasks/{ref}/suspend/preview", operationID: "previewSuspendTask", serve: (*Handler).serveTaskActionPreview("suspendTask")},
+		{method: http.MethodPost, path: "/v1/tasks/{ref}/suspend/preview", operationID: "previewSuspendTask", serve: serveTaskActionPreview("suspendTask")},
 		{method: http.MethodPost, path: "/v1/tasks/{ref}/resume", operationID: "resumeTask", serve: (*Handler).serveTaskResume},
-		{method: http.MethodPost, path: "/v1/tasks/{ref}/resume/preview", operationID: "previewResumeTask", serve: (*Handler).serveTaskActionPreview("resumeTask")},
+		{method: http.MethodPost, path: "/v1/tasks/{ref}/resume/preview", operationID: "previewResumeTask", serve: serveTaskActionPreview("resumeTask")},
 		{method: http.MethodPost, path: "/v1/tasks/{ref}/cancel", operationID: "cancelTask", serve: (*Handler).serveTaskCancel},
-		{method: http.MethodPost, path: "/v1/tasks/{ref}/cancel/preview", operationID: "previewCancelTask", serve: (*Handler).serveTaskActionPreview("cancelTask")},
+		{method: http.MethodPost, path: "/v1/tasks/{ref}/cancel/preview", operationID: "previewCancelTask", serve: serveTaskActionPreview("cancelTask")},
 		{method: http.MethodDelete, path: "/v1/tasks/{ref}", operationID: "deleteTask", serve: (*Handler).serveTaskDelete},
-		{method: http.MethodDelete, path: "/v1/tasks/{ref}/preview", operationID: "previewDeleteTask", serve: (*Handler).serveTaskActionPreview("deleteTask")},
+		{method: http.MethodDelete, path: "/v1/tasks/{ref}/preview", operationID: "previewDeleteTask", serve: serveTaskActionPreview("deleteTask")},
 
 		// W3 Policies
 		{method: http.MethodGet, path: "/v1/groups/{ref}/policies", operationID: "listGroupPolicies", serve: (*Handler).serveGroupPoliciesList},
@@ -32,14 +32,14 @@ func w2To4Routes() []route {
 		{method: http.MethodGet, path: "/v1/policies/outbreak", operationID: "getOutbreakPolicies", serve: (*Handler).serveOutbreakPoliciesGet},
 		{method: http.MethodGet, path: "/v1/policies/{ref}", operationID: "getPolicy", serve: (*Handler).servePolicyGet},
 		{method: http.MethodDelete, path: "/v1/policies/{ref}", operationID: "deletePolicy", serve: (*Handler).servePolicyDelete},
-		{method: http.MethodDelete, path: "/v1/policies/{ref}/preview", operationID: "previewDeletePolicy", serve: (*Handler).servePolicyActionPreview("deletePolicy")},
+		{method: http.MethodDelete, path: "/v1/policies/{ref}/preview", operationID: "previewDeletePolicy", serve: servePolicyActionPreview("deletePolicy")},
 		{method: http.MethodPost, path: "/v1/policies/{ref}/activate", operationID: "setPolicyActive", serve: (*Handler).servePolicyActivate},
-		{method: http.MethodPost, path: "/v1/policies/{ref}/activate/preview", operationID: "previewSetPolicyActive", serve: (*Handler).servePolicyActionPreview("setPolicyActive")},
+		{method: http.MethodPost, path: "/v1/policies/{ref}/activate/preview", operationID: "previewSetPolicyActive", serve: servePolicyActionPreview("setPolicyActive")},
 		{method: http.MethodPost, path: "/v1/policies/{ref}/roaming", operationID: "makePolicyRoaming", serve: (*Handler).servePolicyRoaming},
-		{method: http.MethodPost, path: "/v1/policies/{ref}/roaming/preview", operationID: "previewMakePolicyRoaming", serve: (*Handler).servePolicyActionPreview("makePolicyRoaming")},
+		{method: http.MethodPost, path: "/v1/policies/{ref}/roaming/preview", operationID: "previewMakePolicyRoaming", serve: servePolicyActionPreview("makePolicyRoaming")},
 		{method: http.MethodGet, path: "/v1/policies/{ref}/profiles", operationID: "listPolicyProfiles", serve: (*Handler).servePolicyProfilesList},
 		{method: http.MethodDelete, path: "/v1/policies/{ref}/profiles", operationID: "deletePolicyProfile", serve: (*Handler).servePolicyProfileDelete},
-		{method: http.MethodDelete, path: "/v1/policies/{ref}/profiles/preview", operationID: "previewDeletePolicyProfile", serve: (*Handler).servePolicyActionPreview("deletePolicyProfile")},
+		{method: http.MethodDelete, path: "/v1/policies/{ref}/profiles/preview", operationID: "previewDeletePolicyProfile", serve: servePolicyActionPreview("deletePolicyProfile")},
 
 		// W4 Events, Incidents, Queries, Reports
 		{method: http.MethodGet, path: "/v1/events/notifications/settings", operationID: "getNotificationSettings", serve: (*Handler).serveNotificationSettingsGet},
@@ -48,20 +48,20 @@ func w2To4Routes() []route {
 		{method: http.MethodGet, path: "/v1/events/sms/allowed", operationID: "getSmsSendersAllowed", serve: (*Handler).serveSmsSendersAllowedGet},
 		{method: http.MethodGet, path: "/v1/events/spam", operationID: "getSpamList", serve: (*Handler).serveSpamListGet},
 		{method: http.MethodDelete, path: "/v1/incidents/{ref}", operationID: "deleteIncident", serve: (*Handler).serveIncidentDelete},
-		{method: http.MethodDelete, path: "/v1/incidents/{ref}/preview", operationID: "previewDeleteIncident", serve: (*Handler).serveDeleteByIntRefPreviewFor("/v1/incidents/{ref}/preview", "deleteIncident", adapter.RefKindIncident)},
+		{method: http.MethodDelete, path: "/v1/incidents/{ref}/preview", operationID: "previewDeleteIncident", serve: serveDeleteByIntRefPreviewFor("/v1/incidents/{ref}/preview", "deleteIncident", adapter.RefKindIncident)},
 		{method: http.MethodGet, path: "/v1/queries/{ref}", operationID: "getQuery", serve: (*Handler).serveQueryGet},
 		{method: http.MethodDelete, path: "/v1/queries/{ref}", operationID: "deleteQuery", serve: (*Handler).serveQueryDelete},
-		{method: http.MethodDelete, path: "/v1/queries/{ref}/preview", operationID: "previewDeleteQuery", serve: (*Handler).serveDeleteByIntRefPreviewFor("/v1/queries/{ref}/preview", "deleteQuery", adapter.RefKindQuery)},
+		{method: http.MethodDelete, path: "/v1/queries/{ref}/preview", operationID: "previewDeleteQuery", serve: serveDeleteByIntRefPreviewFor("/v1/queries/{ref}/preview", "deleteQuery", adapter.RefKindQuery)},
 		{method: http.MethodGet, path: "/v1/reports/types", operationID: "listReportTypes", serve: (*Handler).serveReportTypesList},
 		{method: http.MethodGet, path: "/v1/reports/dashboards", operationID: "listDashboards", serve: (*Handler).serveDashboardsList},
 		{method: http.MethodGet, path: "/v1/reports", operationID: "listReports", serve: (*Handler).serveReportsList},
 		{method: http.MethodGet, path: "/v1/reports/{ref}", operationID: "getReport", serve: (*Handler).serveReportGet},
 		{method: http.MethodDelete, path: "/v1/reports/{ref}", operationID: "deleteReport", serve: (*Handler).serveReportDelete},
-		{method: http.MethodDelete, path: "/v1/reports/{ref}/preview", operationID: "previewDeleteReport", serve: (*Handler).serveDeleteByIntRefPreviewFor("/v1/reports/{ref}/preview", "deleteReport", adapter.RefKindReport)},
+		{method: http.MethodDelete, path: "/v1/reports/{ref}/preview", operationID: "previewDeleteReport", serve: serveDeleteByIntRefPreviewFor("/v1/reports/{ref}/preview", "deleteReport", adapter.RefKindReport)},
 	}
 }
 
-func (h *Handler) serveDeleteByIntRefPreviewFor(pattern, openAPIID string, kind adapter.RefKind) func(*Handler, *responseWriter, *http.Request, string) {
+func serveDeleteByIntRefPreviewFor(pattern, openAPIID string, kind adapter.RefKind) func(*Handler, *responseWriter, *http.Request, string) {
 	return func(h *Handler, w *responseWriter, r *http.Request, requestID string) {
 		h.serveDeleteByIntRefPreview(w, r, requestID, pattern, openAPIID, kind)
 	}
@@ -115,7 +115,7 @@ func (h *Handler) serveActionByStrRef(w *responseWriter, r *http.Request, reques
 	})
 }
 
-func (h *Handler) serveTaskActionPreview(openAPIID string) func(*Handler, *responseWriter, *http.Request, string) {
+func serveTaskActionPreview(openAPIID string) func(*Handler, *responseWriter, *http.Request, string) {
 	return func(h *Handler, w *responseWriter, r *http.Request, requestID string) {
 		desc, _ := adapter.LookupDescriptorByOpenAPIID(openAPIID)
 		release, ok := h.acquire(w, r, requestID)
@@ -127,8 +127,8 @@ func (h *Handler) serveTaskActionPreview(openAPIID string) func(*Handler, *respo
 	}
 }
 
-func (h *Handler) servePolicyActionPreview(openAPIID string) func(*Handler, *responseWriter, *http.Request, string) {
-	return h.serveTaskActionPreview(openAPIID)
+func servePolicyActionPreview(openAPIID string) func(*Handler, *responseWriter, *http.Request, string) {
+	return serveTaskActionPreview(openAPIID)
 }
 
 // --- W2 Task handlers ---

@@ -19,11 +19,11 @@ func TestW2To4HTTPRoutesReadOnlyPolicyAndMAC(t *testing.T) {
 		case "/api/v1.0/Session.EndSession":
 			_, _ = w.Write([]byte(`{}`))
 		case "/api/v1.0/Policy.GetOutbreakPolicies":
-			_, _ = w.Write([]byte(`{"PxgRetVal":[]}`))
+			_, _ = w.Write([]byte(`{"PxgRetVal":{"type":"params","value":{"KLPOL_POL_OUTBREAK":[]}}}`))
 		case "/api/v1.0/EventNotificationProperties.GetDefaultSettings":
 			_, _ = w.Write([]byte(`{"PxgRetVal":{}}`))
 		case "/api/v1.0/EventNotificationProperties.GetNotificationLimits":
-			_, _ = w.Write([]byte(`{"PxgRetVal":{}}`))
+			_, _ = w.Write([]byte(`{"PxgRetVal":{"type":"params","value":{"KLEVP_MAX_EVENTS_TO_SEND_PER_PERIOD":100,"KLEVP_TEST_PERIOD_TO_SEND_EVENTS":60}}}`))
 		case "/api/v1.0/SiemExport.GetSiemSettings":
 			_, _ = w.Write([]byte(`{"PxgRetVal":{}}`))
 		case "/api/v1.0/SmsSenders.HasAllowedSenders":
