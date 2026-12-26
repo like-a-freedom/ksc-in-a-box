@@ -41,7 +41,7 @@ func TestW7HTTPRoutesReadOnlyPolicyAndMAC(t *testing.T) {
 		case "/api/v1.0/EntraIdSso.GetSettings":
 			_, _ = w.Write([]byte(`{"PxgRetVal":{"type":"params","value":{}}}`))
 		case "/api/v1.0/Gcm.GetGcmPropagation2VS":
-			_, _ = w.Write([]byte(`{"PxgRetVal":true}`))
+			_, _ = w.Write([]byte(`{"bPropagate2VS":true}`))
 		case "/api/v1.0/Gcm.GetGcmServerSettings":
 			_, _ = w.Write([]byte(`{}`))
 		case "/api/v1.0/IWebSrvSettings.GetCustomPkgHttpFqdn":

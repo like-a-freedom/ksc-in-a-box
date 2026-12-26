@@ -96,7 +96,7 @@ func TestW7BuildersAndValidation(t *testing.T) {
 	if _, err := W7BuildUserDevGetDevice(0); err == nil {
 		t.Error("expected error for zero device ID")
 	}
-	if req := W7BuildOAuth2FilterByState(2); req["nState"] != 2 {
+	if req := W7BuildOAuth2FilterByState(2); req["nFilterByState"] != 2 {
 		t.Errorf("unexpected OAuth2 filter req: %#v", req)
 	}
 }
@@ -112,7 +112,7 @@ func TestW7Decoders(t *testing.T) {
 	if info.IsInvoked {
 		t.Errorf("expected IsInvoked=false")
 	}
-	gcm, err := W7DecodeGcmServerSettingsRaw([]byte(`{"strSenderID":"s1","strAPIKey":"secret-k"}`))
+	gcm, err := W7DecodeGcmServerSettingsRaw([]byte(`{"PxgRetVal":true,"wstrSenderId":"s1","wstrApiKey":"secret-k"}`))
 	if err != nil {
 		t.Fatalf("W7DecodeGcmServerSettingsRaw err: %v", err)
 	}
@@ -122,7 +122,7 @@ func TestW7Decoders(t *testing.T) {
 	if strings.Contains(gcm.String(), "secret-k") {
 		t.Errorf("GCM String leaked API key: %s", gcm.String())
 	}
-	prop, err := W7DecodeGcmPropagation2VSRaw([]byte(`{"PxgRetVal":true}`))
+	prop, err := W7DecodeGcmPropagation2VSRaw([]byte(`{"bPropagate2VS":true}`))
 	if err != nil || !prop {
 		t.Errorf("W7DecodeGcmPropagation2VSRaw = (%v, %v), want (true, nil)", prop, err)
 	}

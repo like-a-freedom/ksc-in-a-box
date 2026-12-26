@@ -194,6 +194,12 @@ func (h *Handler) serveUpdateAgentsAutoAssignSet(w *responseWriter, r *http.Requ
 	var req struct {
 		Enabled *bool `json:"enabled"`
 	}
+	if policy := h.effectivePolicy(); policy != nil {
+		if err := policy.Authorize(r.Context(), adapter.Intent{Operation: desc.ID, Impact: desc.Impact, TargetCount: 1}); err != nil {
+			WriteProblem(w, http.StatusForbidden, string(adapter.ErrForbidden), "Operation is disabled by policy", requestID, "", nil)
+			return
+		}
+	}
 	if !h.decodeStrictBody(w, r, requestID, &req) {
 		return
 	}

@@ -59,7 +59,7 @@ func matchByKind(routes []route, method, path string, wantDynamic bool) (route, 
 	hasExact := false
 	var allowed []string
 	for _, r := range routes {
-		isDynamic := strings.Contains(r.path, "{ref}")
+		isDynamic := strings.Contains(r.path, "{ref}") || strings.Contains(r.path, "{id}")
 		if isDynamic != wantDynamic || !pathMatches(r.path, path) {
 			continue
 		}
@@ -89,6 +89,9 @@ func pathMatches(pattern, actual string) bool {
 		return true
 	}
 	prefix, rest, hasDynamic := strings.Cut(pattern, "{ref}")
+	if !hasDynamic {
+		prefix, rest, hasDynamic = strings.Cut(pattern, "{id}")
+	}
 	if !hasDynamic {
 		return false
 	}

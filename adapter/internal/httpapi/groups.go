@@ -24,6 +24,9 @@ func (h *Handler) effectivePolicy() *adapter.CapabilityPolicy {
 func pathRef(pattern, actual string) (string, bool) {
 	prefix, rest, ok := strings.Cut(pattern, "{ref}")
 	if !ok {
+		prefix, rest, ok = strings.Cut(pattern, "{id}")
+	}
+	if !ok {
 		return "", false
 	}
 	after, ok := strings.CutPrefix(actual, prefix)

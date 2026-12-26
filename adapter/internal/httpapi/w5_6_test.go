@@ -20,10 +20,11 @@ func TestW5To6HTTPRoutesReadOnlyPolicyAndMAC(t *testing.T) {
 			_, _ = w.Write([]byte(`{}`))
 		case "/api/v1.0/PackagesApi.GetExecutablePackages":
 			_, _ = w.Write([]byte(`{"PxgRetVal":{}}`))
+		case "/api/v1.0/InvLicenseProducts.GetLicenseProducts":
+			_, _ = w.Write([]byte(`{"PxgRetVal":{"type":"params","value":{"KLINVLIC_LIC_PRODUCTS_ARRAY":[]}}}`))
 		case "/api/v1.0/PackagesApi.GetPackages",
 			"/api/v1.0/PackagesApi.GetPackages2",
 			"/api/v1.0/Updates.GetUpdatesInfo",
-			"/api/v1.0/InvLicenseProducts.GetLicenseProducts",
 			"/api/v1.0/SecurityPolicy.GetUsers",
 			"/api/v1.0/ServerHierarchy.GetChildServers",
 			"/api/v1.0/VServers.GetVServers":

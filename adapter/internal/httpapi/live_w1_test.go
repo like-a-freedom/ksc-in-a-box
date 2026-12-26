@@ -8,7 +8,6 @@ import (
 	"crypto/rand"
 	"crypto/x509"
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -18,7 +17,6 @@ import (
 	"time"
 
 	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
-	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/audit"
 )
 
 func TestLiveW1HTTPGroupsAcceptance(t *testing.T) {
@@ -63,11 +61,11 @@ func TestLiveW1HTTPGroupsAcceptance(t *testing.T) {
 		t.Fatal(err)
 	}
 	auditPath := filepath.Join(t.TempDir(), "w1-audit.jsonl")
-	sink, err := audit.OpenFileSink(auditPath)
+	auditFile, err := os.OpenFile(auditPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer sink.Close()
+	defer auditFile.Close()
 
 	client, err := adapter.NewClient(adapter.Config{
 		Endpoint:         endpoint,
@@ -93,19 +91,13 @@ func TestLiveW1HTTPGroupsAcceptance(t *testing.T) {
 		MaxQueue:           4,
 		Policy:             policy,
 		AsyncActionMaxWait: 10 * time.Second,
-		AuditSink: func(ctx context.Context, ev adapter.AuditEvent) error {
-			return sink.Write(ctx, audit.Record{
-				Time:        ev.Time,
-				RequestID:   ev.RequestID,
-				TraceID:     ev.TraceID,
-				OperationID: string(ev.OperationID),
-				Impact:      string(ev.Impact),
-				TargetRefs:  ev.TargetRefs,
-				Outcome:     string(ev.Outcome),
-				Guarantee:   string(ev.Guarantee),
-				HTTPStatus:  ev.HTTPStatus,
-				ErrorCode:   string(ev.ErrorCode),
-			})
+		AuditSink: func(_ context.Context, ev adapter.AuditEvent) error {
+			b, err := json.Marshal(ev)
+			if err != nil {
+				return err
+			}
+			_, err = auditFile.Write(append(b, '\n'))
+			return err
 		},
 	})
 	if err != nil {
