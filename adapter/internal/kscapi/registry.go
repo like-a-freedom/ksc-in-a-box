@@ -18,14 +18,14 @@ var (
 
 func init() {
 	registerMethodPolicies(baseMethodPolicies())
-	registerMethodPolicies(w1ExtMethodPolicies())
+	registerMethodPolicies(groupsMethodPolicies())
 	registerMethodPolicies(taskMethodPolicies())
 	registerMethodPolicies(policyMethodPolicies())
 	registerMethodPolicies(eventMethodPolicies())
 	registerMethodPolicies(deliveryMethodPolicies())
 	registerMethodPolicies(accessTopologyMethodPolicies())
 	registerMethodPolicies(serverMethodPolicies())
-	registerMethodPolicies(w1RemainderMethodPolicies())
+	registerMethodPolicies(groupsMethodPoliciesRemainder())
 }
 
 // registerMethodPolicies inserts method policies into the transport allowlist.

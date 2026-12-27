@@ -148,8 +148,8 @@ func TestW4EventMethodPoliciesCompleteness(t *testing.T) {
 		if _, exists := baseMethodPolicies()[m]; exists {
 			t.Errorf("collision with baseMethodPolicies: %q", m)
 		}
-		if _, exists := w1ExtMethodPolicies()[m]; exists {
-			t.Errorf("collision with w1ExtMethodPolicies: %q", m)
+		if _, exists := groupsMethodPolicies()[m]; exists {
+			t.Errorf("collision with groupsMethodPolicies: %q", m)
 		}
 	}
 }

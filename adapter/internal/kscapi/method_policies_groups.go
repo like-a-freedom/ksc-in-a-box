@@ -1,8 +1,67 @@
 package kscapi
 
-// w1ExtMethodPolicies returns transport allowlist policies for all W1.4a, W1.4b,
+func groupsMethodPoliciesRemainder() map[string]methodPolicy {
+	return map[string]methodPolicy{
+		MethodGroupIdSuper:                  {},
+		MethodGetGroupInfo:                  {},
+		MethodGetSubgroups:                  {allowNull: true},
+		MethodGetGroupId:                    {},
+		MethodMoveHostsFromGroupToGroup:     {replayUnsafe: true, ackOnly: true},
+		MethodResolveAndMoveToGroup:         {replayUnsafe: true, ackOnly: true},
+		MethodGetDomains:                    {},
+		MethodGetDomainHosts:                {},
+		MethodAddDomain:                     {replayUnsafe: true, ackOnly: true},
+		MethodDelDomain:                     {replayUnsafe: true, ackOnly: true},
+		MethodRestartNetworkScanning:        {replayUnsafe: true, ackOnly: true},
+		MethodAddHost:                       {replayUnsafe: true},
+		MethodUpdateHostsMultiple:           {replayUnsafe: true, ackOnly: true},
+		MethodRemoveHost:                    {replayUnsafe: true, ackOnly: true},
+		MethodFindHostsAsync:                {replayUnsafe: true, rawDecode: true},
+		MethodFindHostsAsyncCancel:          {replayUnsafe: true, ackOnly: true},
+		MethodFindHostsAsyncGetAccessor:     {replayUnsafe: true, rawDecode: true},
+		MethodZeroVirusCountForGroup:        {replayUnsafe: true, rawDecode: true},
+		MethodZeroVirusCountForHosts:        {replayUnsafe: true, rawDecode: true},
+		MethodAddHostsForSync:               {replayUnsafe: true, ackOnly: true},
+		MethodAddGroupHostsForSync:          {replayUnsafe: true, ackOnly: true},
+		MethodGetHostProducts:               {},
+		MethodHostGroupSSRead:               {replayUnsafe: true},
+		MethodHostGroupSSWrite:              {replayUnsafe: true, ackOnly: true},
+		MethodHostGroupSSCreateSection:      {replayUnsafe: true, ackOnly: true},
+		MethodHostGroupSSDeleteSection:      {replayUnsafe: true, ackOnly: true},
+		MethodHostGroupSSGetNames:           {replayUnsafe: true},
+		MethodGetRunTimeInfo:                {},
+		MethodGetStaticInfo:                 {},
+		MethodSetNextMode:                   {replayUnsafe: true, ackOnly: true},
+		MethodGetHostfixesForProductOnHost:  {},
+		MethodGetAllHostfixes:               {},
+		MethodFindUsers:                     {replayUnsafe: true, rawDecode: true},
+		MethodSetLocInfo:                    {replayUnsafe: true, ackOnly: true},
+		MethodGetHostTasks:                  {},
+		MethodGetComponentsForProductOnHost: {},
+		MethodGetInstanceStatistics:         {},
+		MethodHWInvAddObject:                {replayUnsafe: true},
+		MethodHWInvSetObject:                {replayUnsafe: true, ackOnly: true},
+		MethodHWInvDelObject:                {replayUnsafe: true, ackOnly: true},
+		MethodHWInvSetWriteOffFlag:          {replayUnsafe: true, ackOnly: true},
+		MethodHWInvSetProcessingRules:       {replayUnsafe: true, ackOnly: true},
+		MethodHWInvImport:                   {replayUnsafe: true},
+		MethodHWInvImportCancel:             {replayUnsafe: true, ackOnly: true},
+		MethodHWInvDelObject2:               {replayUnsafe: true, ackOnly: true},
+		MethodHWInvSetCorpFlag2:             {replayUnsafe: true, ackOnly: true},
+		MethodHWInvSetWriteOffFlag2:         {replayUnsafe: true, ackOnly: true},
+		MethodHWInvAddDynColumn:             {replayUnsafe: true, ackOnly: true},
+		MethodHWInvDelDynColumn:             {replayUnsafe: true, ackOnly: true},
+		MethodInvSetObservedApps:            {replayUnsafe: true, ackOnly: true},
+		MethodInvDeleteUninstalledApps:      {replayUnsafe: true, ackOnly: true},
+		MethodExportHWInvStorage2:           {replayUnsafe: true},
+		MethodExportHWInvStorageCancel:      {replayUnsafe: true, ackOnly: true},
+		MethodAdHostsGetChildComputer:       {},
+	}
+}
+
+// groupsMethodPolicies returns transport allowlist policies for all W1.4a, W1.4b,
 // and W1.4c methods verified against KSC Linux 17.0.0.3992.
-func w1ExtMethodPolicies() map[string]methodPolicy {
+func groupsMethodPolicies() map[string]methodPolicy {
 	m := map[string]methodPolicy{
 		// W1.4a: HostTagsApi, HostTagsRulesApi, CustomParams.
 		// Safety note: callers MUST verify host existence before calling
