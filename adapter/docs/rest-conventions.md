@@ -4,7 +4,7 @@
 
 ## Compatibility
 
-Use HTTPS and JSON. The public major version lives in the path, independently of the KSC version, Go module and OpenAPI dialect. The document uses [OpenAPI 3.1.1](https://spec.openapis.org/oas/v3.1.1.html) and document version 0.1.0. The repository contains a working server. Release compatibility has yet to begin.
+Use HTTPS and JSON. The public major version lives in the path, independently of the KSC version, Go module and OpenAPI dialect. The document uses [OpenAPI 3.1.1](https://spec.openapis.org/oas/v3.1.1.html) and document version 0.2.0. The repository contains a working server. Release compatibility has yet to begin.
 
 After release, keep operation IDs, meanings, field types, required inputs, default scope, default projection and closed enum values stable within v1. Adding optional input or output fields is compatible. Reject unknown request properties and query parameters, duplicate JSON keys and repeated scalar parameters. Clients ignore extra response properties and treat unknown diagnostic codes conservatively. A breaking change requires a new major path. Never silently broaden a query.
 

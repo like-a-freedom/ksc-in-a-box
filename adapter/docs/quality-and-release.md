@@ -108,7 +108,7 @@ python3 -B scripts/prepare_preview.py \
   --public-key /private/path/preview-test.pub
 revision=$(git rev-parse HEAD | cut -c1-12)
 python3 -B scripts/prepare_preview.py \
-  --verify "dist/$revision-v0.1.0-local-preview" \
+  --verify "dist/$revision-v0.2.0-local-preview" \
   --public-key /private/path/preview-test.pub
 ```
 
@@ -148,7 +148,7 @@ The [live matrix](validation-strategy.md#live-verification-matrix) remains autho
 
 ## Version and publication
 
-Use SemVer for the adapter distribution, starting with a proposed v0.1.0 preview. Keep the REST major, specification revision, Go module version and tested KSC builds explicit in each release manifest. A preview tag does not declare v1 stable. Keep the Go module aligned with the distribution while both ship together. Check exported Go compatibility independently of HTTP.
+Use SemVer for the adapter distribution, starting with a proposed v0.2.0 preview. Keep the REST major, specification revision, Go module version and tested KSC builds explicit in each release manifest. A preview tag does not declare v1 stable. Keep the Go module aligned with the distribution while both ship together. Check exported Go compatibility independently of HTTP.
 
 1. Produce platform binaries with fixed flags, trimmed paths and deterministic archive metadata. Record source revision, toolchain, flags and dependency digests. Rebuild on a clean runner and compare unsigned binary SHA-256 values. Compare image contents per architecture separately from timestamps, signatures and attestations. Investigate differences before claiming reproducibility.
 2. Generate an SPDX SBOM per binary distribution and [image platform](https://docs.docker.com/build/metadata/attestations/sbom/). Include OS packages and embedded Go dependencies as applicable. Produce SHA-256 checksums and provenance linking the exact artifacts to their source and build. Exclude KSC packages, test data and secrets.

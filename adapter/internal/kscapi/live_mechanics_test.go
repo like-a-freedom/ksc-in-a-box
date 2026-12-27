@@ -68,7 +68,7 @@ func livePost(t *testing.T, hc *http.Client, endpoint, path, sessionID, auth str
 	if err != nil {
 		t.Fatalf("call %s: %v", path, err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	data, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 	if err != nil {
 		t.Fatalf("read %s: %v", path, err)

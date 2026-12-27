@@ -153,7 +153,7 @@ func TestGroupsClientDefaultReadOnlyAndAsyncGateIsolation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer roClient.Close(context.Background())
+	defer func() { _ = roClient.Close(context.Background()) }()
 
 	roots, err := roClient.Groups().Roots(context.Background())
 	if err != nil || len(roots.Items) != 2 {
@@ -197,7 +197,7 @@ func TestGroupsClientDefaultReadOnlyAndAsyncGateIsolation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer rwClient.Close(context.Background())
+	defer func() { _ = rwClient.Close(context.Background()) }()
 
 	created, err := rwClient.Groups().Create(context.Background(), CreateGroupInput{ParentRef: roots.Items[0].Ref, Name: "Alpha"})
 	if err != nil {

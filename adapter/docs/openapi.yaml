@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: KSC API Adapter
-  version: 0.1.0
+  version: 0.2.0
   description: Standalone KSC Linux 17 read profile. Only direct members of the two root groups are searchable. Probes are outside this business contract.
 servers:
   - url: https://adapter.example.invalid

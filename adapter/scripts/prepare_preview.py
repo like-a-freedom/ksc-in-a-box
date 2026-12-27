@@ -11,7 +11,7 @@ import tempfile
 
 from build_candidate import BINARY, BUNDLE, command, sha256
 
-VERSION = "v0.1.0"
+VERSION = "v0.2.0"
 
 
 def write_json(path, data):

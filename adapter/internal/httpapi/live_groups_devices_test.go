@@ -66,7 +66,7 @@ func TestLiveGroupsDevicesHTTPGroupsAcceptance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer auditFile.Close()
+	defer func() { _ = auditFile.Close() }()
 
 	client, err := adapter.NewClient(adapter.Config{
 		Endpoint:         endpoint,
@@ -82,7 +82,7 @@ func TestLiveGroupsDevicesHTTPGroupsAcceptance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer client.Close(context.Background())
+	defer func() { _ = client.Close(context.Background()) }()
 
 	token := "live-w1-test-bearer-token-0123456789"
 	h, err := NewHandler(HandlerConfig{

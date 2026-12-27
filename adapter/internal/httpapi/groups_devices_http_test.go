@@ -150,7 +150,7 @@ func TestGroupsHTTPPrecedenceMatrixAndCRUD(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer roClient.Close(context.Background())
+	defer func() { _ = roClient.Close(context.Background()) }()
 	roHandler, err := NewHandler(HandlerConfig{
 		Client:      roClient,
 		BearerToken: bearerCanary,
@@ -191,7 +191,7 @@ func TestGroupsHTTPPrecedenceMatrixAndCRUD(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer rwClient.Close(context.Background())
+	defer func() { _ = rwClient.Close(context.Background()) }()
 	rwHandler, err := NewHandler(HandlerConfig{
 		Client:             rwClient,
 		BearerToken:        bearerCanary,
@@ -374,7 +374,7 @@ func TestGroupsHTTPDeviceMatrixAndRedactionCanary(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer rwClient.Close(context.Background())
+	defer func() { _ = rwClient.Close(context.Background()) }()
 
 	var logBuf bytes.Buffer
 	logger := slog.New(slog.NewJSONHandler(&logBuf, nil))
@@ -556,7 +556,7 @@ func makeSignedTestDeviceRef(t *testing.T, key adapter.ReferenceKey, gen, host, 
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer cl.Close(context.Background())
+	defer func() { _ = cl.Close(context.Background()) }()
 	roots, err := cl.Groups().Roots(context.Background())
 	if err != nil {
 		t.Fatal(err)
