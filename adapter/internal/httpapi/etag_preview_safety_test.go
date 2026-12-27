@@ -14,7 +14,7 @@ import (
 	ktest "github.com/like-a-freedom/ksc-in-a-box/adapter/internal/kscapitest"
 )
 
-func TestW2To7PreviewsETagAndOracleSafety(t *testing.T) {
+func TestPreviewsETagAndOracleSafety(t *testing.T) {
 	var runCalls, setUACalls, delPolicyCalls, delRoleCalls, delRestrCalls atomic.Int32
 	peer := ktest.NewPeer(t)
 	peer.On(http.MethodPost, func(w http.ResponseWriter, _ *http.Request, call ktest.Call) {
@@ -231,7 +231,7 @@ func TestW2To7PreviewsETagAndOracleSafety(t *testing.T) {
 	}
 }
 
-func TestReadOnlyPolicyPrecedesBodyDecodeOnW3AndW5(t *testing.T) {
+func TestReadOnlyPolicyPrecedesBodyDecodeOnPoliciesAndPackages(t *testing.T) {
 	peer := ktest.NewPeer(t)
 	key, err := adapter.NewReferenceKey([]byte("0123456789abcdef0123456789abcdef"))
 	if err != nil {

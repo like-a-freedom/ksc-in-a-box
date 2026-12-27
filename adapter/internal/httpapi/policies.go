@@ -1,55 +1,141 @@
 package httpapi
 
 import (
-	"context"
 	"encoding/base64"
+)
+
+import (
+	"context"
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
-
-	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
-func w3ClosureRoutes() []route {
-	return []route{
-		{method: http.MethodPost, path: "/v1/policies", operationID: "createPolicy", serve: (*Handler).servePolicyCreate},
-		{method: http.MethodPatch, path: "/v1/policies/{ref}", operationID: "updatePolicy", serve: (*Handler).servePolicyUpdate},
-		{method: http.MethodPost, path: "/v1/policies/{ref}/copy-move", operationID: "copyOrMovePolicy", serve: (*Handler).servePolicyCopyOrMove},
-		{method: http.MethodPatch, path: "/v1/policies/outbreak", operationID: "setOutbreakPolicies", serve: (*Handler).servePolicySetOutbreak},
-		{method: http.MethodGet, path: "/v1/policies/{ref}/contents", operationID: "getPolicyContents", acceptsQuery: true, serve: (*Handler).servePolicyContentsGet},
-		{method: http.MethodPost, path: "/v1/policies/{ref}/revert", operationID: "revertPolicy", serve: (*Handler).servePolicyRevert},
-		{method: http.MethodPost, path: "/v1/policies/import", operationID: "importPolicy", serve: (*Handler).servePolicyImport},
-		{method: http.MethodGet, path: "/v1/policies/{ref}/export-uri", operationID: "exportPolicyUri", serve: (*Handler).servePolicyExportURI},
-		{method: http.MethodGet, path: "/v1/policies/{ref}/export", operationID: "exportPolicy", serve: (*Handler).servePolicyExport},
-		{method: http.MethodGet, path: "/v1/policies/{ref}/profiles/priorities", operationID: "getPolicyProfilePriorities", serve: (*Handler).servePolicyProfilePrioritiesGet},
-		{method: http.MethodPost, path: "/v1/policies/import-uri", operationID: "importPolicyByUri", serve: (*Handler).servePolicyImportURI},
-		{method: http.MethodGet, path: "/v1/policies/{ref}/profiles/{name}", operationID: "getPolicyProfile", serve: (*Handler).servePolicyProfileGet},
-		{method: http.MethodPost, path: "/v1/policies/{ref}/profiles", operationID: "createPolicyProfile", serve: (*Handler).servePolicyProfileCreate},
-		{method: http.MethodPatch, path: "/v1/policies/{ref}/profiles/{name}", operationID: "updatePolicyProfile", serve: (*Handler).servePolicyProfileUpdate},
-		{method: http.MethodPost, path: "/v1/policies/{ref}/profiles/{name}/rename", operationID: "renamePolicyProfile", serve: (*Handler).servePolicyProfileRename},
-		{method: http.MethodGet, path: "/v1/policies/{ref}/profiles/{name}/settings", operationID: "getPolicyProfileSettings", serve: (*Handler).servePolicyProfileSettingsGet},
-		{method: http.MethodPatch, path: "/v1/policies/{ref}/profiles/priorities", operationID: "setPolicyProfilePriorities", serve: (*Handler).servePolicyProfilePrioritiesSet},
-		{method: http.MethodGet, path: "/v1/policies/{ref}/effective-contents", operationID: "getEffectivePolicyContents", serve: (*Handler).servePolicyEffectiveContentsGet},
-		{method: http.MethodGet, path: "/v1/policies/{ref}/profiles/{name}/export", operationID: "exportPolicyProfile", serve: (*Handler).servePolicyProfileExport},
-		{method: http.MethodPost, path: "/v1/policies/{ref}/profiles/import", operationID: "importPolicyProfile", serve: (*Handler).servePolicyProfileImport},
-		{method: http.MethodGet, path: "/v1/ext-aud/revisions", operationID: "getExtAudRevision", serve: (*Handler).serveExtAudRevisionGet},
-		{method: http.MethodPatch, path: "/v1/ext-aud/revisions", operationID: "updateExtAudRevisionDesc", serve: (*Handler).serveExtAudRevisionDescUpdate},
-		{method: http.MethodPost, path: "/v1/ext-aud/objects/delete", operationID: "finalDeleteExtAudObjects", serve: (*Handler).serveExtAudFinalDelete},
-	}
+func (h *Handler) serveOutbreakPoliciesGet(w *responseWriter, r *http.Request, requestID string) {
+	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Policies().Outbreak(ctx)
+	})
 }
 
-type policyCreateBody struct {
-	DisplayName   string `json:"display_name"`
-	Product       string `json:"product"`
-	Version       string `json:"version"`
-	GroupRef      string `json:"group_ref"`
-	Active        *bool  `json:"active,omitempty"`
-	Roaming       *bool  `json:"roaming,omitempty"`
-	AcceptParent  *bool  `json:"accept_parent,omitempty"`
-	ForceChildren *bool  `json:"force_children,omitempty"`
-	HideOnSlaves  *bool  `json:"hide_on_slaves,omitempty"`
+func (h *Handler) servePolicyGet(w *responseWriter, r *http.Request, requestID string) {
+	h.serveReadByIntRefETag(w, r, requestID, "/v1/policies/{ref}", adapter.RefKindPolicy, func(ctx context.Context, id int) (any, error) {
+		return h.client.Policies().Get(ctx, int64(id))
+	}, true)
 }
+
+func (h *Handler) servePolicyDelete(w *responseWriter, r *http.Request, requestID string) {
+	h.serveDeleteByIntRefWithResolve(w, r, requestID, "/v1/policies/{ref}", "deletePolicy", adapter.RefKindPolicy, func(ctx context.Context, id int) (adapter.ETag, error) {
+		_, tag, err := h.resolvePolicyETag(ctx, id)
+		return tag, err
+	}, func(ctx context.Context, id int) error {
+		return h.client.Policies().Delete(ctx, int64(id))
+	})
+}
+
+func (h *Handler) servePolicyActivate(w *responseWriter, r *http.Request, requestID string) {
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("setPolicyActive")
+	raw, _ := pathRef("/v1/policies/{ref}/activate", r.URL.Path)
+	if policy := h.effectivePolicy(); policy != nil {
+		if err := policy.Authorize(r.Context(), adapter.Intent{Operation: desc.ID, Impact: desc.Impact, TargetGeneration: h.client.TargetGeneration(), TargetCount: 1}); err != nil {
+			WriteProblem(w, http.StatusForbidden, string(adapter.ErrForbidden), "Operation is not authorized", requestID, "", nil)
+			return
+		}
+	}
+	var body policyActiveBody
+	if !h.decodeStrictBody(w, r, requestID, &body) {
+		return
+	}
+	executeWritePipeline(w, r, requestID, raw, WritePipelineConfig{
+		TargetGeneration: h.client.TargetGeneration(), KSCAccount: h.kscAccount,
+		Descriptor: desc, Policy: h.effectivePolicy(), AuditSink: h.auditSink, Logger: h.logger,
+		VerifyMAC: func(ref string) bool { _, ok := h.client.VerifyIntResourceRef(ref, adapter.RefKindPolicy); return ok },
+		Resolve: func(ctx context.Context, ref string) (adapter.ETag, error) {
+			id, ok := h.client.VerifyIntResourceRef(ref, adapter.RefKindPolicy)
+			if !ok {
+				return adapter.ETag{}, &adapter.Error{Code: adapter.ErrNotFound, Message: "resource not found"}
+			}
+			_, tag, err := h.resolvePolicyETag(ctx, id)
+			return tag, err
+		},
+		MutateAny: func(ctx context.Context, _ time.Duration) (any, string, adapter.Outcome, adapter.Guarantee, *adapter.ReconcileHint, int, error) {
+			id, _ := h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
+			if err := h.client.Policies().SetActive(ctx, int64(id), body.Active); err != nil {
+				return nil, "", "", "", nil, 0, err
+			}
+			return body, "", adapter.OutcomeSucceeded, adapter.GuaranteeAccepted, nil, http.StatusOK, nil
+		},
+	})
+}
+
+func (h *Handler) servePolicyRoaming(w *responseWriter, r *http.Request, requestID string) {
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("makePolicyRoaming")
+	raw, _ := pathRef("/v1/policies/{ref}/roaming", r.URL.Path)
+	executeWritePipeline(w, r, requestID, raw, WritePipelineConfig{
+		TargetGeneration: h.client.TargetGeneration(), KSCAccount: h.kscAccount,
+		Descriptor: desc, Policy: h.effectivePolicy(), AuditSink: h.auditSink, Logger: h.logger,
+		VerifyMAC: func(ref string) bool { _, ok := h.client.VerifyIntResourceRef(ref, adapter.RefKindPolicy); return ok },
+		Resolve: func(ctx context.Context, ref string) (adapter.ETag, error) {
+			id, ok := h.client.VerifyIntResourceRef(ref, adapter.RefKindPolicy)
+			if !ok {
+				return adapter.ETag{}, &adapter.Error{Code: adapter.ErrNotFound, Message: "resource not found"}
+			}
+			_, tag, err := h.resolvePolicyETag(ctx, id)
+			return tag, err
+		},
+		MutateAny: func(ctx context.Context, _ time.Duration) (any, string, adapter.Outcome, adapter.Guarantee, *adapter.ReconcileHint, int, error) {
+			id, _ := h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
+			if err := h.client.Policies().MakeRoaming(ctx, int64(id)); err != nil {
+				return nil, "", "", "", nil, 0, err
+			}
+			return map[string]any{"roaming": true}, "", adapter.OutcomeSucceeded, adapter.GuaranteeAccepted, nil, http.StatusOK, nil
+		},
+	})
+}
+
+func (h *Handler) servePolicyProfilesList(w *responseWriter, r *http.Request, requestID string) {
+	h.serveReadByIntRef(w, r, requestID, "/v1/policies/{ref}/profiles", adapter.RefKindPolicy, func(ctx context.Context, id int) (any, error) {
+		return h.client.Policies().ListProfiles(ctx, int64(id), 1)
+	})
+}
+
+func (h *Handler) servePolicyProfileDelete(w *responseWriter, r *http.Request, requestID string) {
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("deletePolicyProfile")
+	raw, _ := pathRef("/v1/policies/{ref}/profiles", r.URL.Path)
+	if policy := h.effectivePolicy(); policy != nil {
+		if err := policy.Authorize(r.Context(), adapter.Intent{Operation: desc.ID, Impact: desc.Impact, TargetGeneration: h.client.TargetGeneration(), TargetCount: 1}); err != nil {
+			WriteProblem(w, http.StatusForbidden, string(adapter.ErrForbidden), "Operation is not authorized", requestID, "", nil)
+			return
+		}
+	}
+	var body policyProfileDeleteBody
+	if !h.decodeStrictBody(w, r, requestID, &body) {
+		return
+	}
+	executeWritePipeline(w, r, requestID, raw, WritePipelineConfig{
+		TargetGeneration: h.client.TargetGeneration(), KSCAccount: h.kscAccount,
+		Descriptor: desc, Policy: h.effectivePolicy(), AuditSink: h.auditSink, Logger: h.logger,
+		VerifyMAC: func(ref string) bool { _, ok := h.client.VerifyIntResourceRef(ref, adapter.RefKindPolicy); return ok },
+		Resolve: func(ctx context.Context, ref string) (adapter.ETag, error) {
+			id, ok := h.client.VerifyIntResourceRef(ref, adapter.RefKindPolicy)
+			if !ok {
+				return adapter.ETag{}, &adapter.Error{Code: adapter.ErrNotFound, Message: "resource not found"}
+			}
+			_, tag, err := h.resolvePolicyETag(ctx, id)
+			return tag, err
+		},
+		MutateAny: func(ctx context.Context, _ time.Duration) (any, string, adapter.Outcome, adapter.Guarantee, *adapter.ReconcileHint, int, error) {
+			id, _ := h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
+			if err := h.client.Policies().DeleteProfile(ctx, int64(id), body.Name); err != nil {
+				return nil, "", "", "", nil, 0, err
+			}
+			return map[string]any{"deleted": true, "name": body.Name}, "", adapter.OutcomeSucceeded, adapter.GuaranteeAccepted, nil, http.StatusOK, nil
+		},
+	})
+}
+
+// --- W4 Event / Incident / Query / Report handlers ---
 
 func (h *Handler) servePolicyCreate(w *responseWriter, r *http.Request, requestID string) {
 	var body policyCreateBody
@@ -74,15 +160,6 @@ func (h *Handler) servePolicyCreate(w *responseWriter, r *http.Request, requestI
 		}
 		return map[string]any{"id": id, "ref": ref.String()}, http.StatusCreated, nil
 	})
-}
-
-type policyUpdateBody struct {
-	DisplayName   *string `json:"display_name,omitempty"`
-	Active        *bool   `json:"active,omitempty"`
-	Roaming       *bool   `json:"roaming,omitempty"`
-	AcceptParent  *bool   `json:"accept_parent,omitempty"`
-	ForceChildren *bool   `json:"force_children,omitempty"`
-	HideOnSlaves  *bool   `json:"hide_on_slaves,omitempty"`
 }
 
 func (h *Handler) servePolicyUpdate(w *responseWriter, r *http.Request, requestID string) {
@@ -121,13 +198,6 @@ func (h *Handler) servePolicyUpdate(w *responseWriter, r *http.Request, requestI
 	})
 }
 
-type policyCopyBody struct {
-	NewGroupRef  string  `json:"new_group_ref"`
-	DeleteOrigin bool    `json:"delete_origin,omitempty"`
-	DisplayName  *string `json:"display_name,omitempty"`
-	Active       *bool   `json:"active,omitempty"`
-}
-
 func (h *Handler) servePolicyCopyOrMove(w *responseWriter, r *http.Request, requestID string) {
 	raw, _ := pathRef("/v1/policies/{ref}/copy-move", r.URL.Path)
 	id, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
@@ -153,11 +223,6 @@ func (h *Handler) servePolicyCopyOrMove(w *responseWriter, r *http.Request, requ
 		}
 		return map[string]any{"id": newID, "ref": ref.String()}, http.StatusCreated, nil
 	})
-}
-
-type outbreakEntryBody struct {
-	PolicyRef string `json:"policy_ref"`
-	Mask      int64  `json:"mask"`
 }
 
 func (h *Handler) servePolicySetOutbreak(w *responseWriter, r *http.Request, requestID string) {
@@ -207,10 +272,6 @@ func (h *Handler) servePolicyContentsGet(w *responseWriter, r *http.Request, req
 	})
 }
 
-type policyRevertBody struct {
-	RevisionID int64 `json:"revision_id"`
-}
-
 func (h *Handler) servePolicyRevert(w *responseWriter, r *http.Request, requestID string) {
 	raw, _ := pathRef("/v1/policies/{ref}/revert", r.URL.Path)
 	id, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
@@ -228,11 +289,6 @@ func (h *Handler) servePolicyRevert(w *responseWriter, r *http.Request, requestI
 		}
 		return map[string]any{"new_revision": res.NewRevision}, http.StatusOK, nil
 	})
-}
-
-type policyImportBody struct {
-	GroupRef string `json:"group_ref"`
-	DataB64  string `json:"data_base64"`
 }
 
 func (h *Handler) servePolicyImport(w *responseWriter, r *http.Request, requestID string) {
@@ -276,12 +332,6 @@ func (h *Handler) servePolicyExportURI(w *responseWriter, r *http.Request, reque
 	})
 }
 
-type policyImportURIbody struct {
-	FileURL          string `json:"file_url"`
-	GroupRef         string `json:"group_ref"`
-	ImportAsInactive bool   `json:"import_as_inactive,omitempty"`
-}
-
 func (h *Handler) servePolicyImportURI(w *responseWriter, r *http.Request, requestID string) {
 	var body policyImportURIbody
 	h.serveWriteBody(w, r, requestID, "importPolicyByUri", func() bool {
@@ -311,21 +361,6 @@ func splitPolicyProfileRef(pattern, actual string) (string, string, bool) {
 	return raw, "", ok
 }
 
-func profileNameFromPath(r *http.Request) (string, bool) {
-	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
-	// find "profiles" segment index; name is next segment.
-	for i, p := range parts {
-		if p == "profiles" && i+1 < len(parts) {
-			return parts[i+1], true
-		}
-	}
-	return "", false
-}
-
-func policyIDFromPath(r *http.Request, pattern string) (int, bool, *Handler) {
-	return 0, false, nil
-}
-
 func (h *Handler) servePolicyProfileGet(w *responseWriter, r *http.Request, requestID string) {
 	raw, _ := pathRef("/v1/policies/{ref}/profiles/{name}", r.URL.Path)
 	id, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
@@ -337,11 +372,6 @@ func (h *Handler) servePolicyProfileGet(w *responseWriter, r *http.Request, requ
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Policies().GetProfile(ctx, int64(id), 0, name)
 	})
-}
-
-type profileCreateBody struct {
-	Name  string         `json:"name"`
-	Attrs map[string]any `json:"attrs,omitempty"`
 }
 
 func (h *Handler) servePolicyProfileCreate(w *responseWriter, r *http.Request, requestID string) {
@@ -363,10 +393,6 @@ func (h *Handler) servePolicyProfileCreate(w *responseWriter, r *http.Request, r
 	})
 }
 
-type profileUpdateBody struct {
-	Attrs map[string]any `json:"attrs"`
-}
-
 func (h *Handler) servePolicyProfileUpdate(w *responseWriter, r *http.Request, requestID string) {
 	raw, _ := pathRef("/v1/policies/{ref}/profiles/{name}", r.URL.Path)
 	id, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
@@ -384,10 +410,6 @@ func (h *Handler) servePolicyProfileUpdate(w *responseWriter, r *http.Request, r
 		}
 		return map[string]any{"updated": true, "name": name}, http.StatusOK, nil
 	})
-}
-
-type profileRenameBody struct {
-	NewName string `json:"new_name"`
 }
 
 func (h *Handler) servePolicyProfileRename(w *responseWriter, r *http.Request, requestID string) {
@@ -477,10 +499,6 @@ func (h *Handler) servePolicyProfileExport(w *responseWriter, r *http.Request, r
 	})
 }
 
-type profileImportBody struct {
-	DataB64 string `json:"data_base64"`
-}
-
 func (h *Handler) servePolicyProfileImport(w *responseWriter, r *http.Request, requestID string) {
 	raw, _ := pathRef("/v1/policies/{ref}/profiles/import", r.URL.Path)
 	id, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
@@ -506,22 +524,6 @@ func (h *Handler) servePolicyProfileImport(w *responseWriter, r *http.Request, r
 
 // --- ExtAud ---
 
-type extAudQuery struct {
-	ObjectID   int64 `json:"object_id"`
-	ObjectType int   `json:"object_type"`
-	Revision   int64 `json:"revision"`
-}
-
-func extAudFromQuery(r *http.Request) (int64, adapter.ExtAudObjectType, int64, bool) {
-	objID, err1 := strconv.ParseInt(r.URL.Query().Get("object_id"), 10, 64)
-	objType, err2 := strconv.Atoi(r.URL.Query().Get("object_type"))
-	rev, err3 := strconv.ParseInt(r.URL.Query().Get("revision"), 10, 64)
-	if err1 != nil || err2 != nil || err3 != nil {
-		return 0, 0, 0, false
-	}
-	return objID, adapter.ExtAudObjectType(objType), rev, true
-}
-
 func (h *Handler) serveExtAudRevisionGet(w *responseWriter, r *http.Request, requestID string) {
 	objID, objType, rev, ok := extAudFromQuery(r)
 	if !ok {
@@ -531,13 +533,6 @@ func (h *Handler) serveExtAudRevisionGet(w *responseWriter, r *http.Request, req
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Policies().GetExtAudRevision(ctx, objID, objType, rev)
 	})
-}
-
-type extAudDescBody struct {
-	ObjectID    int64  `json:"object_id"`
-	ObjectType  int    `json:"object_type"`
-	Revision    int64  `json:"revision"`
-	Description string `json:"description"`
 }
 
 func (h *Handler) serveExtAudRevisionDescUpdate(w *responseWriter, r *http.Request, requestID string) {
@@ -550,13 +545,6 @@ func (h *Handler) serveExtAudRevisionDescUpdate(w *responseWriter, r *http.Reque
 		}
 		return map[string]any{"updated": true}, http.StatusOK, nil
 	})
-}
-
-type extAudDeleteBody struct {
-	Objects []struct {
-		ObjectID   int64 `json:"object_id"`
-		ObjectType int   `json:"object_type"`
-	} `json:"objects"`
 }
 
 func (h *Handler) serveExtAudFinalDelete(w *responseWriter, r *http.Request, requestID string) {
@@ -601,4 +589,168 @@ func (h *Handler) servePolicyProfilePrioritiesGet(w *responseWriter, r *http.Req
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Policies().ProfilePriorities(ctx, int64(id), 0)
 	})
+}
+
+func (h *Handler) serveGetMappingFuncAreaToPolicies(w *responseWriter, r *http.Request, requestID string) {
+	var body struct {
+		Product string `json:"product"`
+		Version string `json:"version"`
+	}
+	if !h.decodeStrictBody(w, r, requestID, &body) {
+		return
+	}
+	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Access().GetFuncAreaMappingToPolicies(ctx, body.Product, body.Version)
+	})
+}
+
+func (h *Handler) serveFileCatRefPoliciesGet(w *responseWriter, r *http.Request, requestID string) {
+	h.serveReadByIntRef(w, r, requestID, "/v1/app-control/categories/{ref}/ref-policies", adapter.RefKindCategory, func(ctx context.Context, id int) (any, error) {
+		items, err := h.client.AppControl().CategoryRefPolicies(ctx, id)
+		return map[string]any{"items": items}, err
+	})
+}
+
+func policyRoutes() []route {
+	return []route{
+		{method: http.MethodPost, path: "/v1/policies", operationID: "createPolicy", serve: (*Handler).servePolicyCreate},
+		{method: http.MethodPatch, path: "/v1/policies/{ref}", operationID: "updatePolicy", serve: (*Handler).servePolicyUpdate},
+		{method: http.MethodPost, path: "/v1/policies/{ref}/copy-move", operationID: "copyOrMovePolicy", serve: (*Handler).servePolicyCopyOrMove},
+		{method: http.MethodPatch, path: "/v1/policies/outbreak", operationID: "setOutbreakPolicies", serve: (*Handler).servePolicySetOutbreak},
+		{method: http.MethodGet, path: "/v1/policies/{ref}/contents", operationID: "getPolicyContents", acceptsQuery: true, serve: (*Handler).servePolicyContentsGet},
+		{method: http.MethodPost, path: "/v1/policies/{ref}/revert", operationID: "revertPolicy", serve: (*Handler).servePolicyRevert},
+		{method: http.MethodPost, path: "/v1/policies/import", operationID: "importPolicy", serve: (*Handler).servePolicyImport},
+		{method: http.MethodGet, path: "/v1/policies/{ref}/export-uri", operationID: "exportPolicyUri", serve: (*Handler).servePolicyExportURI},
+		{method: http.MethodGet, path: "/v1/policies/{ref}/export", operationID: "exportPolicy", serve: (*Handler).servePolicyExport},
+		{method: http.MethodGet, path: "/v1/policies/{ref}/profiles/priorities", operationID: "getPolicyProfilePriorities", serve: (*Handler).servePolicyProfilePrioritiesGet},
+		{method: http.MethodPost, path: "/v1/policies/import-uri", operationID: "importPolicyByUri", serve: (*Handler).servePolicyImportURI},
+		{method: http.MethodGet, path: "/v1/policies/{ref}/profiles/{name}", operationID: "getPolicyProfile", serve: (*Handler).servePolicyProfileGet},
+		{method: http.MethodPost, path: "/v1/policies/{ref}/profiles", operationID: "createPolicyProfile", serve: (*Handler).servePolicyProfileCreate},
+		{method: http.MethodPatch, path: "/v1/policies/{ref}/profiles/{name}", operationID: "updatePolicyProfile", serve: (*Handler).servePolicyProfileUpdate},
+		{method: http.MethodPost, path: "/v1/policies/{ref}/profiles/{name}/rename", operationID: "renamePolicyProfile", serve: (*Handler).servePolicyProfileRename},
+		{method: http.MethodGet, path: "/v1/policies/{ref}/profiles/{name}/settings", operationID: "getPolicyProfileSettings", serve: (*Handler).servePolicyProfileSettingsGet},
+		{method: http.MethodPatch, path: "/v1/policies/{ref}/profiles/priorities", operationID: "setPolicyProfilePriorities", serve: (*Handler).servePolicyProfilePrioritiesSet},
+		{method: http.MethodGet, path: "/v1/policies/{ref}/effective-contents", operationID: "getEffectivePolicyContents", serve: (*Handler).servePolicyEffectiveContentsGet},
+		{method: http.MethodGet, path: "/v1/policies/{ref}/profiles/{name}/export", operationID: "exportPolicyProfile", serve: (*Handler).servePolicyProfileExport},
+		{method: http.MethodPost, path: "/v1/policies/{ref}/profiles/import", operationID: "importPolicyProfile", serve: (*Handler).servePolicyProfileImport},
+		{method: http.MethodGet, path: "/v1/ext-aud/revisions", operationID: "getExtAudRevision", serve: (*Handler).serveExtAudRevisionGet},
+		{method: http.MethodPatch, path: "/v1/ext-aud/revisions", operationID: "updateExtAudRevisionDesc", serve: (*Handler).serveExtAudRevisionDescUpdate},
+		{method: http.MethodPost, path: "/v1/ext-aud/objects/delete", operationID: "finalDeleteExtAudObjects", serve: (*Handler).serveExtAudFinalDelete},
+	}
+}
+
+func parseRevisionRef(raw string) (int64, int, bool) {
+	// Format: <objID>_<revision> as plain text for revision addressing.
+	objStr, revStr, ok := strings.Cut(raw, "_")
+	if !ok {
+		return 0, 0, false
+	}
+	objID, err1 := strconv.ParseInt(objStr, 10, 64)
+	rev, err2 := strconv.Atoi(revStr)
+	if err1 != nil || err2 != nil {
+		return 0, 0, false
+	}
+	return objID, rev, true
+}
+
+func profileNameFromPath(r *http.Request) (string, bool) {
+	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	// find "profiles" segment index; name is next segment.
+	for i, p := range parts {
+		if p == "profiles" && i+1 < len(parts) {
+			return parts[i+1], true
+		}
+	}
+	return "", false
+}
+
+func policyIDFromPath(r *http.Request, pattern string) (int, bool, *Handler) {
+	return 0, false, nil
+}
+
+type policyActiveBody struct {
+	Active bool `json:"active"`
+}
+
+type policyProfileDeleteBody struct {
+	Name string `json:"name"`
+}
+
+type policyCreateBody struct {
+	DisplayName   string `json:"display_name"`
+	Product       string `json:"product"`
+	Version       string `json:"version"`
+	GroupRef      string `json:"group_ref"`
+	Active        *bool  `json:"active,omitempty"`
+	Roaming       *bool  `json:"roaming,omitempty"`
+	AcceptParent  *bool  `json:"accept_parent,omitempty"`
+	ForceChildren *bool  `json:"force_children,omitempty"`
+	HideOnSlaves  *bool  `json:"hide_on_slaves,omitempty"`
+}
+
+type policyUpdateBody struct {
+	DisplayName   *string `json:"display_name,omitempty"`
+	Active        *bool   `json:"active,omitempty"`
+	Roaming       *bool   `json:"roaming,omitempty"`
+	AcceptParent  *bool   `json:"accept_parent,omitempty"`
+	ForceChildren *bool   `json:"force_children,omitempty"`
+	HideOnSlaves  *bool   `json:"hide_on_slaves,omitempty"`
+}
+
+type policyCopyBody struct {
+	NewGroupRef  string  `json:"new_group_ref"`
+	DeleteOrigin bool    `json:"delete_origin,omitempty"`
+	DisplayName  *string `json:"display_name,omitempty"`
+	Active       *bool   `json:"active,omitempty"`
+}
+
+type outbreakEntryBody struct {
+	PolicyRef string `json:"policy_ref"`
+	Mask      int64  `json:"mask"`
+}
+
+type policyRevertBody struct {
+	RevisionID int64 `json:"revision_id"`
+}
+
+type policyImportBody struct {
+	GroupRef string `json:"group_ref"`
+	DataB64  string `json:"data_base64"`
+}
+
+type policyImportURIbody struct {
+	FileURL          string `json:"file_url"`
+	GroupRef         string `json:"group_ref"`
+	ImportAsInactive bool   `json:"import_as_inactive,omitempty"`
+}
+
+type profileCreateBody struct {
+	Name  string         `json:"name"`
+	Attrs map[string]any `json:"attrs,omitempty"`
+}
+
+type profileUpdateBody struct {
+	Attrs map[string]any `json:"attrs"`
+}
+
+type profileRenameBody struct {
+	NewName string `json:"new_name"`
+}
+
+type profileImportBody struct {
+	DataB64 string `json:"data_base64"`
+}
+
+type extAudDescBody struct {
+	ObjectID    int64  `json:"object_id"`
+	ObjectType  int    `json:"object_type"`
+	Revision    int64  `json:"revision"`
+	Description string `json:"description"`
+}
+
+type extAudDeleteBody struct {
+	Objects []struct {
+		ObjectID   int64 `json:"object_id"`
+		ObjectType int   `json:"object_type"`
+	} `json:"objects"`
 }

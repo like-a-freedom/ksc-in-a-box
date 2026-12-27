@@ -149,17 +149,17 @@ func businessRoutes() []route {
 		{method: http.MethodPost, path: "/v1/devices/{ref}/wol", operationID: "sendDeviceWol", serve: (*Handler).serveDeviceWOL},
 		{method: http.MethodPost, path: "/v1/devices/{ref}/wol/preview", operationID: "previewSendDeviceWol", serve: (*Handler).serveDeviceWOLPreview},
 	}
-	routes = append(routes, w1ExtRoutes()...)
-	routes = append(routes, w1ClosureRoutes()...)
-	routes = append(routes, w2To4Routes()...)
-	routes = append(routes, w2ClosureRoutes()...)
-	routes = append(routes, w3ClosureRoutes()...)
-	routes = append(routes, w4ClosureRoutes()...)
-	routes = append(routes, w5ClosureRoutes()...)
-	routes = append(routes, accessClosureRoutes()...)
-	routes = append(routes, serverClosureRoutes()...)
-	routes = append(routes, w1RemainderRoutes()...)
-	routes = append(routes, w5To6Routes()...)
+	routes = append(routes, tagsRoutes()...)
+	routes = append(routes, discoveryRoutes()...)
+	routes = append(routes, tasksRoutes()...)
+	routes = append(routes, taskClosureRoutes()...)
+	routes = append(routes, policyRoutes()...)
+	routes = append(routes, eventRoutes()...)
+	routes = append(routes, packageRoutes()...)
+	routes = append(routes, accessRoutes()...)
+	routes = append(routes, serverSettingsRoutes()...)
+	routes = append(routes, groupsDevicesRoutes()...)
+	routes = append(routes, deliveryAccessRoutes()...)
 	routes = append(routes, serverRoutes()...)
 	return routes
 }
