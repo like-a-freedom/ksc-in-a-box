@@ -9,7 +9,7 @@ import (
 )
 
 func TestW6PolicyCompleteness(t *testing.T) {
-	policies := w6AccessTopoMethodPolicies()
+	policies := accessTopologyMethodPolicies()
 	if len(policies) != 92 {
 		t.Fatalf("expected 92 W6 method policies, got %d", len(policies))
 	}
@@ -59,8 +59,8 @@ func TestW6PolicyCompleteness(t *testing.T) {
 	}
 
 	// Verify vendor typo method is registered verbatim and spelled variant is not.
-	if _, ok := policies[W6MethodTotpUserAddToTotpRequrementExcep]; !ok {
-		t.Fatalf("missing live vendor method %s", W6MethodTotpUserAddToTotpRequrementExcep)
+	if _, ok := policies[MethodTotpUserAddToTotpRequrementExcep]; !ok {
+		t.Fatalf("missing live vendor method %s", MethodTotpUserAddToTotpRequrementExcep)
 	}
 	if _, ok := policies["/api/v1.0/TotpUserSettings.AddUserToTotpRequirementExceptions"]; ok {
 		t.Fatalf("incorrectly registered non-existent spelling AddUserToTotpRequirementExceptions")
@@ -71,26 +71,26 @@ func TestW6PolicyCompleteness(t *testing.T) {
 		method string
 		want   methodPolicy
 	}{
-		{W6MethodHstAccessGetScObjectAcl, methodPolicy{rawDecode: true}},
-		{W6MethodHstAccessGetVisualView, methodPolicy{rawDecode: true}},
-		{W6MethodHstAccessGetAccessibleFuncAreas, methodPolicy{rawDecode: true}},
-		{W6MethodHstAccessFindRoles, methodPolicy{replayUnsafe: true, rawDecode: true}},
-		{W6MethodHstAccessFindTrustees, methodPolicy{replayUnsafe: true, rawDecode: true}},
-		{W6MethodSecPolicyGetCurrentUserId, methodPolicy{rawDecode: true}},
-		{W6MethodSecPolicyGetCurrentUserId2, methodPolicy{rawDecode: true}},
-		{W6MethodSecPolicyGetUsers, methodPolicy{}},
-		{W6MethodTotpGlobalGetSettings, methodPolicy{rawDecode: true}},
-		{W6MethodTotpGlobalIfCanConfigure2Fa, methodPolicy{rawDecode: true}},
-		{W6MethodTotpUserIfCanClear2FaSecret, methodPolicy{rawDecode: true}},
-		{W6MethodTotpUserCheck2FaForUser, methodPolicy{replayUnsafe: true}},
-		{W6MethodSrvHierFindSlaveServers, methodPolicy{replayUnsafe: true, rawDecode: true}},
-		{W6MethodGroupSyncIterGetNextItems, methodPolicy{replayUnsafe: true, rawDecode: true}},
-		{W6MethodGroupSyncIterRelease, methodPolicy{replayUnsafe: true, ackOnly: true}},
-		{W6MethodGwPrepareConnection, methodPolicy{replayUnsafe: true, rawDecode: true}},
-		{W6MethodVServersDelVServer, methodPolicy{replayUnsafe: true, rawDecode: true}},
-		{W6MethodVServersMoveVServer, methodPolicy{replayUnsafe: true, rawDecode: true}},
-		{W6MethodVServers2GetStatistic, methodPolicy{}},
-		{W6MethodVServers2GetStatistic2, methodPolicy{}},
+		{MethodHstAccessGetScObjectAcl, methodPolicy{rawDecode: true}},
+		{MethodHstAccessGetVisualView, methodPolicy{rawDecode: true}},
+		{MethodHstAccessGetAccessibleFuncAreas, methodPolicy{rawDecode: true}},
+		{MethodHstAccessFindRoles, methodPolicy{replayUnsafe: true, rawDecode: true}},
+		{MethodHstAccessFindTrustees, methodPolicy{replayUnsafe: true, rawDecode: true}},
+		{MethodSecPolicyGetCurrentUserId, methodPolicy{rawDecode: true}},
+		{MethodSecPolicyGetCurrentUserId2, methodPolicy{rawDecode: true}},
+		{MethodSecPolicyGetUsers, methodPolicy{}},
+		{MethodTotpGlobalGetSettings, methodPolicy{rawDecode: true}},
+		{MethodTotpGlobalIfCanConfigure2Fa, methodPolicy{rawDecode: true}},
+		{MethodTotpUserIfCanClear2FaSecret, methodPolicy{rawDecode: true}},
+		{MethodTotpUserCheck2FaForUser, methodPolicy{replayUnsafe: true}},
+		{MethodSrvHierFindSlaveServers, methodPolicy{replayUnsafe: true, rawDecode: true}},
+		{MethodGroupSyncIterGetNextItems, methodPolicy{replayUnsafe: true, rawDecode: true}},
+		{MethodGroupSyncIterRelease, methodPolicy{replayUnsafe: true, ackOnly: true}},
+		{MethodGwPrepareConnection, methodPolicy{replayUnsafe: true, rawDecode: true}},
+		{MethodVServersDelVServer, methodPolicy{replayUnsafe: true, rawDecode: true}},
+		{MethodVServersMoveVServer, methodPolicy{replayUnsafe: true, rawDecode: true}},
+		{MethodVServers2GetStatistic, methodPolicy{}},
+		{MethodVServers2GetStatistic2, methodPolicy{}},
 	}
 	for _, tc := range checks {
 		got, ok := policies[tc.method]
@@ -114,123 +114,123 @@ func TestW6BuildersValidationAndShapes(t *testing.T) {
 	}{
 		{
 			name:    "GetScObjectAcl valid",
-			fn:      func() (map[string]any, error) { return W6BuildGetScObjectAcl(0, 1) },
+			fn:      func() (map[string]any, error) { return BuildGetScObjectAcl(0, 1) },
 			wantKey: "nObjType",
 			wantVal: 1,
 		},
 		{
 			name:    "GetScObjectAcl rejects zero objType",
-			fn:      func() (map[string]any, error) { return W6BuildGetScObjectAcl(0, 0) },
+			fn:      func() (map[string]any, error) { return BuildGetScObjectAcl(0, 0) },
 			wantErr: true,
 		},
 		{
 			name:    "GetScVServerAcl rejects zero id",
-			fn:      func() (map[string]any, error) { return W6BuildGetScVServerAcl(0) },
+			fn:      func() (map[string]any, error) { return BuildGetScVServerAcl(0) },
 			wantErr: true,
 		},
 		{
 			name:    "GetRole rejects empty fields",
-			fn:      func() (map[string]any, error) { return W6BuildGetRole(1, nil) },
+			fn:      func() (map[string]any, error) { return BuildGetRole(1, nil) },
 			wantErr: true,
 		},
 		{
 			name:    "GetRole uses pFieldsToReturn",
-			fn:      func() (map[string]any, error) { return W6BuildGetRole(1, []string{"name"}) },
+			fn:      func() (map[string]any, error) { return BuildGetRole(1, []string{"name"}) },
 			wantKey: "pFieldsToReturn",
 		},
 		{
 			name:    "GetTrustee rejects empty field name",
-			fn:      func() (map[string]any, error) { return W6BuildGetTrustee(2, []string{" "}) },
+			fn:      func() (map[string]any, error) { return BuildGetTrustee(2, []string{" "}) },
 			wantErr: true,
 		},
 		{
 			name:    "FindRoles valid",
-			fn:      func() (map[string]any, error) { return W6BuildFindRoles("", []string{"name"}, nil, 60) },
+			fn:      func() (map[string]any, error) { return BuildFindRoles("", []string{"name"}, nil, 60) },
 			wantKey: "lMaxLifeTime",
 			wantVal: 60,
 		},
 		{
 			name:    "FindTrustees rejects empty fields",
-			fn:      func() (map[string]any, error) { return W6BuildFindTrustees("", []string{}, nil, 60) },
+			fn:      func() (map[string]any, error) { return BuildFindTrustees("", []string{}, nil, 60) },
 			wantErr: true,
 		},
 		{
 			name:    "GetUsers rejects zero userID",
-			fn:      func() (map[string]any, error) { return W6BuildGetUsers(0, 0) },
+			fn:      func() (map[string]any, error) { return BuildGetUsers(0, 0) },
 			wantErr: true,
 		},
 		{
 			name:    "GetUsers accepts -1 and 0",
-			fn:      func() (map[string]any, error) { return W6BuildGetUsers(-1, 0) },
+			fn:      func() (map[string]any, error) { return BuildGetUsers(-1, 0) },
 			wantKey: "lUserId",
 			wantVal: -1,
 		},
 		{
 			name:    "LoadPerUserData2 plain string binUserId",
-			fn:      func() (map[string]any, error) { return W6BuildLoadPerUserData2(2, "", 0) },
+			fn:      func() (map[string]any, error) { return BuildLoadPerUserData2(2, "", 0) },
 			wantKey: "binUserId",
 			wantVal: "",
 		},
 		{
 			name:    "LoadPerUserData2 rejects negative userID",
-			fn:      func() (map[string]any, error) { return W6BuildLoadPerUserData2(-1, "", 0) },
+			fn:      func() (map[string]any, error) { return BuildLoadPerUserData2(-1, "", 0) },
 			wantErr: true,
 		},
 		{
 			name:    "TrusteeIDRequest emits plain int64",
-			fn:      func() (map[string]any, error) { return W6BuildTrusteeIDRequest(844424930131970) },
+			fn:      func() (map[string]any, error) { return BuildTrusteeIDRequest(844424930131970) },
 			wantKey: "llTrusteeId",
 			wantVal: int64(844424930131970),
 		},
 		{
 			name:    "AddUserToTotpRequrementExceptions valid",
-			fn:      func() (map[string]any, error) { return W6BuildAddUserToTotpRequrementExceptions(42, true) },
+			fn:      func() (map[string]any, error) { return BuildAddUserToTotpRequrementExceptions(42, true) },
 			wantKey: "bInExceptions",
 			wantVal: true,
 		},
 		{
 			name: "PrepareTunnelConnection rejects out-of-range port",
 			fn: func() (map[string]any, error) {
-				return W6BuildPrepareTunnelConnection([]map[string]any{{"a": 1}}, "host", 70000)
+				return BuildPrepareTunnelConnection([]map[string]any{{"a": 1}}, "host", 70000)
 			},
 			wantErr: true,
 		},
 		{
 			name:    "GetVServerStatistic rejects -1",
-			fn:      func() (map[string]any, error) { return W6BuildGetVServerStatistic(-1) },
+			fn:      func() (map[string]any, error) { return BuildGetVServerStatistic(-1) },
 			wantErr: true,
 		},
 		{
 			name:    "GetVServerStatistic allows 0",
-			fn:      func() (map[string]any, error) { return W6BuildGetVServerStatistic(0) },
+			fn:      func() (map[string]any, error) { return BuildGetVServerStatistic(0) },
 			wantKey: "lVsId",
 			wantVal: 0,
 		},
 		{
 			name:    "GetVServerStatistic2 allows -1",
-			fn:      func() (map[string]any, error) { return W6BuildGetVServerStatistic2(-1, 30) },
+			fn:      func() (map[string]any, error) { return BuildGetVServerStatistic2(-1, 30) },
 			wantKey: "nMaxAgentInactivityDays",
 			wantVal: 30,
 		},
 		{
 			name:    "GetVServerStatistic2 rejects negative days",
-			fn:      func() (map[string]any, error) { return W6BuildGetVServerStatistic2(0, -1) },
+			fn:      func() (map[string]any, error) { return BuildGetVServerStatistic2(0, -1) },
 			wantErr: true,
 		},
 		{
 			name:    "GroupSyncIterGetNext rejects zero count",
-			fn:      func() (map[string]any, error) { return W6BuildGroupSyncIterGetNext("iter-1", 0) },
+			fn:      func() (map[string]any, error) { return BuildGroupSyncIterGetNext("iter-1", 0) },
 			wantErr: true,
 		},
 		{
 			name:    "GroupSyncIterRelease rejects empty iterator",
-			fn:      func() (map[string]any, error) { return W6BuildGroupSyncIterRelease("  ") },
+			fn:      func() (map[string]any, error) { return BuildGroupSyncIterRelease("  ") },
 			wantErr: true,
 		},
 		{
 			name: "FindSlaveServers valid",
 			fn: func() (map[string]any, error) {
-				return W6BuildFindSlaveServers("", []string{"KLSRVH_SRV_ID"}, nil, nil, 60)
+				return BuildFindSlaveServers("", []string{"KLSRVH_SRV_ID"}, nil, nil, 60)
 			},
 			wantKey: "lMaxLifeTime",
 			wantVal: 60,
@@ -264,7 +264,7 @@ func TestW6BuildersValidationAndShapes(t *testing.T) {
 
 func TestW6DecodersLiveWireShapes(t *testing.T) {
 	t.Run("GetCurrentUserId", func(t *testing.T) {
-		got, err := W6DecodeCurrentUser([]byte(`{"PxgRetVal": true, "lUserId": 2}`))
+		got, err := DecodeCurrentUser([]byte(`{"PxgRetVal": true, "lUserId": 2}`))
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -274,7 +274,7 @@ func TestW6DecodersLiveWireShapes(t *testing.T) {
 	})
 
 	t.Run("GetCurrentUserId2", func(t *testing.T) {
-		got, err := W6DecodeCurrentUserDetails([]byte(`{"binSystemId": null, "lUserId": 2, "nType": 0, "wstrDisplayName": "kscadmin"}`))
+		got, err := DecodeCurrentUserDetails([]byte(`{"binSystemId": null, "lUserId": 2, "nType": 0, "wstrDisplayName": "kscadmin"}`))
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -300,7 +300,7 @@ func TestW6DecodersLiveWireShapes(t *testing.T) {
 				"KLSPL_USER_UIS":false
 			}}
 		]`)
-		users, err := W6DecodeUsers(raw)
+		users, err := DecodeUsers(raw)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -334,7 +334,7 @@ func TestW6DecodersLiveWireShapes(t *testing.T) {
 				}]
 			}
 		}`)
-		acl, err := W6DecodeObjectAcl(body)
+		acl, err := DecodeObjectAcl(body)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -350,7 +350,7 @@ func TestW6DecodersLiveWireShapes(t *testing.T) {
 	})
 
 	t.Run("GetAccessibleFuncAreas", func(t *testing.T) {
-		areas, err := W6DecodeAccessibleFuncAreas([]byte(`{"pFuncAreasArray":["1093|1.0.0.0|FUNC_AREA_COMMON"]}`))
+		areas, err := DecodeAccessibleFuncAreas([]byte(`{"pFuncAreasArray":["1093|1.0.0.0|FUNC_AREA_COMMON"]}`))
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -360,47 +360,47 @@ func TestW6DecodersLiveWireShapes(t *testing.T) {
 	})
 
 	t.Run("FindRoles / FindTrustees accessor", func(t *testing.T) {
-		h, err := W6DecodeAccessorHandle([]byte(`{"PxgRetVal":28,"strAccessor":"ACC-1"}`))
+		h, err := DecodeAccessorHandle([]byte(`{"PxgRetVal":28,"strAccessor":"ACC-1"}`))
 		if err != nil || h.Count != 28 || h.Accessor != "ACC-1" {
 			t.Fatalf("unexpected handle: %+v err=%v", h, err)
 		}
 	})
 
 	t.Run("FindSlaveServers wstrIterator", func(t *testing.T) {
-		h, err := W6DecodeSlaveServersHandle([]byte(`{"PxgRetVal":0,"wstrIterator":"ITER-1"}`))
+		h, err := DecodeSlaveServersHandle([]byte(`{"PxgRetVal":0,"wstrIterator":"ITER-1"}`))
 		if err != nil || h.Count != 0 || h.Accessor != "ITER-1" {
 			t.Fatalf("unexpected slave servers handle: %+v err=%v", h, err)
 		}
-		if _, err := W6DecodeSlaveServersHandle([]byte(`{"PxgRetVal":0,"strAccessor":"WRONG"}`)); err == nil {
+		if _, err := DecodeSlaveServersHandle([]byte(`{"PxgRetVal":0,"strAccessor":"WRONG"}`)); err == nil {
 			t.Fatal("expected error when wstrIterator is missing")
 		}
 	})
 
 	t.Run("TotpGlobalSettings and capability", func(t *testing.T) {
-		cfg, err := W6DecodeTotpGlobalConfig([]byte(`{"pSettings":{"TotpForbidConfigureMFA":false,"TotpIssuer":"ksc.localhost"}}`))
+		cfg, err := DecodeTotpGlobalConfig([]byte(`{"pSettings":{"TotpForbidConfigureMFA":false,"TotpIssuer":"ksc.localhost"}}`))
 		if err != nil || cfg.ForbidConfigureMFA || cfg.Issuer != "ksc.localhost" {
 			t.Fatalf("unexpected totp config: %+v err=%v", cfg, err)
 		}
-		capRes, err := W6DecodeTotpCapability([]byte(`{"PxgRetVal":true,"bLoggedInUsing2FA":false}`))
+		capRes, err := DecodeTotpCapability([]byte(`{"PxgRetVal":true,"bLoggedInUsing2FA":false}`))
 		if err != nil || !capRes.Allowed || capRes.LoggedInUsing2F {
 			t.Fatalf("unexpected totp capability: %+v err=%v", capRes, err)
 		}
 	})
 
 	t.Run("Gateway ticket, hybrid session, group sync, action guid", func(t *testing.T) {
-		tk, err := W6DecodeGatewayAuthTicket([]byte(`{"wstrAuthKey":"dummy-ticket-value"}`))
+		tk, err := DecodeGatewayAuthTicket([]byte(`{"wstrAuthKey":"dummy-ticket-value"}`))
 		if err != nil || tk.AuthKey != "dummy-ticket-value" {
 			t.Fatalf("unexpected ticket decode: err=%v", err)
 		}
-		hs, err := W6DecodeHybridGatewaySession(jsontext.Value(`"dummy-tsession"`))
+		hs, err := DecodeHybridGatewaySession(jsontext.Value(`"dummy-tsession"`))
 		if err != nil || hs.TSessionID != "dummy-tsession" {
 			t.Fatalf("unexpected hybrid session decode: err=%v", err)
 		}
-		page, err := W6DecodeGroupSyncPage([]byte(`{"PxgRetVal":2,"bEOF":true,"pData":[]}`))
+		page, err := DecodeGroupSyncPage([]byte(`{"PxgRetVal":2,"bEOF":true,"pData":[]}`))
 		if err != nil || page.Count != 2 || !page.EOF {
 			t.Fatalf("unexpected group sync page: %+v err=%v", page, err)
 		}
-		ag, err := W6DecodeActionGuid([]byte(`{"strActionGuid":"guid-123"}`))
+		ag, err := DecodeActionGuid([]byte(`{"strActionGuid":"guid-123"}`))
 		if err != nil || ag.ActionGUID != "guid-123" {
 			t.Fatalf("unexpected action guid: %+v err=%v", ag, err)
 		}
@@ -419,7 +419,7 @@ func TestW6DecodersLiveWireShapes(t *testing.T) {
 			"KLVSRV_PRODUCTS_2":{"type":"params","value":null},
 			"KLVSRV_USERS":2
 		}`)
-		st, err := W6DecodeVServerStatistic(raw)
+		st, err := DecodeVServerStatistic(raw)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -443,13 +443,13 @@ func TestW6SecretRedaction(t *testing.T) {
 	}
 
 	items := []any{
-		W6PasswordChangeRequest{UserID: 2, OldPassword: secrets[0], NewPassword: secrets[1]},
-		W6TotpCheckRequest{Key: secrets[2]},
-		W6GatewayAuthTicket{AuthKey: secrets[3]},
-		W6HybridGatewaySession{TSessionID: secrets[4]},
-		W6ServerRegistration{DisplayName: "srv-2", GroupID: 0, CertificateB64: secrets[5], NetAddress: "10.0.0.2"},
-		W6UserCredentials{Name: "alice", Password: secrets[6], Enabled: true},
-		W6TotpSecretToken{Secret: secrets[7], Token: secrets[8]},
+		PasswordChangeRequest{UserID: 2, OldPassword: secrets[0], NewPassword: secrets[1]},
+		TotpCheckRequest{Key: secrets[2]},
+		GatewayAuthTicket{AuthKey: secrets[3]},
+		HybridGatewaySession{TSessionID: secrets[4]},
+		ServerRegistration{DisplayName: "srv-2", GroupID: 0, CertificateB64: secrets[5], NetAddress: "10.0.0.2"},
+		UserCredentials{Name: "alice", Password: secrets[6], Enabled: true},
+		TotpSecretToken{Secret: secrets[7], Token: secrets[8]},
 	}
 
 	for _, item := range items {

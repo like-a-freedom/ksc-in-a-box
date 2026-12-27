@@ -137,8 +137,8 @@ const (
 	OpW5LicenseKeysDownloadKeyFiles                       Operation = "license_keys.download_key_files"
 )
 
-// W5ClosureDescriptors returns descriptors for W5 closure methods.
-func W5ClosureDescriptors() []OperationDescriptor {
+// DeliveryClosureDescriptors returns descriptors for W5 closure methods.
+func DeliveryClosureDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		updateDesc(OpW5KLEVerControlChangeCreatePackage, "changeCreatePackage", BlastRadiusTarget, "KLEVerControl.ChangeCreatePackage"),
 		execDesc(OpW5KLEVerControlDownloadDistributiveAsync, "downloadDistributiveAsync", DurationAsyncAction, "KLEVerControl.DownloadDistributiveAsync"),

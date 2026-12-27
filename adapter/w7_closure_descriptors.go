@@ -172,8 +172,8 @@ const (
 	OpW7UserDevicesApiGetHostsUmdmInfo                        Operation = "user_devices_api.get_hosts_umdm_info"
 )
 
-// W7ClosureDescriptors returns descriptors for W7 closure methods.
-func W7ClosureDescriptors() []OperationDescriptor {
+// ServerClosureDescriptors returns descriptors for W7 closure methods.
+func ServerClosureDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		readDesc(OpW7AdfsSsoGetSettings, "getSettings", "AdfsSso.GetSettings"),
 		readDesc(OpW7AdfsSsoGetJwks, "getJwks", "AdfsSso.GetJwks"),

@@ -23,7 +23,7 @@ func init() {
 	registerMethodPolicies(policyMethodPolicies())
 	registerMethodPolicies(eventMethodPolicies())
 	registerMethodPolicies(deliveryMethodPolicies())
-	registerMethodPolicies(w6AccessTopoMethodPolicies())
+	registerMethodPolicies(accessTopologyMethodPolicies())
 	registerMethodPolicies(w7ServerMethodPolicies())
 	registerMethodPolicies(w1RemainderMethodPolicies())
 }

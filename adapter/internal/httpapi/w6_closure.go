@@ -7,7 +7,7 @@ import (
 	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
-func w6ClosureRoutes() []route {
+func accessClosureRoutes() []route {
 	return []route{
 		{method: http.MethodPatch, path: "/v1/access/acl/object", operationID: "modifyScObjectAcl", serve: (*Handler).serveW6ModifyScObjectAcl},
 		{method: http.MethodPatch, path: "/v1/access/acl/vserver", operationID: "modifyScVServerAcl", serve: (*Handler).serveW6ModifyScVServerAcl},
@@ -351,7 +351,7 @@ func (h *Handler) serveW6CheckEffectiveRights(w *responseWriter, r *http.Request
 
 func (h *Handler) serveW6AddUser(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
-		User adapter.W6UserCredentials `json:"user"`
+		User adapter.UserCredentials `json:"user"`
 	}
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
@@ -382,7 +382,7 @@ func (h *Handler) serveW6UpdateUser(w *responseWriter, r *http.Request, requestI
 
 func (h *Handler) serveW6ChangeUserPassword(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
-		Req adapter.W6PasswordChangeRequest `json:"req"`
+		Req adapter.PasswordChangeRequest `json:"req"`
 	}
 	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
 	h.serveWriteBody(w, r, requestID, "changeUserPassword", decode, func(ctx context.Context) (any, int, error) {
@@ -646,7 +646,7 @@ func (h *Handler) serveW6Set2FaRequiredForAll(w *responseWriter, r *http.Request
 
 func (h *Handler) serveW6SetTotpGlobalSettings(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
-		Cfg adapter.W6TotpGlobalConfig `json:"cfg"`
+		Cfg adapter.TotpGlobalConfig `json:"cfg"`
 	}
 	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
 	h.serveWriteBody(w, r, requestID, "setTotpGlobalSettings", decode, func(ctx context.Context) (any, int, error) {
@@ -718,7 +718,7 @@ func (h *Handler) serveW6IfEnabled2FaForUser(w *responseWriter, r *http.Request,
 
 func (h *Handler) serveW6Check2FaForUser(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
-		Req adapter.W6TotpCheckRequest `json:"req"`
+		Req adapter.TotpCheckRequest `json:"req"`
 	}
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
@@ -824,7 +824,7 @@ func (h *Handler) serveW6GetGroupSyncDeliveryTime(w *responseWriter, r *http.Req
 
 func (h *Handler) serveW6RegisterServer(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
-		Req adapter.W6ServerRegistration `json:"req"`
+		Req adapter.ServerRegistration `json:"req"`
 	}
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return

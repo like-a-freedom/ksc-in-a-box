@@ -43,9 +43,9 @@ const (
 	OpDeleteMobileDevice           Operation = "mobile.devices.delete"
 )
 
-// W7Descriptors returns OperationDescriptors for W7 Server Settings,
+// ServerDescriptors returns OperationDescriptors for W7 Server Settings,
 // Application Control, and Mobile Devices operations.
-func W7Descriptors() []OperationDescriptor {
+func ServerDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		readDesc(OpGetAdmSharedFolder, "getAdmSharedFolder", "AdmServerSettings.GetSharedFolder"),
 		readDesc(OpGetDBSize, "getDatabaseSize", "DatabaseInfo.GetDBSize"),

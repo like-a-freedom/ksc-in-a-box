@@ -7,7 +7,7 @@ import (
 
 func TestW1DescriptorsValidityUniquenessAndReadOnlyPolicy(t *testing.T) {
 	baseline := BaselineDescriptors()
-	w1 := W1Descriptors()
+	w1 := CoreDescriptors()
 	if len(w1) != 9 {
 		t.Fatalf("expected 9 W1 descriptors, got %d", len(w1))
 	}
@@ -45,8 +45,8 @@ func TestW1DescriptorsValidityUniquenessAndReadOnlyPolicy(t *testing.T) {
 
 	// Mutating returned slice must not mutate registry.
 	w1[0].NativeMethods[0] = "MUTATED"
-	if W1Descriptors()[0].NativeMethods[0] == "MUTATED" {
-		t.Fatal("W1Descriptors did not deep-copy NativeMethods")
+	if CoreDescriptors()[0].NativeMethods[0] == "MUTATED" {
+		t.Fatal("CoreDescriptors did not deep-copy NativeMethods")
 	}
 }
 

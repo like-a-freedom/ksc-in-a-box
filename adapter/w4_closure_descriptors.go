@@ -50,8 +50,8 @@ const (
 	OpResetReportStats          Operation = "reports.statistics.reset"
 )
 
-// W4ClosureDescriptors returns descriptors for W4 closure methods.
-func W4ClosureDescriptors() []OperationDescriptor {
+// EventClosureDescriptors returns descriptors for W4 closure methods.
+func EventClosureDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		updateDesc(OpSetNotificationSettings, "setNotificationSettings", BlastRadiusServer, "EventNotificationProperties.SetDefaultSettings"),
 		execDesc(OpTestNotification, "testNotification", DurationBounded, "EventNotificationProperties.TestNotification"),

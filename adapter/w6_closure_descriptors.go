@@ -65,8 +65,8 @@ const (
 	OpW6VServers2GetVServerStatistic                      Operation = "vservers.get_v_server_statistic"
 )
 
-// W6ClosureDescriptors returns descriptors for W6 closure methods.
-func W6ClosureDescriptors() []OperationDescriptor {
+// AccessClosureDescriptors returns descriptors for W6 closure methods.
+func AccessClosureDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		updateDesc(OpW6HstAccessControlModifyScObjectAcl, "modifyScObjectAcl", BlastRadiusServer, "HstAccessControl.ModifyScObjectAcl"),
 		updateDesc(OpW6HstAccessControlModifyScVServerAcl, "modifyScVServerAcl", BlastRadiusServer, "HstAccessControl.ModifyScVServerAcl"),

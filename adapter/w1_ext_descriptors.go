@@ -60,10 +60,10 @@ func deleteDesc(id Operation, openAPIID string, evidence EvidenceLevel, methods 
 	}
 }
 
-// W1ExtDescriptors returns descriptors for the live-probed W1.4 domains.
+// TagsRulesDescriptors returns descriptors for the live-probed W1.4 domains.
 // HWInvStorage.ExportHWInvStorage2 is intentionally excluded because it fails
 // asynchronously with KLSTD 1194 on KSC Linux 17.0.0.3992.
-func W1ExtDescriptors() []OperationDescriptor {
+func TagsRulesDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		readDesc(OpListTags, "listTags", "HostsTags.ListTags.GetAllTags"),
 		{

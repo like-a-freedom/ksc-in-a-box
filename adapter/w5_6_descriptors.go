@@ -55,9 +55,9 @@ const (
 	OpDeleteVServer        Operation = "topology.vservers.delete"
 )
 
-// W5To6Descriptors returns OperationDescriptors for W5 Delivery/Licensing and
+// DeliveryAccessDescriptors returns OperationDescriptors for W5 Delivery/Licensing and
 // W6 Access Control/Topology operations.
-func W5To6Descriptors() []OperationDescriptor {
+func DeliveryAccessDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		// W5 Packages
 		readDesc(OpListPackages, "listPackages", "PackagesApi.GetPackages"),

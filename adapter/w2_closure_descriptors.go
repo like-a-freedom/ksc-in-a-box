@@ -27,8 +27,8 @@ const (
 	OpCancelCredUpdate        Operation = "tasks.credentials.cancel"
 )
 
-// ClosureDescriptors returns descriptors for W2 closure methods.
-func ClosureDescriptors() []OperationDescriptor {
+// TaskClosureDescriptors returns descriptors for W2 closure methods.
+func TaskClosureDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		execDesc(OpRequestTaskStatistics, "requestTaskStatistics", DurationBounded, "GroupTaskControlApi.RequestStatistics"),
 		readDesc(OpGetTaskByRevision, "getTaskByRevision", "GroupTaskControlApi.GetTaskByRevision"),

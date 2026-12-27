@@ -27,8 +27,8 @@ const (
 	OpGetPolicyProfilePriorities Operation = "policies.profiles.priorities.get"
 )
 
-// W3ClosureDescriptors returns descriptors for W3 closure methods.
-func W3ClosureDescriptors() []OperationDescriptor {
+// PolicyClosureDescriptors returns descriptors for W3 closure methods.
+func PolicyClosureDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		readDesc(OpGetExtAudRevision, "getExtAudRevision", "ExtAud.GetRevision"),
 		updateDesc(OpUpdateExtAudRevisionDesc, "updateExtAudRevisionDesc", BlastRadiusServer, "ExtAud.UpdateRevisionDesc"),

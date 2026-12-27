@@ -52,8 +52,8 @@ func updateDescW1(id Operation, openAPIID string, methods ...string) OperationDe
 	}
 }
 
-// W1ClosureDescriptors returns descriptors for W1 closure batches A/B.
-func W1ClosureDescriptors() []OperationDescriptor {
+// NetworkRulesDescriptors returns descriptors for W1 closure batches A/B.
+func NetworkRulesDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		updateDescW1(OpCreateMoveRule, "createMoveRule", "HostMoveRules.AddRule"),
 		withPrecondition(updateDescW1(OpUpdateMoveRule, "updateMoveRule", "HostMoveRules.UpdateRule"), PreconditionFingerprint),

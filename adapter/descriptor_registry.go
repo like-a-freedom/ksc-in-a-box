@@ -14,24 +14,24 @@ func registerDescriptors(fn func() []OperationDescriptor) {
 }
 
 func init() {
-	registerDescriptors(W1ExtDescriptors)
-	registerDescriptors(W1ClosureDescriptors)
-	registerDescriptors(To4Descriptors)
-	registerDescriptors(ClosureDescriptors)
-	registerDescriptors(W3ClosureDescriptors)
-	registerDescriptors(W4ClosureDescriptors)
-	registerDescriptors(W5ClosureDescriptors)
-	registerDescriptors(W6ClosureDescriptors)
-	registerDescriptors(W7ClosureDescriptors)
-	registerDescriptors(W1RemainderDescriptors)
-	registerDescriptors(W5To6Descriptors)
-	registerDescriptors(W7Descriptors)
+	registerDescriptors(TagsRulesDescriptors)
+	registerDescriptors(NetworkRulesDescriptors)
+	registerDescriptors(TasksEventsPolicyDescriptors)
+	registerDescriptors(TaskClosureDescriptors)
+	registerDescriptors(PolicyClosureDescriptors)
+	registerDescriptors(EventClosureDescriptors)
+	registerDescriptors(DeliveryClosureDescriptors)
+	registerDescriptors(AccessClosureDescriptors)
+	registerDescriptors(ServerClosureDescriptors)
+	registerDescriptors(GroupRemainderDescriptors)
+	registerDescriptors(DeliveryAccessDescriptors)
+	registerDescriptors(ServerDescriptors)
 }
 
 // AllDescriptors returns cloned descriptors for baseline, W1, W1.4, and every
 // registered subsequent wave (W2-W7).
 func AllDescriptors() []OperationDescriptor {
-	out := append(BaselineDescriptors(), W1Descriptors()...)
+	out := append(BaselineDescriptors(), CoreDescriptors()...)
 	descRegistryMu.RLock()
 	fns := append([]func() []OperationDescriptor(nil), extraDescFuncs...)
 	descRegistryMu.RUnlock()

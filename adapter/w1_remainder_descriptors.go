@@ -61,8 +61,8 @@ const (
 	OpW1RInventoryApiDeleteUninstalledApps      Operation = "inventory.delete_uninstalled_apps"
 )
 
-// W1RemainderDescriptors returns descriptors for remaining W1 methods.
-func W1RemainderDescriptors() []OperationDescriptor {
+// GroupRemainderDescriptors returns descriptors for remaining W1 methods.
+func GroupRemainderDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		readDesc(OpW1RAdHostsGetChildComputer, "getChildComputer", "AdHosts.GetChildComputer"),
 		readDesc(OpW1RHostGroupGroupIdSuper, "groupIdSuper", "HostGroup.GroupIdSuper"),

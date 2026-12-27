@@ -32,15 +32,15 @@ func (a *Access) SetScVServerAcl(ctx context.Context, vserverID int, aclParams m
 	})
 }
 
-func (a *Access) GetScVServerAcl(ctx context.Context, vserverID int) (W6ObjectAcl, error) {
-	var out W6ObjectAcl
+func (a *Access) GetScVServerAcl(ctx context.Context, vserverID int) (ObjectAcl, error) {
+	var out ObjectAcl
 	err := a.client.runExtOp(ctx, OpW6HstAccessControlGetScVServerAcl, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = a.client.native.GetScVServerAcl(ctx, b, vserverID)
 		return rerr
 	})
 	if err != nil {
-		return W6ObjectAcl{}, upstreamError("could not complete GetScVServerAcl", err)
+		return ObjectAcl{}, upstreamError("could not complete GetScVServerAcl", err)
 	}
 	return out, nil
 }
@@ -102,15 +102,15 @@ func (a *Access) UpdateRole(ctx context.Context, roleID int, roleData map[string
 	})
 }
 
-func (a *Access) FindRoles(ctx context.Context, filter string, fieldsToReturn, fieldsToOrder []string, maxLifeTime int) (W6AccessorHandle, error) {
-	var out W6AccessorHandle
+func (a *Access) FindRoles(ctx context.Context, filter string, fieldsToReturn, fieldsToOrder []string, maxLifeTime int) (AccessorHandle, error) {
+	var out AccessorHandle
 	err := a.client.runExtOp(ctx, OpW6HstAccessControlFindRoles, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = a.client.native.FindRoles(ctx, b, filter, fieldsToReturn, fieldsToOrder, maxLifeTime)
 		return rerr
 	})
 	if err != nil {
-		return W6AccessorHandle{}, upstreamError("could not complete FindRoles", err)
+		return AccessorHandle{}, upstreamError("could not complete FindRoles", err)
 	}
 	return out, nil
 }
@@ -128,15 +128,15 @@ func (a *Access) GetTrustee(ctx context.Context, trusteeID int, fields []string)
 	return out, nil
 }
 
-func (a *Access) FindTrustees(ctx context.Context, filter string, fieldsToReturn, fieldsToOrder []string, maxLifeTime int) (W6AccessorHandle, error) {
-	var out W6AccessorHandle
+func (a *Access) FindTrustees(ctx context.Context, filter string, fieldsToReturn, fieldsToOrder []string, maxLifeTime int) (AccessorHandle, error) {
+	var out AccessorHandle
 	err := a.client.runExtOp(ctx, OpW6HstAccessControlFindTrustees, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = a.client.native.FindTrustees(ctx, b, filter, fieldsToReturn, fieldsToOrder, maxLifeTime)
 		return rerr
 	})
 	if err != nil {
-		return W6AccessorHandle{}, upstreamError("could not complete FindTrustees", err)
+		return AccessorHandle{}, upstreamError("could not complete FindTrustees", err)
 	}
 	return out, nil
 }
@@ -193,7 +193,7 @@ func (a *Access) CheckEffectiveRights(ctx context.Context, vserverID int, truste
 	return out, nil
 }
 
-func (a *Access) AddUser(ctx context.Context, user W6UserCredentials) (int, error) {
+func (a *Access) AddUser(ctx context.Context, user UserCredentials) (int, error) {
 	var out int
 	err := a.client.runExtOp(ctx, OpW6SecurityPolicyAddUser, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -212,7 +212,7 @@ func (a *Access) UpdateUser(ctx context.Context, userID int, user map[string]any
 	})
 }
 
-func (a *Access) ChangeUserPassword(ctx context.Context, req W6PasswordChangeRequest) error {
+func (a *Access) ChangeUserPassword(ctx context.Context, req PasswordChangeRequest) error {
 	return a.client.runExtOp(ctx, OpW6SecurityPolicyChangeUserPassword, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		return a.client.native.ChangeUserPassword(ctx, b, req)
 	})
@@ -329,7 +329,7 @@ func (a *Access) Set2FaRequiredForAll(ctx context.Context, required bool) error 
 	})
 }
 
-func (a *Access) SetTotpGlobalSettings(ctx context.Context, cfg W6TotpGlobalConfig) error {
+func (a *Access) SetTotpGlobalSettings(ctx context.Context, cfg TotpGlobalConfig) error {
 	return a.client.runExtOp(ctx, OpW6TotpGlobalSettingsSetTotpGlobalSettings, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		return a.client.native.SetTotpGlobalSettings(ctx, b, cfg)
 	})
@@ -373,7 +373,7 @@ func (a *Access) IfEnabled2FaForUser(ctx context.Context, trusteeID int64) (bool
 	return out, nil
 }
 
-func (a *Access) Check2FaForUser(ctx context.Context, req W6TotpCheckRequest) (bool, error) {
+func (a *Access) Check2FaForUser(ctx context.Context, req TotpCheckRequest) (bool, error) {
 	var out bool
 	err := a.client.runExtOp(ctx, OpW6TotpUserSettingsCheck2FaForUser, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -411,15 +411,15 @@ func (t *Topology) GetGroupSyncInfo(ctx context.Context, syncID int, fields []st
 	return out, nil
 }
 
-func (t *Topology) GetGroupSyncHostsInfo(ctx context.Context, syncID int, fieldsToReturn, fieldsToOrder []string, lifeTime int) (W6AccessorHandle, error) {
-	var out W6AccessorHandle
+func (t *Topology) GetGroupSyncHostsInfo(ctx context.Context, syncID int, fieldsToReturn, fieldsToOrder []string, lifeTime int) (AccessorHandle, error) {
+	var out AccessorHandle
 	err := t.client.runExtOp(ctx, OpW6GroupSyncGetSyncHostsInfo, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = t.client.native.GetGroupSyncHostsInfo(ctx, b, syncID, fieldsToReturn, fieldsToOrder, lifeTime)
 		return rerr
 	})
 	if err != nil {
-		return W6AccessorHandle{}, upstreamError("could not complete GetGroupSyncHostsInfo", err)
+		return AccessorHandle{}, upstreamError("could not complete GetGroupSyncHostsInfo", err)
 	}
 	return out, nil
 }
@@ -437,7 +437,7 @@ func (t *Topology) GetGroupSyncDeliveryTime(ctx context.Context, syncID int, hos
 	return out, nil
 }
 
-func (t *Topology) RegisterServer(ctx context.Context, req W6ServerRegistration) (int, error) {
+func (t *Topology) RegisterServer(ctx context.Context, req ServerRegistration) (int, error) {
 	var out int
 	err := t.client.runExtOp(ctx, OpW6ServerHierarchyRegisterServer, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -456,15 +456,15 @@ func (t *Topology) UpdateServer(ctx context.Context, serverID int, info map[stri
 	})
 }
 
-func (t *Topology) FindSlaveServers(ctx context.Context, filter string, fieldsToReturn, fieldsToOrder []string, params map[string]any, maxLifeTime int) (W6AccessorHandle, error) {
-	var out W6AccessorHandle
+func (t *Topology) FindSlaveServers(ctx context.Context, filter string, fieldsToReturn, fieldsToOrder []string, params map[string]any, maxLifeTime int) (AccessorHandle, error) {
+	var out AccessorHandle
 	err := t.client.runExtOp(ctx, OpW6ServerHierarchyFindSlaveServers, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = t.client.native.FindSlaveServers(ctx, b, filter, fieldsToReturn, fieldsToOrder, params, maxLifeTime)
 		return rerr
 	})
 	if err != nil {
-		return W6AccessorHandle{}, upstreamError("could not complete FindSlaveServers", err)
+		return AccessorHandle{}, upstreamError("could not complete FindSlaveServers", err)
 	}
 	return out, nil
 }
@@ -519,15 +519,15 @@ func (t *Topology) RecallCertAndCloseConnections(ctx context.Context, vserverID 
 	})
 }
 
-func (t *Topology) GetVServerStatistic(ctx context.Context, vserverID int) (W6VServerStatistic, error) {
-	var out W6VServerStatistic
+func (t *Topology) GetVServerStatistic(ctx context.Context, vserverID int) (VServerStatistic, error) {
+	var out VServerStatistic
 	err := t.client.runExtOp(ctx, OpW6VServers2GetVServerStatistic, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = t.client.native.GetVServerStatistic(ctx, b, vserverID)
 		return rerr
 	})
 	if err != nil {
-		return W6VServerStatistic{}, upstreamError("could not complete GetVServerStatistic", err)
+		return VServerStatistic{}, upstreamError("could not complete GetVServerStatistic", err)
 	}
 	return out, nil
 }

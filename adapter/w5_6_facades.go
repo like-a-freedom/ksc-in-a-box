@@ -321,8 +321,8 @@ func (l *Licensing) UsageStatistics(ctx context.Context, serial string) ([]kscap
 
 // --- W6 Access Control & TOTP ---
 
-func (a *Access) ListUsers(ctx context.Context, userID, vserverID int) ([]kscapi.W6UserInfo, error) {
-	var out []kscapi.W6UserInfo
+func (a *Access) ListUsers(ctx context.Context, userID, vserverID int) ([]kscapi.UserInfo, error) {
+	var out []kscapi.UserInfo
 	err := a.client.runExtOp(ctx, OpListUsers, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = a.client.native.GetUsers(ctx, b, userID, vserverID)
@@ -334,28 +334,28 @@ func (a *Access) ListUsers(ctx context.Context, userID, vserverID int) ([]kscapi
 	return out, nil
 }
 
-func (a *Access) CurrentUser(ctx context.Context) (kscapi.W6CurrentUser, error) {
-	var out kscapi.W6CurrentUser
+func (a *Access) CurrentUser(ctx context.Context) (kscapi.CurrentUser, error) {
+	var out kscapi.CurrentUser
 	err := a.client.runExtOp(ctx, OpGetCurrentUser, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = a.client.native.GetCurrentUser(ctx, b)
 		return rerr
 	})
 	if err != nil {
-		return kscapi.W6CurrentUser{}, upstreamError("could not get current user", err)
+		return kscapi.CurrentUser{}, upstreamError("could not get current user", err)
 	}
 	return out, nil
 }
 
-func (a *Access) CurrentUserDetails(ctx context.Context) (kscapi.W6CurrentUserDetails, error) {
-	var out kscapi.W6CurrentUserDetails
+func (a *Access) CurrentUserDetails(ctx context.Context) (kscapi.CurrentUserDetails, error) {
+	var out kscapi.CurrentUserDetails
 	err := a.client.runExtOp(ctx, OpGetCurrentUserDetails, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = a.client.native.GetCurrentUserDetails(ctx, b)
 		return rerr
 	})
 	if err != nil {
-		return kscapi.W6CurrentUserDetails{}, upstreamError("could not get current user details", err)
+		return kscapi.CurrentUserDetails{}, upstreamError("could not get current user details", err)
 	}
 	return out, nil
 }
@@ -417,15 +417,15 @@ func (a *Access) DeleteRole(ctx context.Context, roleID int, protection bool) er
 	})
 }
 
-func (a *Access) GetObjectAcl(ctx context.Context, objID, objType int) (kscapi.W6ObjectAcl, error) {
-	var out kscapi.W6ObjectAcl
+func (a *Access) GetObjectAcl(ctx context.Context, objID, objType int) (kscapi.ObjectAcl, error) {
+	var out kscapi.ObjectAcl
 	err := a.client.runExtOp(ctx, OpGetObjectAcl, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = a.client.native.GetObjectAcl(ctx, b, objID, objType)
 		return rerr
 	})
 	if err != nil {
-		return kscapi.W6ObjectAcl{}, upstreamError("could not get object ACL", err)
+		return kscapi.ObjectAcl{}, upstreamError("could not get object ACL", err)
 	}
 	return out, nil
 }
@@ -456,28 +456,28 @@ func (a *Access) TotpRequiredForAll(ctx context.Context) (bool, error) {
 	return out, nil
 }
 
-func (a *Access) TotpGlobalSettings(ctx context.Context) (kscapi.W6TotpGlobalConfig, error) {
-	var out kscapi.W6TotpGlobalConfig
+func (a *Access) TotpGlobalSettings(ctx context.Context) (kscapi.TotpGlobalConfig, error) {
+	var out kscapi.TotpGlobalConfig
 	err := a.client.runExtOp(ctx, OpGetTotpGlobalSettings, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = a.client.native.GetTotpGlobalSettings(ctx, b)
 		return rerr
 	})
 	if err != nil {
-		return kscapi.W6TotpGlobalConfig{}, upstreamError("could not get TOTP global settings", err)
+		return kscapi.TotpGlobalConfig{}, upstreamError("could not get TOTP global settings", err)
 	}
 	return out, nil
 }
 
-func (a *Access) CanConfigure2Fa(ctx context.Context) (kscapi.W6TotpCapability, error) {
-	var out kscapi.W6TotpCapability
+func (a *Access) CanConfigure2Fa(ctx context.Context) (kscapi.TotpCapability, error) {
+	var out kscapi.TotpCapability
 	err := a.client.runExtOp(ctx, OpCanConfigure2Fa, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = a.client.native.CanConfigure2Fa(ctx, b)
 		return rerr
 	})
 	if err != nil {
-		return kscapi.W6TotpCapability{}, upstreamError("could not check 2FA configuration capability", err)
+		return kscapi.TotpCapability{}, upstreamError("could not check 2FA configuration capability", err)
 	}
 	return out, nil
 }
@@ -542,15 +542,15 @@ func (t *Topology) GetVServerInfo(ctx context.Context, vserverID int, fields []s
 	return decodeRawValue(out)
 }
 
-func (t *Topology) VServerStats(ctx context.Context, vserverID, maxAgentInactivityDays int) (kscapi.W6VServerStatistic, error) {
-	var out kscapi.W6VServerStatistic
+func (t *Topology) VServerStats(ctx context.Context, vserverID, maxAgentInactivityDays int) (kscapi.VServerStatistic, error) {
+	var out kscapi.VServerStatistic
 	err := t.client.runExtOp(ctx, OpGetVServerStatistic2, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = t.client.native.GetVServerStatistic2(ctx, b, vserverID, maxAgentInactivityDays)
 		return rerr
 	})
 	if err != nil {
-		return kscapi.W6VServerStatistic{}, upstreamError("could not get virtual server statistics", err)
+		return kscapi.VServerStatistic{}, upstreamError("could not get virtual server statistics", err)
 	}
 	return out, nil
 }

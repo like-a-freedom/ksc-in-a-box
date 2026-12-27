@@ -77,9 +77,9 @@ func withPrecondition(d OperationDescriptor, mode PreconditionMode) OperationDes
 	return d
 }
 
-// To4Descriptors returns OperationDescriptors for W2 Tasks, W3 Policies, and
-// W4 Events/Incidents/Reports.
-func To4Descriptors() []OperationDescriptor {
+// TasksEventsPolicyDescriptors returns OperationDescriptors for Tasks,
+// Policies, and Events/Incidents/Reports.
+func TasksEventsPolicyDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		// W2 Tasks
 		readDesc(OpGetTask, "getTask", "Tasks.GetTask"),
