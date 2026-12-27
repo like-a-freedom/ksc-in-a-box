@@ -1,4 +1,4 @@
-# W1.4a Tags and custom parameters on KSC Linux 17.0.0.3992
+# Tags and custom parameters on KSC Linux 17.0.0.3992
 
 26 December 2026. Live probe against `kscl17-server-1` (`https://ksc.localhost:13299`, KSC Linux `17.0.0.3992`) covering `HostTagsApi`, `ListTags`, `HostTagsRulesApi`, and `CustomParams`.
 

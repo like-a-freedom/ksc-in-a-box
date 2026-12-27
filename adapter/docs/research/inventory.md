@@ -1,4 +1,4 @@
-# W1.4c Inventory Live Probe: `HWInvStorage`, `InventoryApi`, and `DpeKeyService`
+# Inventory Live Probe: `HWInvStorage`, `InventoryApi`, and `DpeKeyService`
 
 26 December 2026 · Read-only live probe against `kscl17-server-1` (`https://ksc.localhost:13299`, KSC Linux `17.0.0.3992`)
 

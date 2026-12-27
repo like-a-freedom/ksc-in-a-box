@@ -22,7 +22,7 @@
 
 ## Observed on KSC Linux 17.0.0.3992 (26 December 2026)
 
-See the [standalone verification record](../standalone-validation.md#live-w0-protocol-and-gate-checks-26-december-2026) for full test inputs and outcomes.
+See the [standalone verification record](../standalone-validation.md#live-mechanics-protocol-and-gate-checks-26-december-2026) for full test inputs and outcomes.
 
 - **`CheckActionState` wire format.** The request key is `wstrActionGuid` (not `strActionGuid`, which returned `KLSTD 1187`). The response keys are `bFinalized`, `bSuccededFinalized` (not `bSuccededFinal`), `lStateCode`, `pStateData` and `lNextCheckDelay`.
 - **Single consumption and errors.** Missing or already-finalized GUIDs returned HTTP `200` with `KLSTD 1186` (`Object not found`). Polling from a second `X-KSC-Session` returned `KLSTD 1184` (`Access denied`). A finalized failure (`HostGroup.RemoveGroup` with `nFlags: 1` on a non-empty group) returned `bSuccededFinalized: false`, `lStateCode: 0` and `pStateData.KLBLAG_ERROR_INFO` (`KLSTD 1219`).

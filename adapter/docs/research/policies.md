@@ -1,4 +1,4 @@
-# W3 Policies and Settings Live Probe: `ExtAud`, `Policy`, `PolicyProfiles`, `SrvSsRevision`, `SsContents`
+# Policies and Settings Live Probe: `ExtAud`, `Policy`, `PolicyProfiles`, `SrvSsRevision`, `SsContents`
 
 26 December 2026 · Read-only live probe against `kscl17-server-1` (`https://ksc.localhost:13299`, KSC Linux `17.0.0.3992`)
 
@@ -270,7 +270,7 @@ All 12 take `"wstrID": "<handle>"`. Notice exact method casing: **`SS_GetNames`*
 7. **Vendor trailing space in `ExtAud.GetRevision`:** Group revision response includes key `"KLGRP_HlfInherited "` (trailing space). Preserve raw map keys when decoding `pObjParams`.
 8. **No `allowNull` methods observed**, though `GetPoliciesForGroup`/`GetEffectivePoliciesForGroup` return `[]` on empty groups.
 
-## Recommended `transport.go` / `registry.go` method allowlist (`w3PolicyMethodPolicies()`)
+## Recommended `transport.go` / `registry.go` method allowlist (`policyMethodPolicies()`)
 
 | Method path | `replayUnsafe` | `ackOnly` | `rawDecode` | `allowNull` | Reason |
 | --- | --- | --- | --- | --- | --- |

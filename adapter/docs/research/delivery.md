@@ -1,10 +1,10 @@
-# W5 Delivery Live Probe
+# Delivery Live Probe
 
 26 December 2026 · Read-only live probe against `kscl17-server-1` (`https://ksc.localhost:13299`, KSC Linux `17.0.0.3992`)
 
 ## Scope and lab baseline
 
-- Scope covers all **160** W5 methods across **16** classes from [native-coverage.md](../native-coverage.md): `FileManager` (6), `FilesAcceptor` (2), `KLEVerControl` (4), `PackagesApi` (63), `PatchParameters` (5), `AKPatches` (2), `IVapmSrvService` (1), `TrafficManager` (4), `UaControl` (10), `Updates` (4), `UpdComps` (3), `VapmControlApi` (26), `InvLicenseProducts` (7), `LicenseInfoSync` (9), `LicenseKeys` (11), and `LicensePolicy` (3).
+- Scope covers all **160** delivery methods across **16** classes from [native-coverage.md](../native-coverage.md): `FileManager` (6), `FilesAcceptor` (2), `KLEVerControl` (4), `PackagesApi` (63), `PatchParameters` (5), `AKPatches` (2), `IVapmSrvService` (1), `TrafficManager` (4), `UaControl` (10), `Updates` (4), `UpdComps` (3), `VapmControlApi` (26), `InvLicenseProducts` (7), `LicenseInfoSync` (9), `LicenseKeys` (11), and `LicensePolicy` (3).
 - Only `Limits.IsMethodPresent`, read-only calls, missing/invalid parameter probes, and one ephemeral `LicenseKeys.EnumKeys` iterator (immediately released via `ChunkAccessor.Release`) were executed.
 - Accidentally verified side effect: `UaControl.SetAssignUasAutomatically {}` coerced omitted `bEnabled` to `false` and returned `{}`. The probe immediately restored `bEnabled: true` and confirmed `UaControl.GetAssignUasAutomatically` returned `true`.
 - Lab baseline during the probe: `0` uploaded files, `0` installation packages, `0` user agreements, `0` traffic restrictions, `0` update agents, `UaControl.GetAssignUasAutomatically = true`, `3` retransmitted update bundles, `51` available update components (`strLocalization = "en"`), `VapmControlApi.GetAttributesSetVersionNum = 2`, `VapmControlApi.IsVapmBaseReady = true`, `37` supported languages for `nUpdateSource = 1`, `0` inventory license products, `0` license keys (`LicenseKeys.EnumKeys` count `0`), and limited mode `true` (`0` total / `0` free) for `nFunctionality` values `1, 2, 4, 5`.
@@ -13,7 +13,7 @@
 
 ## `Limits.IsMethodPresent` table (all 160 methods)
 
-Every class was probed with `Limits.IsMethodPresent({"strInstance": "", "strClass": "<Class>", "strMethod": "DoesNotExistProbe"})` and returned `{"PxgRetVal": false}`. All **160** W5 methods returned `{"PxgRetVal": true}`.
+Every class was probed with `Limits.IsMethodPresent({"strInstance": "", "strClass": "<Class>", "strMethod": "DoesNotExistProbe"})` and returned `{"PxgRetVal": false}`. All **160** delivery methods returned `{"PxgRetVal": true}`.
 
 Note on vendor spelling typo: `LicenseInfoSync.TryToUnistallLicense` (missing `n`) returned `true`, while `LicenseInfoSync.TryToUninstallLicense` returned `false`.
 
@@ -321,9 +321,9 @@ All responses below were returned with **HTTP 200**:
    - `InvLicenseProducts.GetLicenseProducts`: `PxgRetVal.KLINVLIC_LIC_PRODUCTS_ARRAY` (array).
 10. **Secret and binary hygiene:** Never log raw `LicenseKeys.GetKeyData`, `PackagesApi.GetLicenseKey`, `PackagesApi.SetLicenseKey`, `LicenseKeys.InstallKey`, `LicenseKeys.DownloadKeyFiles`, `UaControl` `CgMobileAuthCert`, or raw activation codes. Also treat `FileManager.GetFileData*` / `VapmControlApi.GetDownloadPatchDataChunk` / `PackagesApi.ReadPkgCfgFile` / `ReadKpdFile` as bounded binary payloads.
 
-## Transport allowlist summary (`w5DeliveryMethodPolicies()`)
+## Transport allowlist summary (`deliveryMethodPolicies()`)
 
 - **Safe replay (62 methods):** read-only metadata, status, and bounded chunk/info queries.
 - **Replay-unsafe (98 methods):** mutations, uploads/cancels, async job triggers, EULA acceptance/decline, patch/vulnerability approvals, license install/uninstall/sync, and iterator creation (`LicenseKeys.EnumKeys`, `LicenseKeys.AcquireKeyHosts`).
 
-See `adapter/internal/kscapi/w5_delivery.go` for the exact method constants, codecs, and `w5DeliveryMethodPolicies()` map.
+See `adapter/internal/kscapi/packages_api.go` for the exact method constants, codecs, and `deliveryMethodPolicies()` map.

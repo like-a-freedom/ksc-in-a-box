@@ -1,10 +1,10 @@
-# W4 Events, Incidents, and Reports Live Probe
+# Events, Incidents, and Reports Live Probe
 
 26 December 2026 · Read-only live probe against `kscl17-server-1` (`https://ksc.localhost:13299`, KSC Linux `17.0.0.3992`)
 
 ## Scope and lab baseline
 
-- Scope covers all **67** W4 methods from [native-coverage.md](../native-coverage.md): `ConEvents` (5), `EventNotificationProperties` (5), `EventProcessing` (5), `EventProcessingFactory` (4), `KillChain` (2), `SiemExport` (3), `SmsSenders` (2), `SpamEvents` (4), `HostGroup` incidents (4), `QueriesStorage` (8), and `ReportManager` (25).
+- Scope covers all **67** methods from [native-coverage.md](../native-coverage.md): `ConEvents` (5), `EventNotificationProperties` (5), `EventProcessing` (5), `EventProcessingFactory` (4), `KillChain` (2), `SiemExport` (3), `SmsSenders` (2), `SpamEvents` (4), `HostGroup` incidents (4), `QueriesStorage` (8), and `ReportManager` (25).
 - Only `Limits.IsMethodPresent`, read-only calls, and ephemeral read-only handles (event iterators released via `EventProcessing.ReleaseIterator`, incident search accessor released via `ChunkAccessor.Release`, and `ConEvents` subscription unsubscribed via `ConEvents.UnSubscribe`) were executed.
 - No events, incidents, reports, queries, notifications, SIEM settings, SMS senders, or spam lists were created, modified, or deleted.
 - Lab baseline during the probe: `GroupIdGroups = 0`, `GroupIdUnassigned = 1`, `GroupIdSuper = 2`, `0` managed hosts, `0` incidents, `0` spam events, `SmsSenders.HasAllowedSenders = false`, `SiemExport.GetSiemSettings = {}`, `~862` to `902` general server events (growing slowly during the session), `0` custom queries (`eType = 0`), `15` predefined computer queries (`eType = 1`), `7` predefined event queries (`eType = 2`), `60` report types, `38` reports, and `62` available dashboards.
@@ -13,7 +13,7 @@
 
 ## `Limits.IsMethodPresent` table (all 67 methods)
 
-Every class returned `{"PxgRetVal": false}` for the control probe `DoesNotExistProbe`. All **67** W4 methods returned `{"PxgRetVal": true}`.
+Every class returned `{"PxgRetVal": false}` for the control probe `DoesNotExistProbe`. All **67** methods returned `{"PxgRetVal": true}`.
 
 | # | Class | Method | `IsMethodPresent` | Control (`DoesNotExistProbe`) | Probe status |
 | --- | --- | --- | --- | --- | --- |
@@ -257,7 +257,7 @@ All errors below were returned with **HTTP 200** inside `PxgError`:
 ## Integration caveats and `transport.go` allowlist
 
 1. **Custom error modules:** Add `KLQRS` (`2401` = query not found) and `KLRPT` (`1521` = report type not found) to `errors.go` / telemetry module allowlist alongside `KLSTD`, `KLCONN`, `SPL`, `KLWAT`.
-2. **Non-`PxgRetVal` top-level out-parameters:** `transport.go` currently requires `envelope.PxgRetVal` for non-void methods. The following W4 methods omit `PxgRetVal` and need raw-body or extended `Envelope` decoding:
+2. **Non-`PxgRetVal` top-level out-parameters:** `transport.go` currently requires `envelope.PxgRetVal` for non-void methods. The following methods omit `PxgRetVal` and need raw-body or extended `Envelope` decoding:
    - `EventProcessingFactory.CreateEventProcessing` / `CreateEventProcessing2` / `CreateEventProcessingForHost` / `CreateEventProcessingForHost2` (`strIteratorId`)
    - `EventProcessing.GetRecordRange` (`pParamsEvents`)
    - `ReportManager.ExecuteReportAsync` (`strRequestId`)

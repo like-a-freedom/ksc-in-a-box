@@ -16,7 +16,7 @@ type coverageManifestFile struct {
 	EffectiveExposedMethods   int                      `json:"effective_exposed_methods"`
 	EffectiveInternalMethods  int                      `json:"effective_internal_methods"`
 	EffectiveExcludedMethods  int                      `json:"effective_excluded_methods"`
-	SummaryByPhase            map[string]int           `json:"summary_by_phase"`
+	SummaryByDomain            map[string]int           `json:"summary_by_domain"`
 	SummaryByTableDisposition map[string]int           `json:"summary_by_table_disposition"`
 	SummaryByMappingStatus    map[string]int           `json:"summary_by_mapping_status"`
 	Methods                   []coverageManifestMethod `json:"methods"`
@@ -29,7 +29,7 @@ type coverageManifestMethod struct {
 	Section              string   `json:"section"`
 	Disposition          string   `json:"disposition"`
 	EffectiveDisposition string   `json:"effective_disposition"`
-	Phase                *string  `json:"phase"`
+	Domain               *string  `json:"domain"`
 	ExcludeReason        string   `json:"exclude_reason,omitempty"`
 	MappingStatus        string   `json:"mapping_status"`
 	DescriptorIDs        []string `json:"descriptor_ids,omitempty"`

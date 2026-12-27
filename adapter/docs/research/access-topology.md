@@ -1,11 +1,11 @@
-# W6 Access Control and Server Topology Live Probe
+# Access Control and Server Topology Live Probe
 
 26 December 2026 · Read-only live probe against `kscl17-server-1` (`https://ksc.localhost:13299`, KSC Linux `17.0.0.3992`)
 
 ## Scope and lab baseline
 
-- Scope covers all **92** W6 methods from [native-coverage.md](../native-coverage.md): `HstAccessControl` (26), `SecurityPolicy` (14), `SecurityPolicy3` (10), `TotpGlobalSettings` (5), `TotpUserSettings` (7), `CgwHelper` (3), `GatewayConnection` (5), `GroupSync` (3), `GroupSyncIterator` (2), `ServerHierarchy` (6), `VServers` (9), and `VServers2` (2).
-- `TotpRegistration` (5 methods) is explicitly excluded in `native-coverage.md` and is not part of W6.
+- Scope covers all **92** access-and-topology methods from [native-coverage.md](../native-coverage.md): `HstAccessControl` (26), `SecurityPolicy` (14), `SecurityPolicy3` (10), `TotpGlobalSettings` (5), `TotpUserSettings` (7), `CgwHelper` (3), `GatewayConnection` (5), `GroupSync` (3), `GroupSyncIterator` (2), `ServerHierarchy` (6), `VServers` (9), and `VServers2` (2).
+- `TotpRegistration` (5 methods) is explicitly excluded in `native-coverage.md` and is not part of access-and-topology.
 - Only `Limits.IsMethodPresent`, `KLSTD 1194` control probes, strictly read-only calls, ephemeral read-only accessor handles (released immediately via `ChunkAccessor.Release`), and safe missing-parameter checks were executed.
 - No ACLs, users, security groups, roles, passwords, 2FA settings, secondary servers, virtual servers, or gateway tunnels were created, modified, or opened.
   - Note: `TotpGlobalSettings.Set2FaRequiredForAll {}` (missing parameter) returned `{}` instead of `KLSTD 1187`. `Get2FaRequiredForAll` was immediately re-checked and remained `true` (silent no-op, not a state change). Mutating methods were not probed further.
@@ -23,7 +23,7 @@
 
 Note: `Limits.IsMethodPresent` requires parameter names **`strClass`** and **`strMethod`**. Passing `strClassName` / `strMethodName` returns `KLSTD 1187: Bad parameter "strClass"`.
 
-Every class returned `{"PxgRetVal": false}` for control probe `DoesNotExistProbe` and `KLSTD 1194` when invoked directly at `/api/v1.0/<Class>.DoesNotExistProbe`. All **92** W6 methods returned `{"PxgRetVal": true}`.
+Every class returned `{"PxgRetVal": false}` for control probe `DoesNotExistProbe` and `KLSTD 1194` when invoked directly at `/api/v1.0/<Class>.DoesNotExistProbe`. All **92** access-and-topology methods returned `{"PxgRetVal": true}`.
 
 | # | Class | Method | `IsMethodPresent` | Control | Probe status |
 | --- | --- | --- | --- | --- | --- |
@@ -331,10 +331,10 @@ All errors below were returned with **HTTP 200** inside `PxgError`:
 
 ## Exact `registry.go` allowlist entries
 
-Implemented by `w6AccessTopoMethodPolicies() map[string]methodPolicy` in `adapter/internal/kscapi/w6_access_topo.go`. To register in `registry.go`, add:
+Implemented by `accessTopologyMethodPolicies() map[string]methodPolicy` in `adapter/internal/kscapi/access_control.go`. To register in `registry.go`, add:
 
 ```go
-registerMethodPolicies(w6AccessTopoMethodPolicies())
+registerMethodPolicies(accessTopologyMethodPolicies())
 ```
 
 Complete 92-entry policy map:

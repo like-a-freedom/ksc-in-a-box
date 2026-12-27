@@ -18,7 +18,7 @@ Classify a failure using the native module, code, available subcode, method and 
 
 ## Observed on KSC Linux 17.0.0.3992 (26 December 2026)
 
-See the [standalone verification record](../standalone-validation.md#live-w0-protocol-and-gate-checks-26-december-2026) for full test inputs.
+See the [standalone verification record](../standalone-validation.md#live-mechanics-protocol-and-gate-checks-26-december-2026) for full test inputs.
 
 - **Unimplemented methods returned HTTP `200`, not `404`.** Calling `POST /api/v1.0/NoSuchClass.NoSuchMethod` returned HTTP `401` (`WWW-Authenticate: KSCBasic`) when unauthenticated and HTTP `200` with JSON `PxgError` `KLSTD 1194` (`subcode 0`) when authenticated. Capability probes must check `PxgError` (`KLSTD 1194`) as well as HTTP `404`.
 - **`X-KSC-RequestId` echo.** The server echoed the supplied `X-KSC-RequestId` header verbatim on both unauthenticated `401` and authenticated `200` responses. Server-side log correlation remains unverified.

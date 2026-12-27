@@ -107,16 +107,16 @@ The common thread across HTTP and cloud API guidelines: a long operation is mode
 - **Operation IDs (DRY):** Existing `openapi.yaml` and HTTP telemetry use `camelCase` (`listGroupRoots`, `searchDevices`, `getDevice`), while existing Go `Operation` constants use `snake_case`. Every `OperationDescriptor` declares both:
   - `ID` (`Operation`, dotted `domain.action`, e.g. `groups.roots.list`, `devices.search`, `tasks.run`) for Go `Operation`, operator capability switches (`tasks.*`, `devices.move`), audit records and future MCP tool mapping;
   - `OpenAPIOperationID` (`camelCase`, e.g. `listGroupRoots`, `searchDevices`, `runTask`) for `openapi.yaml` and OpenAPI codegen compatibility.
-  The four pre-1.0 Go `Operation` string values migrate to dotted form in W0 while `OpenAPIOperationID` stays backward compatible.
+  The four pre-1.0 Go `Operation` string values migrate to dotted form in the mechanics foundation while `OpenAPIOperationID` stays backward compatible.
 - **Contract-First parity:** `openapi.yaml` remains authoritative for wire shapes ([quality and release](quality-and-release.md#contract-first)); `OperationDescriptor` is authoritative in Go for runtime switches, limits, preconditions, telemetry and MCP hints. `TestOpenAPIContract` enforces strict bidirectional parity between them.
 
 ## D8. Excluded areas
 
-**Decision.** Keep the exclusions in the [coverage map](native-coverage.md): direct Network Agent calls (`Nag*`), remote screen, cloud and MSP features, local crypto helpers, console internals, self-service TOTP secret registration (`TotpRegistration`), internal event publishing (`EventNotificationsApi`) and SMS queue plumbing (`SmsQueue`), plus the multitenancy subset of `UserDevicesApi`. Every excluded class has an explicit reason in `native-coverage.md`. Remote diagnostics (`NagRdu`) is marked as a deferred post-W7 candidate capability, disabled by default, requiring a separate direct-agent transport design.
+**Decision.** Keep the exclusions in the [coverage map](native-coverage.md): direct Network Agent calls (`Nag*`), remote screen, cloud and MSP features, local crypto helpers, console internals, self-service TOTP secret registration (`TotpRegistration`), internal event publishing (`EventNotificationsApi`) and SMS queue plumbing (`SmsQueue`), plus the multitenancy subset of `UserDevicesApi`. Every excluded class has an explicit reason in `native-coverage.md`. Remote diagnostics (`NagRdu`) is marked as a deferred specialist capability capability, disabled by default, requiring a separate direct-agent transport design.
 
-## D9. Phase order
+## D9. Domain order
 
-**Decision.** Keep W0 to W7, with `WolSender` moved from W5 into W1 (`Devices`) where it belongs by domain. Groups and devices come first (gated on resolving the [child group identity gate](resource-references.md#child-group-release-gate) for child group writes). Tasks come before policies to prove the `execute` path, `202` with `Location`, and the `applied` guarantee early. Policies reuse W0's settings engine. Access control stays late (W6) and disabled by default.
+**Decision.** Keep the domain order below, with `WolSender` in groups-and-devices (`Devices`) where it belongs by domain. Groups and devices come first (gated on resolving the [child group identity gate](resource-references.md#child-group-release-gate) for child group writes). Tasks come before policies to prove the `execute` path, `202` with `Location`, and the `applied` guarantee early. Policies reuse the mechanics settings engine. Access control stays late (access-and-topology) and disabled by default.
 
 ## D10. Go library design and DDD scaling
 
@@ -158,5 +158,5 @@ The strict code/architecture review and autonomous design-tree session caught an
 8. **Settings storage method and addressing bugs:** Replaced hardcoded `Ss_Update`/`Ss_Apply` with explicit `(section, path)` addressing, method selection (`Ss_Update`/`Ss_Replace`/`Ss_Delete`), `Ss_ApplyAsync` (for `KLEXTAUD_OBJ_REVISION`), `Ss_Release`, key-addressed array removal and parent-lock detection (D6).
 9. **Missing binary transfer contract:** Added bounded `application/octet-stream` streaming over dedicated connections with `Expect: 100-continue`, `413` reconnect and `CancelFileUpload` (D11).
 10. **Audit log vs `observability.md` redaction collision:** Separated strict no-reference stderr telemetry from a dedicated mode-0600 write audit sink (D5).
-11. **Missing Go library API, DDD scaling and Identity Witness Gates:** Specified `kscapiadapter` write types, `CapabilityPolicy` as `Authorizer`, bounded-context package structure, versioned `*_1_` prefixes and per-resource identity gates including W1's child-group dependency (D10).
-12. **Coverage map inconsistencies:** Moved `WolSender` to W1, documented exclusion reasons for `TotpRegistration`/`EventNotificationsApi`/`SmsQueue` and `UserDevicesApi` multitenancy methods, and split exposed vs internal counts (D8, D9).
+11. **Missing Go library API, DDD scaling and Identity Witness Gates:** Specified `kscapiadapter` write types, `CapabilityPolicy` as `Authorizer`, bounded-context package structure, versioned `*_1_` prefixes and per-resource identity gates including the groups-and-devices child-group dependency (D10).
+12. **Coverage map inconsistencies:** Placed `WolSender` in groups-and-devices, documented exclusion reasons for `TotpRegistration`/`EventNotificationsApi`/`SmsQueue` and `UserDevicesApi` multitenancy methods, and split exposed vs internal counts (D8, D9).

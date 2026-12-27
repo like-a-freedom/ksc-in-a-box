@@ -1,11 +1,11 @@
-# W0 Mechanics Implementation Plan
+# Mechanics Implementation Plan
 
-26 December 2026 · Implements the W0 foundation of the [full read and write contract](full-contract.md) and [decision record](contract-decisions.md)
+26 December 2026 · Implements the mechanics foundation of the [full read and write contract](full-contract.md) and [decision record](contract-decisions.md)
 
 ## Scope and guardrails
 
 - Baseline commit: `b4bf343` (working tree clean; all prior design docs committed).
-- Strictly implements **W0 mechanics** only. No unverified W1–W7 KSC mutation endpoints are exposed on production routes before passing their [exposure gates](full-contract.md#12-exposure-gate-per-operation) and live lab verification.
+- Strictly implements **mechanics** only. No unverified domain KSC mutation endpoints are exposed on production routes before passing their [exposure gates](full-contract.md#12-exposure-gate-per-operation) and live lab verification.
 - The 4 existing read endpoints (`listGroupRoots`, `listDeviceFields`, `getDevice`, `searchDevices`) stay 100% wire-compatible with [openapi.yaml](openapi.yaml).
 - Zero external runtime dependencies in `adapter/go.mod`; import DAG enforced by `adapter/boundary_test.go`.
 - Method: strict TDD (red → green → refactor), sequential stages in priority order, commit + stage-gate review after each stage, and a final two-axis code review (Standards + Spec) against `b4bf343`.
@@ -14,7 +14,7 @@
 
 ### Stage 1 — Root value objects, `OperationDescriptor` registry, `ETag`, write outcomes & `CapabilityPolicy`
 
-- **Why first:** Every lower and upper layer (policy, audit, HTTP pipeline, future W1–W7 facades) depends on these pure, network-free domain types.
+- **Why first:** Every lower and upper layer (policy, audit, HTTP pipeline, future domain facades) depends on these pure, network-free domain types.
 - **Files:**
   - `adapter/descriptors.go`, `adapter/descriptors_test.go`: `Impact`, `ReplaySafety`, `BlastRadius`, `PreconditionMode`, `Guarantee`, `DurationKind`, `SecretHandling`, `EvidenceLevel`, `OperationDescriptor`, `Validate()`, `Client.Descriptors()`, and the 4 baseline read descriptors.
   - `adapter/model.go`: migrate the 4 Go `Operation` constants to canonical dotted IDs (`groups.roots.list`, `devices.fields.list`, `devices.get`, `devices.search`) while keeping `OpenAPIOperationID` camelCase (`listGroupRoots`, `listDeviceFields`, `getDevice`, `searchDevices`); extend `Intent` with optional write metadata (`Impact`, `PreviewOnly`, `TargetCount`).
@@ -35,7 +35,7 @@
 
 ### Stage 3 — `internal/kscapi` mechanics: async action runner, settings store engine & chunked upload runner
 
-- **Why third:** Provides the three reusable KSC 17 protocol engines needed across W1–W7 without adding any unverified endpoint.
+- **Why third:** Provides the three reusable KSC 17 protocol engines needed across all domains without adding any unverified endpoint.
 - **Files:**
   - `adapter/internal/kscapi/constants.go`: add `AsyncActionStateChecker`, `SsContents`, and `FilesAcceptor` method path constants and error code constants (`STDE_UNAVAIL`, `STDE_NOACCESS`, `STDE_NOTFOUND`).
   - `adapter/internal/kscapi/async_action.go`, `adapter/internal/kscapi/async_action_test.go`: `AsyncActionRunner` owning a dedicated single-connection `http.Transport` (closed on uncertainty/error/cancel), polling `CheckActionState` honoring `lNextCheckDelay`, handling `STDE_UNAVAIL`/`STDE_NOACCESS`/`STDE_NOTFOUND`, finalized state consumption, and bounded cancel on deadline/shutdown returning `confirmed_cancelled` vs `unknown`.
@@ -53,7 +53,7 @@
 
 ### Stage 5 — Descriptor-driven HTTP pipeline, control headers, `ResponseController` deadlines & `cmd` wiring
 
-- **Why fifth:** Exposes W0 mechanics cleanly at the HTTP boundary while keeping the 4 existing read routes untouched on the wire.
+- **Why fifth:** Exposes mechanics cleanly at the HTTP boundary while keeping the 4 existing read routes untouched on the wire.
 - **Files:**
   - `adapter/internal/httpapi/headers.go`, `adapter/internal/httpapi/headers_test.go`: `Idempotency-Key` rejection (`400`), single strong `If-Match` parsing (`400` on `*`, weak, list, malformed, `If-None-Match` on writes, `If-Match` on bulk), `Prefer: wait=<seconds>` parsing (`400` on invalid) and capping with `Preference-Applied`.
   - `adapter/internal/httpapi/problem.go`: optional post-dispatch `outcome`, `recovery`, `reconcile`, `targets` fields for `502`/`504` unknown write outcomes (omitted when absent, never `null`).

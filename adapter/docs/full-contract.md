@@ -35,7 +35,7 @@ Every public operation, read or write, has one immutable `OperationDescriptor` d
 | `secrets` | `none`, `write_only` | Marks inputs that must be protected via `DataProtectionApi` before dispatch and redacted everywhere |
 | `evidence` | `documented`, `observed`, `inferred`, `unknown` | Evidence level per claimed property. Exposure requires `observed` for `replay`, `precondition` and `guarantee` |
 
-An operation without a complete descriptor cannot be registered or routed. The four existing read operations keep their camelCase `openapi_operation_id` values (`listGroupRoots`, `listDeviceFields`, `getDevice`, `searchDevices`) while adopting canonical dotted Go `Operation` IDs in W0 (`groups.roots.list`, `devices.fields.list`, `devices.get`, `devices.search`).
+An operation without a complete descriptor cannot be registered or routed. The four existing read operations keep their camelCase `openapi_operation_id` values (`listGroupRoots`, `listDeviceFields`, `getDevice`, `searchDevices`) while adopting canonical dotted Go `Operation` IDs in the mechanics foundation (`groups.roots.list`, `devices.fields.list`, `devices.get`, `devices.search`).
 
 ## 3. Routes, verbs, media types and references
 
@@ -58,7 +58,7 @@ Rules:
 - **Verb-preserving `/preview` ([D7](contract-decisions.md#d7-route-style-verb-preserving-preview-and-operation-ids)):** Because `PATCH /v1/{collection}/{ref}` and `DELETE /v1/{collection}/{ref}` share a path, every mutating route keeps its own HTTP method on `/preview`. Static `/preview` segments always match ahead of `{ref}`. Preview never shares a URL with execution, so a missing flag can never trigger an accidental mutation.
 - **One JSON media type, zero `null`s ([D6](contract-decisions.md#d6-patch-format-and-settings-editing-depth)):** All JSON write and preview routes use `application/json` (optional `charset=utf-8`), decoded by `internal/strictjson` with unique keys, unknown-field rejection and zero explicit `null` values. RFC 7396 (`application/merge-patch+json`) is not used. `PATCH` accepts a closed typed object with present fields to update plus an optional allowlisted `"clear": ["field_name"]` array where clearing an optional field is supported. Setting and clearing the same field returns `422`.
 - **No default `PUT`:** Whole-object replacement is never implied from a partial projection. Where KSC requires full replacement, expose an explicit action such as `POST /v1/policies/{ref}/settings/replace`.
-- **Versioned references and Identity Witness Gates ([D10](contract-decisions.md#d10-go-library-design-and-ddd-scaling)):** Every resource kind uses a versioned prefix matching [reference encoding](resource-references.md#encoding-and-ownership): `grp_1_`, `dev_1_`, `tsk_1_`, `pol_1_`, `prf_1_`, `pkg_1_`, `rpt_1_`, `qry_1_`, `inc_1_`, `usr_1_`, `sgr_1_`, `rol_1_`, `srv_1_`, `vsr_1_`, `key_1_`, `cat_1_`. References stay self-contained, deterministic and HMAC-SHA-256 tagged. Every new resource kind must pass its own live Identity Witness Gate (verifying non-recycled native keys or an immutable witness) before writes on that kind are enabled. In particular, W1 child-group mutations are gated on resolving the [child group release gate](resource-references.md#child-group-release-gate).
+- **Versioned references and Identity Witness Gates ([D10](contract-decisions.md#d10-go-library-design-and-ddd-scaling)):** Every resource kind uses a versioned prefix matching [reference encoding](resource-references.md#encoding-and-ownership): `grp_1_`, `dev_1_`, `tsk_1_`, `pol_1_`, `prf_1_`, `pkg_1_`, `rpt_1_`, `qry_1_`, `inc_1_`, `usr_1_`, `sgr_1_`, `rol_1_`, `srv_1_`, `vsr_1_`, `key_1_`, `cat_1_`. References stay self-contained, deterministic and HMAC-SHA-256 tagged. Every new resource kind must pass its own live Identity Witness Gate (verifying non-recycled native keys or an immutable witness) before writes on that kind are enabled. In particular, groups-and-devices child-group mutations are gated on resolving the [child group release gate](resource-references.md#child-group-release-gate).
 - **Explicit bounded bulk targets:** Bulk mutations list every target reference explicitly up to `descriptor.max_targets`. There is no filter-driven bulk write.
 
 ## 4. Request pipeline, preconditions and oracle safety
@@ -243,22 +243,22 @@ The module root (`kscapiadapter`) remains the public Go library with zero extern
 - **Operational telemetry (stderr):** Preserves the strict redaction allowlist of [observability](observability.md) (zero references, hostnames, credentials, payloads or KSC strings). Adds only non-inventory fields: `impact`, `guarantee`, `target_count`, outcome counts and `precondition_mode`.
 - **Write audit sink (separate channel):** Required in service mode whenever any mutating operation is enabled. Emits one JSONL record per attempted write (including denials and unknown outcomes) to a dedicated mode-0600 file or Go `Config.AuditSink` (`func(context.Context, AuditEvent)`): UTC time, `request_id`, `trace_id`, `operation_id`, `impact`, `ksc_account`, `caller_identity` (if supplied by a trusted host), `target_refs`, `outcome`, `guarantee`, `http_status` and sanitized `error_code`. Never logs passwords, secrets, protected blobs or raw bodies. Writability is verified at startup; a post-dispatch audit write error logs `audit_write_failed` to stderr without altering a confirmed KSC outcome.
 
-## 10. Domain catalog and phase order
+## 10. Domain catalog and order
 
-Phases are ordered by administrator value and shared mechanics. Counts match the [coverage map](native-coverage.md) (`704 exposed + 69 internal = 773` methods; `126 excluded`).
+Domains are ordered by administrator value and shared mechanics. Counts match the [coverage map](native-coverage.md) (`704 exposed + 69 internal = 773` methods; `126 excluded`).
 
-| Phase | Domain | Resources and key operations | Exposed | Internal | Total |
-| --- | --- | --- | ---: | ---: | ---: |
-| W0 | Mechanics | Descriptor registry, `CapabilityPolicy`, preview, `ETag`/`If-Match`, two-lane runner, `ResponseController`, outcome/problem mapping, settings engine, upload runner, audit sink | 0 | 25 | 25 |
-| W1 | Groups and devices | Group tree navigation and CRUD (child groups gated on [child group identity gate](resource-references.md#child-group-release-gate)). Device move, delete from Unassigned, update attributes, tags, custom params, Wake-on-LAN (`WolSender`). Move rules, scan ranges, subnets, AD OUs, inventory and hardware reads | 127 | 0 | 127 |
-| W2 | Tasks | Search, read, create, update, delete. Run (`202`), suspend, resume, cancel. Runs, per-device statuses, history. Export, import, revisions | 45 | 0 | 45 |
-| W3 | Policies | Policies per group, effective policy, create, copy, move, delete, activate, roaming, outbreak. Profiles and priorities. Settings edits, revisions and revert, export and import | 33 | 16 | 49 |
-| W4 | Events, incidents and reports | Event search with checkpoints, event deletion, notification settings, SIEM export settings. Incidents. Report types, reports CRUD, report execution, stored queries, statistics | 57 | 10 | 67 |
-| W5 | Delivery | Installation packages, standalone packages, distributives. Updates, update agents, traffic rules. Vulnerabilities, patch approval, EULAs. License keys and usage | 152 | 8 | 160 |
-| W6 | Access and topology | Internal users, security groups, roles, ACLs, effective rights, 2FA settings. Secondary servers, virtual servers, group sync | 82 | 10 | 92 |
-| W7 | Server and specialist | Server certificates, web server, KSN, database info, migration export and import, OAuth clients, SSO. Application categories, Adaptive Security. Mobile devices, MDM certificates | 208 | 0 | 208 |
+| Domain | Resources and key operations | Exposed | Internal | Total |
+| --- | --- | ---: | ---: | ---: |
+| Mechanics | Descriptor registry, `CapabilityPolicy`, preview, `ETag`/`If-Match`, two-lane runner, `ResponseController`, outcome/problem mapping, settings engine, upload runner, audit sink | 0 | 25 | 25 |
+| Groups and devices | Group tree navigation and CRUD (child groups gated on [child group identity gate](resource-references.md#child-group-release-gate)). Device move, delete from Unassigned, update attributes, tags, custom params, Wake-on-LAN (`WolSender`). Move rules, scan ranges, subnets, AD OUs, inventory and hardware reads | 127 | 0 | 127 |
+| Tasks | Search, read, create, update, delete. Run (`202`), suspend, resume, cancel. Runs, per-device statuses, history. Export, import, revisions | 45 | 0 | 45 |
+| Policies | Policies per group, effective policy, create, copy, move, delete, activate, roaming, outbreak. Profiles and priorities. Settings edits, revisions and revert, export and import | 33 | 16 | 49 |
+| Events, incidents and reports | Event search with checkpoints, event deletion, notification settings, SIEM export settings. Incidents. Report types, reports CRUD, report execution, stored queries, statistics | 57 | 10 | 67 |
+| Delivery | Installation packages, standalone packages, distributives. Updates, update agents, traffic rules. Vulnerabilities, patch approval, EULAs. License keys and usage | 152 | 8 | 160 |
+| Access and topology | Internal users, security groups, roles, ACLs, effective rights, 2FA settings. Secondary servers, virtual servers, group sync | 82 | 10 | 92 |
+| Server and specialist | Server certificates, web server, KSN, database info, migration export and import, OAuth clients, SSO. Application categories, Adaptive Security. Mobile devices, MDM certificates | 208 | 0 | 208 |
 
-W6 operations carry `blast_radius: server` and stay disabled by default. W7 includes server-wide settings and mobile management (`UserDevicesApi`, excluding its multitenancy methods), which sits last until a lab can exercise it.
+Access-and-topology operations carry `blast_radius: server` and stay disabled by default. Server-and-specialist includes server-wide settings and mobile management (`UserDevicesApi`, excluding its multitenancy methods), which sits last until a lab can exercise it.
 
 ## 11. Resolved decisions
 
@@ -273,8 +273,8 @@ All architectural decisions are resolved and documented with sources in the [dec
 | D5 | Identity and audit | One KSC account per instance; strict no-reference stderr telemetry separated from dedicated mode-0600 write audit sink |
 | D6 | Patch and settings | Drop Merge Patch; `application/json` closed patches + `clear`; `(section, path)` RFC 6901 settings edits with `Ss_ApplyAsync` + `Ss_Release` |
 | D7 | Routes and IDs | Subpath actions, verb-preserving `/preview`, single descriptor mapping dotted `ID` to camelCase `OpenAPIOperationID`, Contract-First parity with `openapi.yaml` |
-| D8 | Exclusions | Kept with explicit reasons for every class; `NagRdu` deferred post-W7; `UserDevicesApi` multitenancy methods excluded |
-| D9 | Phases | W0 to W7, `WolSender` moved to W1 |
+| D8 | Exclusions | Kept with explicit reasons for every class; `NagRdu` deferred specialist capability; `UserDevicesApi` multitenancy methods excluded |
+| D9 | Domains | Mechanics to server-specialist, `WolSender` in groups-and-devices |
 | D10 | Go and DDD | Root library facades, zero external deps, `CapabilityPolicy` as `Authorizer`, bounded-context internals, versioned `*_1_` refs + Identity Witness Gates |
 | D11 | Binary transfers | Bounded `application/octet-stream` streaming over dedicated connections with `Expect: 100-continue`, `413` reconnect, SHA-256 and `CancelFileUpload` |
 | D12 | Write statuses | `201` create, `200` final/partial, `202` async task, `4xx` guaranteed-no-effect, `502`/`504` problem with `outcome: "unknown"` (never `200` for `unknown`), zero JSON `null`s |

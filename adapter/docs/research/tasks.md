@@ -1,4 +1,4 @@
-# W2 Tasks Live Probe: `GroupTaskControlApi`, `HostTasks`, and `Tasks`
+# Tasks Live Probe: `GroupTaskControlApi`, `HostTasks`, and `Tasks`
 
 26 December 2026 · Read-only live probe against `kscl17-server-1` (`https://ksc.localhost:13299`, KSC Linux `17.0.0.3992`)
 
@@ -18,7 +18,7 @@
 
 Request keys are `strClass` and `strMethod`. Control probes (`DoesNotExistProbe`) returned `{"PxgRetVal": false}` on all three classes and failed directly with `KLSTD 1194 / 0` (`Call <Class>.DoesNotExistProbe for the instance '' (listener '') does not exist (any more?)`).
 
-All **45/45** W2 Tasks methods returned HTTP 200 `{"PxgRetVal": true}`:
+All **45/45** Tasks methods returned HTTP 200 `{"PxgRetVal": true}`:
 
 | # | Class | Method | Class (R/C) | `IsMethodPresent` | Live Wire Check |
 | --- | --- | --- | --- | --- | --- |
@@ -68,7 +68,7 @@ All **45/45** W2 Tasks methods returned HTTP 200 `{"PxgRetVal": true}`:
 | 44 | `Tasks` | `UpdateCredPasswords` | C | `true` | presence-only (doc-sourced; async action + secret-handling) |
 | 45 | `Tasks` | `CancelUpdateCredPasswords` | C | `true` | presence-only (doc-sourced) |
 
-Caveat: `Limits.IsMethodPresent: true` does not prove a mutating method is fully implemented on Linux (e.g., W1.4c found `HWInvStorage.ExportHWInvStorage2` returning async `KLSTD 1194`). Mutating W2 methods must be exercised in an isolated lab test before exposing write routes.
+Caveat: `Limits.IsMethodPresent: true` does not prove a mutating method is fully implemented on Linux (e.g., Inventory found `HWInvStorage.ExportHWInvStorage2` returning async `KLSTD 1194`). Mutating Tasks methods must be exercised in an isolated lab test before exposing write routes.
 
 ## Observed error codes (all HTTP 200)
 
@@ -200,7 +200,7 @@ Flag legend (matching `methodPolicy` in `adapter/internal/kscapi/registry.go`):
 - `allowNull`: passes envelope to `rpc.decode` even when `PxgRetVal` is empty or `null`.
 - `rawDecode`: calls `rpc.decodeRaw(body)` for non-`PxgRetVal` or multi-key out-parameter envelopes (`strTaskIteratorId`, `strHostIteratorId`, `strIteratorId`, `pTaskData`, `pCommitInfo`, `pHostStatus`, `pParHostStatus`).
 
-Note: `w2TaskMethodPolicies()` in `adapter/internal/kscapi/w2_tasks.go` returns `map[string]methodPolicy` encoding this exact table and is asserted complete (45 unique methods) by unit tests.
+Note: `taskMethodPolicies()` in `adapter/internal/kscapi/tasks.go` returns `map[string]methodPolicy` encoding this exact table and is asserted complete (45 unique methods) by unit tests.
 
 | Method path | `replayUnsafe` | `ackOnly` | `allowNull` | `rawDecode` | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -253,7 +253,7 @@ Note: `w2TaskMethodPolicies()` in `adapter/internal/kscapi/w2_tasks.go` returns 
 ## Integration caveats for root
 
 1. **Extend `errors.go` / `telemetry` module allowlist:** `telemetry.go` / `transport.go` currently buckets native error modules to `KLSTD`, `KLCONN`, `SPL`, `KLWAT`, or `other`. Task lookups (`Tasks.ResolveTaskId`, `GroupTaskControlApi.GetTaskByRevision {}`) return **`KLTSK 3702`**. Map `KLTSK 3702` to not-found in domain handlers (and consider adding `KLTSK` to the telemetry module switch).
-2. **`rawDecode` decoding:** Nine methods carry required output outside `PxgRetVal` (`strTaskIteratorId`, `strHostIteratorId`, `strIteratorId`, `pTaskData`, `pCommitInfo`, `pHostStatus`, `pParHostStatus`). Wire them with `rawDecode: true` in `registry.go` (`registerMethodPolicies(w2TaskMethodPolicies())`) so `decodeRaw(body)` receives the full JSON object.
+2. **`rawDecode` decoding:** Nine methods carry required output outside `PxgRetVal` (`strTaskIteratorId`, `strHostIteratorId`, `strIteratorId`, `pTaskData`, `pCommitInfo`, `pHostStatus`, `pParHostStatus`). Wire them with `rawDecode: true` in `registry.go` (`registerMethodPolicies(taskMethodPolicies())`) so `decodeRaw(body)` receives the full JSON object.
 3. **Secret hygiene:** `Tasks.ProtectPassword` and `Tasks.UpdateCredPasswords` handle plaintext credentials and protected password blobs. `w2_tasks.go` marks password fields `json:"-"` and redacts `String()` / `GoString()`. Never log payloads or responses for either method.
 4. **Budget sizing:** `GroupTaskControlApi.ExportTask` returned ~17.7 KB base64 for built-in task `100`; complex tasks can be larger. `Tasks.GetTaskData` returned ~5.5 KB for `DoUpdate`. Size operation byte budgets accordingly.
 5. **History field validation:** Because `Tasks.GetTaskHistory` silently yields an empty range when `pFields2Return` contains an unknown field name (while `GetRecordCount` still returns the full count!), the HTTP adapter should validate requested history fields against an allowlist.
