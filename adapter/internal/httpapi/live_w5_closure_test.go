@@ -87,7 +87,10 @@ func TestLiveW5ClosureHTTP(t *testing.T) {
 		t.Logf("%s %s -> %d %s", method, path, w.Code, strings.TrimSpace(w.Body.String()))
 		return w
 	}
-	for _, tc := range []struct{ method, path string; body any }{
+	for _, tc := range []struct {
+		method, path string
+		body         any
+	}{
 		{http.MethodGet, "/v1/packages", nil},
 		{http.MethodGet, "/v1/traffic/restrictions", nil},
 		{http.MethodGet, "/v1/licenses/products", nil},

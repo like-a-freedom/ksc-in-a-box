@@ -11,7 +11,7 @@ import (
 )
 
 func TestW2TaskMethodPoliciesCompleteness(t *testing.T) {
-	policies := w2TaskMethodPolicies()
+	policies := taskMethodPolicies()
 
 	want := map[string]methodPolicy{
 		// GroupTaskControlApi (7)
@@ -121,11 +121,11 @@ func TestW2ErrorClassifiers(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := IsW2TaskNotFound(tc.err); got != tc.notFound {
-				t.Errorf("IsW2TaskNotFound = %v, want %v", got, tc.notFound)
+			if got := IsTaskNotFound(tc.err); got != tc.notFound {
+				t.Errorf("IsTaskNotFound = %v, want %v", got, tc.notFound)
 			}
-			if got := IsW2HostAccessDenied(tc.err); got != tc.denied {
-				t.Errorf("IsW2HostAccessDenied = %v, want %v", got, tc.denied)
+			if got := IsHostAccessDenied(tc.err); got != tc.denied {
+				t.Errorf("IsHostAccessDenied = %v, want %v", got, tc.denied)
 			}
 		})
 	}
@@ -133,10 +133,10 @@ func TestW2ErrorClassifiers(t *testing.T) {
 
 func TestW2GroupTaskControlBuilders(t *testing.T) {
 	t.Run("ResetClusterIterator", func(t *testing.T) {
-		if _, err := BuildW2GroupTaskResetClusterIteratorRequest(W2ClusterTasksIteratorFilter{}); err == nil {
+		if _, err := BuildGroupTaskResetClusterIteratorRequest(ClusterTasksIteratorFilter{}); err == nil {
 			t.Fatal("expected error for empty ClusterID")
 		}
-		got, err := BuildW2GroupTaskResetClusterIteratorRequest(W2ClusterTasksIteratorFilter{
+		got, err := BuildGroupTaskResetClusterIteratorRequest(ClusterTasksIteratorFilter{
 			ClusterID: "c1", ProductName: "1093", Version: "1.0.0.0", ComponentName: "Updater", InstanceID: "i1", TaskName: "DoUpdate",
 		})
 		if err != nil {
@@ -148,13 +148,13 @@ func TestW2GroupTaskControlBuilders(t *testing.T) {
 	})
 
 	t.Run("RequestStatistics", func(t *testing.T) {
-		if _, err := BuildW2GroupTaskRequestStatisticsRequest(nil); err == nil {
+		if _, err := BuildGroupTaskRequestStatisticsRequest(nil); err == nil {
 			t.Fatal("expected error for nil taskIDs")
 		}
-		if _, err := BuildW2GroupTaskRequestStatisticsRequest([]string{"100", " "}); err == nil {
+		if _, err := BuildGroupTaskRequestStatisticsRequest([]string{"100", " "}); err == nil {
 			t.Fatal("expected error for blank taskID")
 		}
-		got, err := BuildW2GroupTaskRequestStatisticsRequest([]string{"100"})
+		got, err := BuildGroupTaskRequestStatisticsRequest([]string{"100"})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -165,46 +165,46 @@ func TestW2GroupTaskControlBuilders(t *testing.T) {
 	})
 
 	t.Run("GetByRevision and RestoreFromRevision", func(t *testing.T) {
-		if _, err := BuildW2GroupTaskGetByRevisionRequest(-1, 0); err == nil {
+		if _, err := BuildGroupTaskGetByRevisionRequest(-1, 0); err == nil {
 			t.Fatal("expected error for negative objID")
 		}
-		if _, err := BuildW2GroupTaskGetByRevisionRequest(100, -1); err == nil {
+		if _, err := BuildGroupTaskGetByRevisionRequest(100, -1); err == nil {
 			t.Fatal("expected error for negative revision")
 		}
-		got, err := BuildW2GroupTaskGetByRevisionRequest(100, 0)
+		got, err := BuildGroupTaskGetByRevisionRequest(100, 0)
 		if err != nil || got["nObjId"] != int64(100) || got["nRevision"] != 0 {
 			t.Fatalf("unexpected GetByRevision: %#v err=%v", got, err)
 		}
-		if _, err := BuildW2GroupTaskRestoreFromRevisionRequest(100, 0); err == nil {
+		if _, err := BuildGroupTaskRestoreFromRevisionRequest(100, 0); err == nil {
 			t.Fatal("expected error for revision 0 on restore")
 		}
-		if _, err := BuildW2GroupTaskRestoreFromRevisionRequest(0, 1); err == nil {
+		if _, err := BuildGroupTaskRestoreFromRevisionRequest(0, 1); err == nil {
 			t.Fatal("expected error for objID 0 on restore")
 		}
-		got, err = BuildW2GroupTaskRestoreFromRevisionRequest(100, 2)
+		got, err = BuildGroupTaskRestoreFromRevisionRequest(100, 2)
 		if err != nil || got["nObjId"] != int64(100) || got["nRevision"] != 2 {
 			t.Fatalf("unexpected RestoreFromRevision: %#v err=%v", got, err)
 		}
 	})
 
 	t.Run("Export Import Commit", func(t *testing.T) {
-		if _, err := BuildW2GroupTaskExportRequest(""); err == nil {
+		if _, err := BuildGroupTaskExportRequest(""); err == nil {
 			t.Fatal("expected error for empty taskID")
 		}
-		if p, err := BuildW2GroupTaskExportRequest("100"); err != nil || p["wstrTaskId"] != "100" {
+		if p, err := BuildGroupTaskExportRequest("100"); err != nil || p["wstrTaskId"] != "100" {
 			t.Fatalf("unexpected export payload: %#v err=%v", p, err)
 		}
-		if _, err := BuildW2GroupTaskImportRequest(nil, nil); err == nil {
+		if _, err := BuildGroupTaskImportRequest(nil, nil); err == nil {
 			t.Fatal("expected error for empty blob")
 		}
-		p, err := BuildW2GroupTaskImportRequest([]byte("<xml/>"), nil)
+		p, err := BuildGroupTaskImportRequest([]byte("<xml/>"), nil)
 		if err != nil || p["pBlob"] != base64.StdEncoding.EncodeToString([]byte("<xml/>")) {
 			t.Fatalf("unexpected import payload: %#v err=%v", p, err)
 		}
-		if _, err := BuildW2GroupTaskCommitImportRequest("", true); err == nil {
+		if _, err := BuildGroupTaskCommitImportRequest("", true); err == nil {
 			t.Fatal("expected error for empty importID")
 		}
-		p, err = BuildW2GroupTaskCommitImportRequest("imp-1", false)
+		p, err = BuildGroupTaskCommitImportRequest("imp-1", false)
 		if err != nil || p["wstrId"] != "imp-1" || p["bCommit"] != false {
 			t.Fatalf("unexpected commit payload: %#v err=%v", p, err)
 		}
@@ -212,29 +212,29 @@ func TestW2GroupTaskControlBuilders(t *testing.T) {
 }
 
 func TestW2HostTasksBuilders(t *testing.T) {
-	if _, err := BuildW2HostTasksResetIteratorRequest(W2HostTasksIteratorFilter{}); err == nil {
+	if _, err := BuildHostTasksResetIteratorRequest(HostTasksIteratorFilter{}); err == nil {
 		t.Fatal("expected error for missing strSrvObjId")
 	}
-	p, err := BuildW2HostTasksResetIteratorRequest(W2HostTasksIteratorFilter{ServerObjID: "srv1", TaskName: "scan"})
+	p, err := BuildHostTasksResetIteratorRequest(HostTasksIteratorFilter{ServerObjID: "srv1", TaskName: "scan"})
 	if err != nil || p["strSrvObjId"] != "srv1" || p["strTaskName"] != "scan" {
 		t.Fatalf("unexpected payload: %#v err=%v", p, err)
 	}
-	if _, err := BuildW2HostTasksGetNextRequest(""); err == nil {
+	if _, err := BuildHostTasksGetNextRequest(""); err == nil {
 		t.Fatal("expected error")
 	}
-	if p, err := BuildW2HostTasksGetNextRequest("srv1"); err != nil || p["strSrvObjId"] != "srv1" {
+	if p, err := BuildHostTasksGetNextRequest("srv1"); err != nil || p["strSrvObjId"] != "srv1" {
 		t.Fatalf("unexpected payload: %#v err=%v", p, err)
 	}
-	if _, err := BuildW2HostTasksGetDataRequest("srv1", ""); err == nil {
+	if _, err := BuildHostTasksGetDataRequest("srv1", ""); err == nil {
 		t.Fatal("expected error")
 	}
-	if _, err := BuildW2HostTasksAddRequest("srv1", nil); err == nil {
+	if _, err := BuildHostTasksAddRequest("srv1", nil); err == nil {
 		t.Fatal("expected error")
 	}
-	if _, err := BuildW2HostTasksUpdateRequest("srv1", "t1", nil); err == nil {
+	if _, err := BuildHostTasksUpdateRequest("srv1", "t1", nil); err == nil {
 		t.Fatal("expected error")
 	}
-	if _, err := BuildW2HostTasksSetStartEventRequest("srv1", "t1", nil); err == nil {
+	if _, err := BuildHostTasksSetStartEventRequest("srv1", "t1", nil); err == nil {
 		t.Fatal("expected error")
 	}
 	data := map[string]any{"TASK_NAME": "scan"}
@@ -243,12 +243,12 @@ func TestW2HostTasksBuilders(t *testing.T) {
 		fn   func() (map[string]any, error)
 		want string
 	}{
-		{"GetData", func() (map[string]any, error) { return BuildW2HostTasksGetDataRequest("srv1", "t1") }, "t1"},
-		{"Add", func() (map[string]any, error) { return BuildW2HostTasksAddRequest("srv1", data) }, ""},
-		{"Update", func() (map[string]any, error) { return BuildW2HostTasksUpdateRequest("srv1", "t1", data) }, "t1"},
-		{"Delete", func() (map[string]any, error) { return BuildW2HostTasksDeleteRequest("srv1", "t1") }, "t1"},
-		{"SetStartEvent", func() (map[string]any, error) { return BuildW2HostTasksSetStartEventRequest("srv1", "t1", data) }, "t1"},
-		{"GetStartEvent", func() (map[string]any, error) { return BuildW2HostTasksGetStartEventRequest("srv1", "t1") }, "t1"},
+		{"GetData", func() (map[string]any, error) { return BuildHostTasksGetDataRequest("srv1", "t1") }, "t1"},
+		{"Add", func() (map[string]any, error) { return BuildHostTasksAddRequest("srv1", data) }, ""},
+		{"Update", func() (map[string]any, error) { return BuildHostTasksUpdateRequest("srv1", "t1", data) }, "t1"},
+		{"Delete", func() (map[string]any, error) { return BuildHostTasksDeleteRequest("srv1", "t1") }, "t1"},
+		{"SetStartEvent", func() (map[string]any, error) { return BuildHostTasksSetStartEventRequest("srv1", "t1", data) }, "t1"},
+		{"GetStartEvent", func() (map[string]any, error) { return BuildHostTasksGetStartEventRequest("srv1", "t1") }, "t1"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := tc.fn()
@@ -271,16 +271,16 @@ func TestW2TasksBuilders(t *testing.T) {
 		name string
 		fn   func(string) (map[string]any, error)
 	}{
-		{"Get", BuildW2TasksGetRequest},
-		{"Run", BuildW2TasksRunRequest},
-		{"Suspend", BuildW2TasksSuspendRequest},
-		{"Resume", BuildW2TasksResumeRequest},
-		{"Cancel", BuildW2TasksCancelRequest},
-		{"GetStatistics", BuildW2TasksGetStatisticsRequest},
-		{"GetStatistics2", BuildW2TasksGetStatistics2Request},
-		{"Delete", BuildW2TasksDeleteRequest},
-		{"GetData", BuildW2TasksGetDataRequest},
-		{"GetStartEvent", BuildW2TasksGetStartEventRequest},
+		{"Get", BuildTasksGetRequest},
+		{"Run", BuildTasksRunRequest},
+		{"Suspend", BuildTasksSuspendRequest},
+		{"Resume", BuildTasksResumeRequest},
+		{"Cancel", BuildTasksCancelRequest},
+		{"GetStatistics", BuildTasksGetStatisticsRequest},
+		{"GetStatistics2", BuildTasksGetStatistics2Request},
+		{"Delete", BuildTasksDeleteRequest},
+		{"GetData", BuildTasksGetDataRequest},
+		{"GetStartEvent", BuildTasksGetStartEventRequest},
 	} {
 		if _, err := tc.fn(""); err == nil {
 			t.Errorf("%s: expected error for empty id", tc.name)
@@ -291,32 +291,32 @@ func TestW2TasksBuilders(t *testing.T) {
 	}
 
 	// GetTaskGroup must use strTaskId (verified live).
-	if _, err := BuildW2TasksGetGroupRequest(""); err == nil {
+	if _, err := BuildTasksGetGroupRequest(""); err == nil {
 		t.Fatal("expected error for empty GetGroup id")
 	}
-	if p, err := BuildW2TasksGetGroupRequest("100"); err != nil || p["strTaskId"] != "100" || p["strTask"] != nil {
+	if p, err := BuildTasksGetGroupRequest("100"); err != nil || p["strTaskId"] != "100" || p["strTask"] != nil {
 		t.Fatalf("GetGroup payload = %#v err=%v", p, err)
 	}
 
 	// ResolveTaskId.
-	if _, err := BuildW2TasksResolveIDRequest(""); err == nil {
+	if _, err := BuildTasksResolveIDRequest(""); err == nil {
 		t.Fatal("expected error")
 	}
-	if p, err := BuildW2TasksResolveIDRequest("prts-1"); err != nil || p["strPrtsTaskId"] != "prts-1" {
+	if p, err := BuildTasksResolveIDRequest("prts-1"); err != nil || p["strPrtsTaskId"] != "prts-1" {
 		t.Fatalf("ResolveID payload = %#v err=%v", p, err)
 	}
 
 	// GetHistory.
-	if _, err := BuildW2TasksGetHistoryRequest(W2TaskHistoryRequest{}); err == nil {
+	if _, err := BuildTasksGetHistoryRequest(TaskHistoryRequest{}); err == nil {
 		t.Fatal("expected error for empty taskID")
 	}
-	if _, err := BuildW2TasksGetHistoryRequest(W2TaskHistoryRequest{TaskID: "100", SortFields: []W2TaskHistorySort{{Name: ""}}}); err == nil {
+	if _, err := BuildTasksGetHistoryRequest(TaskHistoryRequest{TaskID: "100", SortFields: []TaskHistorySort{{Name: ""}}}); err == nil {
 		t.Fatal("expected error for empty sort field name")
 	}
-	hp, err := BuildW2TasksGetHistoryRequest(W2TaskHistoryRequest{
+	hp, err := BuildTasksGetHistoryRequest(TaskHistoryRequest{
 		TaskID:         "100",
 		FieldsToReturn: []string{"event_id"},
-		SortFields:     []W2TaskHistorySort{{Name: "rise_time", Asc: false}},
+		SortFields:     []TaskHistorySort{{Name: "rise_time", Asc: false}},
 	})
 	if err != nil {
 		t.Fatalf("GetHistory: %v", err)
@@ -327,102 +327,102 @@ func TestW2TasksBuilders(t *testing.T) {
 	}
 
 	// Add/Update/AddHost/SetStartEvent.
-	if _, err := BuildW2TasksAddRequest(nil); err == nil {
+	if _, err := BuildTasksAddRequest(nil); err == nil {
 		t.Fatal("expected error")
 	}
-	if p, err := BuildW2TasksAddRequest(map[string]any{"TASK_NAME": "x"}); err != nil || p["pData"] == nil {
+	if p, err := BuildTasksAddRequest(map[string]any{"TASK_NAME": "x"}); err != nil || p["pData"] == nil {
 		t.Fatalf("Add payload = %#v err=%v", p, err)
 	}
-	if _, err := BuildW2TasksUpdateRequest("100", nil); err == nil {
+	if _, err := BuildTasksUpdateRequest("100", nil); err == nil {
 		t.Fatal("expected error")
 	}
-	if p, err := BuildW2TasksUpdateRequest("100", map[string]any{"a": 1}); err != nil || p["strTask"] != "100" {
+	if p, err := BuildTasksUpdateRequest("100", map[string]any{"a": 1}); err != nil || p["strTask"] != "100" {
 		t.Fatalf("Update payload = %#v err=%v", p, err)
 	}
-	if _, err := BuildW2TasksAddHostRequest("100", ""); err == nil {
+	if _, err := BuildTasksAddHostRequest("100", ""); err == nil {
 		t.Fatal("expected error")
 	}
-	if p, err := BuildW2TasksAddHostRequest("100", "host-1"); err != nil || p["strHostName"] != "host-1" {
+	if p, err := BuildTasksAddHostRequest("100", "host-1"); err != nil || p["strHostName"] != "host-1" {
 		t.Fatalf("AddHost payload = %#v err=%v", p, err)
 	}
-	if _, err := BuildW2TasksSetStartEventRequest("100", nil); err == nil {
+	if _, err := BuildTasksSetStartEventRequest("100", nil); err == nil {
 		t.Fatal("expected error")
 	}
-	if p, err := BuildW2TasksSetStartEventRequest("100", map[string]any{"EVENT_TYPE": "PRTS_EVENT_NONE"}); err != nil || p["strTask"] != "100" {
+	if p, err := BuildTasksSetStartEventRequest("100", map[string]any{"EVENT_TYPE": "PRTS_EVENT_NONE"}); err != nil || p["strTask"] != "100" {
 		t.Fatalf("SetStartEvent payload = %#v err=%v", p, err)
 	}
 
 	// Host status iterators.
-	if _, err := BuildW2TasksResetHostStatusIteratorRequest(W2HostStatusIteratorRequest{TaskID: "100", Lifetime: 0}); err == nil {
+	if _, err := BuildTasksResetHostStatusIteratorRequest(HostStatusIteratorRequest{TaskID: "100", Lifetime: 0}); err == nil {
 		t.Fatal("expected error for zero lifetime")
 	}
-	ip, err := BuildW2TasksResetHostStatusIteratorExRequest(W2HostStatusIteratorRequest{TaskID: "100", Lifetime: 30, FieldsToReturn: []string{"KLHST_WKS_HOSTNAME"}})
+	ip, err := BuildTasksResetHostStatusIteratorExRequest(HostStatusIteratorRequest{TaskID: "100", Lifetime: 30, FieldsToReturn: []string{"KLHST_WKS_HOSTNAME"}})
 	if err != nil || ip["pFields2Order"] == nil {
 		t.Fatalf("ResetHostStatusIteratorEx = %#v err=%v", ip, err)
 	}
-	if _, err := BuildW2TasksGetNextHostStatusRequest("it", 0); err == nil {
+	if _, err := BuildTasksGetNextHostStatusRequest("it", 0); err == nil {
 		t.Fatal("expected error for zero count")
 	}
-	if p, err := BuildW2TasksGetNextHostStatusRequest("it", 5); err != nil || p["nCount"] != 5 {
+	if p, err := BuildTasksGetNextHostStatusRequest("it", 5); err != nil || p["nCount"] != 5 {
 		t.Fatalf("GetNextHostStatus = %#v err=%v", p, err)
 	}
-	if _, err := BuildW2TasksGetHostStatusRecordsCountRequest(""); err == nil {
+	if _, err := BuildTasksGetHostStatusRecordsCountRequest(""); err == nil {
 		t.Fatal("expected error")
 	}
-	if _, err := BuildW2TasksGetHostStatusRecordRangeRequest("it", 5, 2); err == nil {
+	if _, err := BuildTasksGetHostStatusRecordRangeRequest("it", 5, 2); err == nil {
 		t.Fatal("expected error for inverted range")
 	}
-	if p, err := BuildW2TasksGetHostStatusRecordRangeRequest("it", 0, 10); err != nil || p["nEnd"] != 10 {
+	if p, err := BuildTasksGetHostStatusRecordRangeRequest("it", 0, 10); err != nil || p["nEnd"] != 10 {
 		t.Fatalf("GetHostStatusRecordRange = %#v err=%v", p, err)
 	}
-	if _, err := BuildW2TasksReleaseHostStatusIteratorRequest(""); err == nil {
+	if _, err := BuildTasksReleaseHostStatusIteratorRequest(""); err == nil {
 		t.Fatal("expected error")
 	}
 
 	// GetAllOfHost + tasks iterator.
-	if _, err := BuildW2TasksGetAllOfHostRequest("dom", ""); err == nil {
+	if _, err := BuildTasksGetAllOfHostRequest("dom", ""); err == nil {
 		t.Fatal("expected error")
 	}
-	if p, err := BuildW2TasksGetAllOfHostRequest("dom", "host-1"); err != nil || p["strDomainName"] != "dom" {
+	if p, err := BuildTasksGetAllOfHostRequest("dom", "host-1"); err != nil || p["strDomainName"] != "dom" {
 		t.Fatalf("GetAllOfHost = %#v err=%v", p, err)
 	}
-	tp := BuildW2TasksResetIteratorRequest(W2TasksIteratorFilter{GroupID: 0, IncludeSupergroups: true})
+	tp := BuildTasksResetIteratorRequest(TasksIteratorFilter{GroupID: 0, IncludeSupergroups: true})
 	if tp["bIncludeSupergroups"] != true || tp["nGroupId"] != 0 {
 		t.Fatalf("ResetIterator = %#v", tp)
 	}
-	if _, err := BuildW2TasksGetNextRequest(""); err == nil {
+	if _, err := BuildTasksGetNextRequest(""); err == nil {
 		t.Fatal("expected error")
 	}
-	if _, err := BuildW2TasksReleaseIteratorRequest(""); err == nil {
+	if _, err := BuildTasksReleaseIteratorRequest(""); err == nil {
 		t.Fatal("expected error")
 	}
 
 	// ProtectPassword + UpdateCredPasswords + CancelUpdateCredPasswords.
-	if _, err := BuildW2TasksProtectPasswordRequest(W2ProtectPasswordRequest{}); err == nil {
+	if _, err := BuildTasksProtectPasswordRequest(ProtectPasswordRequest{}); err == nil {
 		t.Fatal("expected error")
 	}
-	if p, err := BuildW2TasksProtectPasswordRequest(W2ProtectPasswordRequest{Password: "s3cr3t"}); err != nil || p["strPassword"] != "s3cr3t" {
+	if p, err := BuildTasksProtectPasswordRequest(ProtectPasswordRequest{Password: "s3cr3t"}); err != nil || p["strPassword"] != "s3cr3t" {
 		t.Fatalf("ProtectPassword = %#v err=%v", p, err)
 	}
-	if _, err := BuildW2TasksUpdateCredPasswordsRequest(W2UpdateCredPasswordsRequest{User: "u"}); err == nil {
+	if _, err := BuildTasksUpdateCredPasswordsRequest(UpdateCredPasswordsRequest{User: "u"}); err == nil {
 		t.Fatal("expected error for empty password")
 	}
-	if _, err := BuildW2TasksUpdateCredPasswordsRequest(W2UpdateCredPasswordsRequest{
-		User: "u", NewPassword: "p", Actions: []W2CredUpdateAction{{TaskID: "100", Action: 9}},
+	if _, err := BuildTasksUpdateCredPasswordsRequest(UpdateCredPasswordsRequest{
+		User: "u", NewPassword: "p", Actions: []CredUpdateAction{{TaskID: "100", Action: 9}},
 	}); err == nil {
 		t.Fatal("expected error for invalid PRTS_TASK_ACTION")
 	}
-	up, err := BuildW2TasksUpdateCredPasswordsRequest(W2UpdateCredPasswordsRequest{
+	up, err := BuildTasksUpdateCredPasswordsRequest(UpdateCredPasswordsRequest{
 		User: "svc", NewPassword: "new", OldPassword: "old",
-		Actions: []W2CredUpdateAction{{TaskID: "101", Action: 1}},
+		Actions: []CredUpdateAction{{TaskID: "101", Action: 1}},
 	})
 	if err != nil || up["wstrUser"] != "svc" || up["pActions"] == nil {
 		t.Fatalf("UpdateCredPasswords = %#v err=%v", up, err)
 	}
-	if _, err := BuildW2TasksCancelUpdateCredPasswordsRequest(""); err == nil {
+	if _, err := BuildTasksCancelUpdateCredPasswordsRequest(""); err == nil {
 		t.Fatal("expected error")
 	}
-	if p, err := BuildW2TasksCancelUpdateCredPasswordsRequest("req-1"); err != nil || p["wstrRequestId"] != "req-1" {
+	if p, err := BuildTasksCancelUpdateCredPasswordsRequest("req-1"); err != nil || p["wstrRequestId"] != "req-1" {
 		t.Fatalf("CancelUpdateCredPasswords = %#v err=%v", p, err)
 	}
 }
@@ -433,9 +433,9 @@ func TestW2SecretRedaction(t *testing.T) {
 		name string
 		val  any
 	}{
-		{"ProtectPasswordRequest", W2ProtectPasswordRequest{Password: sentinel}},
-		{"ProtectedPassword", W2ProtectedPassword{Blob: []byte(sentinel)}},
-		{"UpdateCredPasswordsRequest", W2UpdateCredPasswordsRequest{User: "admin", NewPassword: sentinel, OldPassword: sentinel}},
+		{"ProtectPasswordRequest", ProtectPasswordRequest{Password: sentinel}},
+		{"ProtectedPassword", ProtectedPassword{Blob: []byte(sentinel)}},
+		{"UpdateCredPasswordsRequest", UpdateCredPasswordsRequest{User: "admin", NewPassword: sentinel, OldPassword: sentinel}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if strings.Contains(fmt.Sprint(tc.val), sentinel) {
@@ -462,9 +462,9 @@ func TestW2ResponseDecoders(t *testing.T) {
 		if err != nil {
 			t.Fatalf("DecodeEnvelope: %v", err)
 		}
-		got, err := DecodeW2TaskSummaryEnvelope(env)
+		got, err := DecodeTaskSummaryEnvelope(env)
 		if err != nil {
-			t.Fatalf("DecodeW2TaskSummaryEnvelope: %v", err)
+			t.Fatalf("DecodeTaskSummaryEnvelope: %v", err)
 		}
 		if got.ID != "100" || got.Name != "DoUpdate" || got.ProductName != "1093" || got.CreationDate == nil {
 			t.Fatalf("unexpected summary: %+v", got)
@@ -477,9 +477,9 @@ func TestW2ResponseDecoders(t *testing.T) {
 		if err != nil {
 			t.Fatalf("DecodeEnvelope: %v", err)
 		}
-		got, err := DecodeW2TaskStatisticsEnvelope(env)
+		got, err := DecodeTaskStatisticsEnvelope(env)
 		if err != nil {
-			t.Fatalf("DecodeW2TaskStatisticsEnvelope: %v", err)
+			t.Fatalf("DecodeTaskStatisticsEnvelope: %v", err)
 		}
 		if got.Succeeded != 1 || got.CompletedPercent != 100 || got.VirtualProgress == nil || !*got.VirtualProgress || got.ErrorReasons["5"] != 2 {
 			t.Fatalf("unexpected stats: %+v", got)
@@ -492,7 +492,7 @@ func TestW2ResponseDecoders(t *testing.T) {
 		if err != nil {
 			t.Fatalf("DecodeEnvelope: %v", err)
 		}
-		got, err := DecodeW2TaskStartEventEnvelope(env)
+		got, err := DecodeTaskStartEventEnvelope(env)
 		if err != nil || got.EventType != "PRTS_EVENT_NONE" {
 			t.Fatalf("unexpected start event: %+v err=%v", got, err)
 		}
@@ -500,113 +500,113 @@ func TestW2ResponseDecoders(t *testing.T) {
 
 	t.Run("Scalar and slice decoders", func(t *testing.T) {
 		env, _ := DecodeEnvelope([]byte(`{"PxgRetVal":-1}`))
-		if n, err := DecodeW2Int64RetValEnvelope(env); err != nil || n != -1 {
+		if n, err := DecodeInt64RetValEnvelope(env); err != nil || n != -1 {
 			t.Fatalf("int64 got %d err=%v", n, err)
 		}
 		env, _ = DecodeEnvelope([]byte(`{"PxgRetVal":"abc"}`))
-		if s, err := DecodeW2NonEmptyStringRetValEnvelope(env); err != nil || s != "abc" {
+		if s, err := DecodeNonEmptyStringRetValEnvelope(env); err != nil || s != "abc" {
 			t.Fatalf("string got %q err=%v", s, err)
 		}
 		env, _ = DecodeEnvelope([]byte(`{"PxgRetVal":""}`))
-		if _, err := DecodeW2NonEmptyStringRetValEnvelope(env); err == nil {
+		if _, err := DecodeNonEmptyStringRetValEnvelope(env); err == nil {
 			t.Fatal("expected error for empty required string")
 		}
-		if s, err := DecodeW2StringRetValEnvelope(env); err != nil || s != "" {
+		if s, err := DecodeStringRetValEnvelope(env); err != nil || s != "" {
 			t.Fatalf("empty string allowed for CommitImportedTask cancel: %q err=%v", s, err)
 		}
 		env, _ = DecodeEnvelope([]byte(`{"PxgRetVal":["100","102"]}`))
-		if arr, err := DecodeW2StringSliceRetValEnvelope(env); err != nil || len(arr) != 2 {
+		if arr, err := DecodeStringSliceRetValEnvelope(env); err != nil || len(arr) != 2 {
 			t.Fatalf("slice got %#v err=%v", arr, err)
 		}
 		env, _ = DecodeEnvelope([]byte(`{"PxgRetVal":{"k":"v"}}`))
-		if m, err := DecodeW2ParamsRetValEnvelope(env); err != nil || len(m) != 1 {
+		if m, err := DecodeParamsRetValEnvelope(env); err != nil || len(m) != 1 {
 			t.Fatalf("params got %#v err=%v", m, err)
 		}
 		encoded := base64.StdEncoding.EncodeToString([]byte("task-xml"))
 		env, _ = DecodeEnvelope([]byte(`{"PxgRetVal":"` + encoded + `"}`))
-		if b, err := DecodeW2ExportTaskEnvelope(env); err != nil || string(b) != "task-xml" {
+		if b, err := DecodeExportTaskEnvelope(env); err != nil || string(b) != "task-xml" {
 			t.Fatalf("export got %q err=%v", b, err)
 		}
-		if p, err := DecodeW2ProtectedPasswordEnvelope(env); err != nil || string(p.Blob) != "task-xml" {
+		if p, err := DecodeProtectedPasswordEnvelope(env); err != nil || string(p.Blob) != "task-xml" {
 			t.Fatalf("protected password got err=%v", err)
 		}
 		env, _ = DecodeEnvelope([]byte(`{"PxgRetVal":"not-base64!!!"}`))
-		if _, err := DecodeW2ExportTaskEnvelope(env); err == nil {
+		if _, err := DecodeExportTaskEnvelope(env); err == nil {
 			t.Fatal("expected base64 decode error")
 		}
 	})
 
 	t.Run("Raw iterator decoders", func(t *testing.T) {
-		if id, err := DecodeW2TasksIteratorRaw([]byte(`{"strTaskIteratorId":"D471"}`)); err != nil || id != "D471" {
+		if id, err := DecodeTasksIteratorRaw([]byte(`{"strTaskIteratorId":"D471"}`)); err != nil || id != "D471" {
 			t.Fatalf("tasks iter got %q err=%v", id, err)
 		}
-		if _, err := DecodeW2TasksIteratorRaw([]byte(`{"strTaskIteratorId":"D471","extra":1}`)); err == nil {
+		if _, err := DecodeTasksIteratorRaw([]byte(`{"strTaskIteratorId":"D471","extra":1}`)); err == nil {
 			t.Fatal("expected error for extra field")
 		}
-		if id, err := DecodeW2HostStatusIteratorRaw([]byte(`{"strHostIteratorId":"H123"}`)); err != nil || id != "H123" {
+		if id, err := DecodeHostStatusIteratorRaw([]byte(`{"strHostIteratorId":"H123"}`)); err != nil || id != "H123" {
 			t.Fatalf("host status iter got %q err=%v", id, err)
 		}
-		if id, err := DecodeW2TaskHistoryIteratorRaw([]byte(`{"strIteratorId":"E999"}`)); err != nil || id != "E999" {
+		if id, err := DecodeTaskHistoryIteratorRaw([]byte(`{"strIteratorId":"E999"}`)); err != nil || id != "E999" {
 			t.Fatalf("history iter got %q err=%v", id, err)
 		}
 	})
 
 	t.Run("GetNextTask raw", func(t *testing.T) {
-		m, ok, err := DecodeW2NextTaskRaw([]byte(`{"pTaskData":{"TASK_UNIQUE_ID":"100"}}`))
+		m, ok, err := DecodeNextTaskRaw([]byte(`{"pTaskData":{"TASK_UNIQUE_ID":"100"}}`))
 		if err != nil || !ok || string(m["TASK_UNIQUE_ID"]) != `"100"` {
 			t.Fatalf("got %#v ok=%v err=%v", m, ok, err)
 		}
-		m, ok, err = DecodeW2NextTaskRaw([]byte(`{"pTaskData":null}`))
+		m, ok, err = DecodeNextTaskRaw([]byte(`{"pTaskData":null}`))
 		if err != nil || ok || m != nil {
 			t.Fatalf("end got %#v ok=%v err=%v", m, ok, err)
 		}
-		if _, _, err := DecodeW2NextTaskRaw([]byte(`{"unexpected":1}`)); err == nil {
+		if _, _, err := DecodeNextTaskRaw([]byte(`{"unexpected":1}`)); err == nil {
 			t.Fatal("expected error for unknown member")
 		}
 	})
 
 	t.Run("GetNextHostStatus and GetHostStatusRecordRange raw", func(t *testing.T) {
-		b, err := DecodeW2NextHostStatusRaw([]byte(`{"nActual":0,"pHostStatus":{"statuses":[]},"PxgRetVal":false}`))
+		b, err := DecodeNextHostStatusRaw([]byte(`{"nActual":0,"pHostStatus":{"statuses":[]},"PxgRetVal":false}`))
 		if err != nil || b.HasMore || b.Actual != 0 || len(b.Statuses) != 0 {
 			t.Fatalf("empty next host status: %+v err=%v", b, err)
 		}
-		b, err = DecodeW2NextHostStatusRaw([]byte(`{"nActual":1,"pHostStatus":{"statuses":[{"type":"params","value":{"KLHST_WKS_HOSTNAME":"h1"}}]},"PxgRetVal":true}`))
+		b, err = DecodeNextHostStatusRaw([]byte(`{"nActual":1,"pHostStatus":{"statuses":[{"type":"params","value":{"KLHST_WKS_HOSTNAME":"h1"}}]},"PxgRetVal":true}`))
 		if err != nil || !b.HasMore || b.Actual != 1 || len(b.Statuses) != 1 || string(b.Statuses[0]["KLHST_WKS_HOSTNAME"]) != `"h1"` {
 			t.Fatalf("populated next host status: %+v err=%v", b, err)
 		}
-		r, err := DecodeW2HostStatusRecordRangeRaw([]byte(`{"pParHostStatus":null,"PxgRetVal":0}`))
+		r, err := DecodeHostStatusRecordRangeRaw([]byte(`{"pParHostStatus":null,"PxgRetVal":0}`))
 		if err != nil || r.Total != 0 || len(r.Statuses) != 0 {
 			t.Fatalf("null range: %+v err=%v", r, err)
 		}
-		r, err = DecodeW2HostStatusRecordRangeRaw([]byte(`{"pParHostStatus":{"statuses":[{"KLHST_WKS_HOSTNAME":"h2"}]},"PxgRetVal":1}`))
+		r, err = DecodeHostStatusRecordRangeRaw([]byte(`{"pParHostStatus":{"statuses":[{"KLHST_WKS_HOSTNAME":"h2"}]},"PxgRetVal":1}`))
 		if err != nil || r.Total != 1 || len(r.Statuses) != 1 || string(r.Statuses[0]["KLHST_WKS_HOSTNAME"]) != `"h2"` {
 			t.Fatalf("populated range: %+v err=%v", r, err)
 		}
-		if _, err := DecodeW2NextHostStatusRaw([]byte(`{"nActual":-1,"pHostStatus":{"statuses":[]},"PxgRetVal":false}`)); err == nil {
+		if _, err := DecodeNextHostStatusRaw([]byte(`{"nActual":-1,"pHostStatus":{"statuses":[]},"PxgRetVal":false}`)); err == nil {
 			t.Fatal("expected error for negative nActual")
 		}
 	})
 
 	t.Run("ImportTask raw", func(t *testing.T) {
-		got, err := DecodeW2ImportTaskRaw([]byte(`{"PxgRetVal":"imp-1","pCommitInfo":{"TASK_NAME":"DoUpdate"}}`))
+		got, err := DecodeImportTaskRaw([]byte(`{"PxgRetVal":"imp-1","pCommitInfo":{"TASK_NAME":"DoUpdate"}}`))
 		if err != nil || got.ImportID != "imp-1" || string(got.CommitInfo["TASK_NAME"]) != `"DoUpdate"` {
 			t.Fatalf("import got %+v err=%v", got, err)
 		}
-		if _, err := DecodeW2ImportTaskRaw([]byte(`{"PxgRetVal":"","pCommitInfo":{}}`)); err == nil {
+		if _, err := DecodeImportTaskRaw([]byte(`{"PxgRetVal":"","pCommitInfo":{}}`)); err == nil {
 			t.Fatal("expected error for empty import ID")
 		}
-		if _, err := DecodeW2ImportTaskRaw([]byte(`{"PxgRetVal":"imp-1"}`)); err == nil {
+		if _, err := DecodeImportTaskRaw([]byte(`{"PxgRetVal":"imp-1"}`)); err == nil {
 			t.Fatal("expected error for missing pCommitInfo")
 		}
 	})
 
 	t.Run("CredUpdate CheckActionState pStateData", func(t *testing.T) {
 		raw := jsontext.Value(`{"PRTS_TASK_RESULTS":[{"type":"params","value":{"TASK_UNIQUE_ID":"101","DisplayName":"TestTask","PRTS_TASK_GROUPNAME":"Managed devices","PRTS_TASK_RESULT":1,"PRTS_TASK_VSERVERNAME":""}}]}`)
-		res, err := DecodeW2CredUpdateStateData(raw)
+		res, err := DecodeCredUpdateStateData(raw)
 		if err != nil || len(res) != 1 || res[0].TaskID != "101" || res[0].Result != 1 || res[0].DisplayName != "TestTask" {
 			t.Fatalf("cred update state got %+v err=%v", res, err)
 		}
-		empty, err := DecodeW2CredUpdateStateData(jsontext.Value(`{}`))
+		empty, err := DecodeCredUpdateStateData(jsontext.Value(`{}`))
 		if err != nil || len(empty) != 0 {
 			t.Fatalf("empty cred update state got %+v err=%v", empty, err)
 		}

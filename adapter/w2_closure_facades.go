@@ -34,15 +34,15 @@ func (t *Tasks) RestoreFromRevision(ctx context.Context, objID int64, revision i
 	})
 }
 
-func (t *Tasks) Import(ctx context.Context, blob []byte, extraData map[string]any) (kscapi.W2TaskImportResult, error) {
-	var out kscapi.W2TaskImportResult
+func (t *Tasks) Import(ctx context.Context, blob []byte, extraData map[string]any) (kscapi.TaskImportResult, error) {
+	var out kscapi.TaskImportResult
 	err := t.client.runExtOp(ctx, OpImportTask, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = t.client.native.ImportTask(ctx, b, blob, extraData)
 		return rerr
 	})
 	if err != nil {
-		return kscapi.W2TaskImportResult{}, upstreamError("could not import task", err)
+		return kscapi.TaskImportResult{}, upstreamError("could not import task", err)
 	}
 	return out, nil
 }
@@ -104,33 +104,33 @@ func (t *Tasks) SetHostTaskStartEvent(ctx context.Context, serverObjID, taskID s
 	})
 }
 
-func (t *Tasks) GetHostTaskStartEvent(ctx context.Context, serverObjID, taskID string) (kscapi.W2TaskStartEvent, error) {
-	var out kscapi.W2TaskStartEvent
+func (t *Tasks) GetHostTaskStartEvent(ctx context.Context, serverObjID, taskID string) (kscapi.TaskStartEvent, error) {
+	var out kscapi.TaskStartEvent
 	err := t.client.runExtOp(ctx, OpGetHostTaskStartEvent, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = t.client.native.GetHostTaskStartEvent(ctx, b, serverObjID, taskID)
 		return rerr
 	})
 	if err != nil {
-		return kscapi.W2TaskStartEvent{}, upstreamError("could not read host task start event", err)
+		return kscapi.TaskStartEvent{}, upstreamError("could not read host task start event", err)
 	}
 	return out, nil
 }
 
-func (t *Tasks) Stats2(ctx context.Context, taskID string) (kscapi.W2TaskStatistics, error) {
-	var out kscapi.W2TaskStatistics
+func (t *Tasks) Stats2(ctx context.Context, taskID string) (kscapi.TaskStatistics, error) {
+	var out kscapi.TaskStatistics
 	err := t.client.runExtOp(ctx, OpGetTaskStats2, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = t.client.native.GetTaskStatistics2(ctx, b, taskID)
 		return rerr
 	})
 	if err != nil {
-		return kscapi.W2TaskStatistics{}, upstreamError("could not get task statistics", err)
+		return kscapi.TaskStatistics{}, upstreamError("could not get task statistics", err)
 	}
 	return out, nil
 }
 
-func (t *Tasks) HistoryIterator(ctx context.Context, req kscapi.W2TaskHistoryRequest) (string, error) {
+func (t *Tasks) HistoryIterator(ctx context.Context, req kscapi.TaskHistoryRequest) (string, error) {
 	var out string
 	err := t.client.runExtOp(ctx, OpGetTaskHistory, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
@@ -190,15 +190,15 @@ func (t *Tasks) SetStartEvent(ctx context.Context, taskID string, data map[strin
 	})
 }
 
-func (t *Tasks) GetStartEvent(ctx context.Context, taskID string) (kscapi.W2TaskStartEvent, error) {
-	var out kscapi.W2TaskStartEvent
+func (t *Tasks) GetStartEvent(ctx context.Context, taskID string) (kscapi.TaskStartEvent, error) {
+	var out kscapi.TaskStartEvent
 	err := t.client.runExtOp(ctx, OpGetTaskStartEvent, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = t.client.native.GetTaskStartEvent(ctx, b, taskID)
 		return rerr
 	})
 	if err != nil {
-		return kscapi.W2TaskStartEvent{}, upstreamError("could not read task start event", err)
+		return kscapi.TaskStartEvent{}, upstreamError("could not read task start event", err)
 	}
 	return out, nil
 }
@@ -236,7 +236,7 @@ func (t *Tasks) ResolveID(ctx context.Context, prtsTaskID string) (string, error
 	return out, nil
 }
 
-func (t *Tasks) UpdateCredPasswords(ctx context.Context, req kscapi.W2UpdateCredPasswordsRequest) (string, error) {
+func (t *Tasks) UpdateCredPasswords(ctx context.Context, req kscapi.UpdateCredPasswordsRequest) (string, error) {
 	var out string
 	err := t.client.runExtOp(ctx, OpUpdateCredPasswords, ImpactExecute, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error

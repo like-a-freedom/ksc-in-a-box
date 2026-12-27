@@ -440,7 +440,7 @@ func (c *Client) GetConstantOutputForReportType(ctx context.Context, budget *Bud
 	var out map[string]jsontext.Value
 	err = c.CallEnvelope(ctx, budget, MethodReportGetConstantOutput, req, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW2ParamsRetValEnvelope(env)
+		out, derr = DecodeParamsRetValEnvelope(env)
 		return derr
 	})
 	return out, err
@@ -528,7 +528,7 @@ func (c *Client) GetReportFilterSettings(ctx context.Context, budget *Budget, re
 	var out map[string]jsontext.Value
 	err = c.CallEnvelope(ctx, budget, MethodReportGetFilterSettings, req, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW2ParamsRetValEnvelope(env)
+		out, derr = DecodeParamsRetValEnvelope(env)
 		return derr
 	})
 	return out, err

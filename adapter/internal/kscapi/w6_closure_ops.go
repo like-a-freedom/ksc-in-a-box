@@ -285,7 +285,7 @@ func (c *Client) LoadPerUserData(ctx context.Context, budget *Budget) (map[strin
 	var out map[string]jsontext.Value
 	err := c.CallEnvelope(ctx, budget, W6MethodSecPolicyLoadPerUserData, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW2ParamsRetValEnvelope(env)
+		out, derr = DecodeParamsRetValEnvelope(env)
 		return derr
 	})
 	return out, err
@@ -307,7 +307,7 @@ func (c *Client) LoadPerUserData2(ctx context.Context, budget *Budget, userID in
 	var out map[string]jsontext.Value
 	err = c.CallEnvelope(ctx, budget, W6MethodSecPolicyLoadPerUserData2, req, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW2ParamsRetValEnvelope(env)
+		out, derr = DecodeParamsRetValEnvelope(env)
 		return derr
 	})
 	return out, err
@@ -493,7 +493,7 @@ func (c *Client) GetGroupSyncInfo(ctx context.Context, budget *Budget, syncID in
 	var out map[string]jsontext.Value
 	err = c.CallEnvelope(ctx, budget, W6MethodGroupSyncGetInfo, req, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW2ParamsRetValEnvelope(env)
+		out, derr = DecodeParamsRetValEnvelope(env)
 		return derr
 	})
 	return out, err
@@ -506,7 +506,7 @@ func (c *Client) GetGroupSyncHostsInfo(ctx context.Context, budget *Budget, sync
 	}
 	var out W6AccessorHandle
 	err = c.CallEnvelope(ctx, budget, W6MethodGroupSyncGetHostsInfo, req, func(env Envelope) error {
-		acc, derr := DecodeW2StringRetValEnvelope(env)
+		acc, derr := DecodeStringRetValEnvelope(env)
 		if derr != nil {
 			return derr
 		}
@@ -626,7 +626,7 @@ func (c *Client) GetVServerPermissions(ctx context.Context, budget *Budget, vser
 	var out map[string]jsontext.Value
 	err = c.CallEnvelope(ctx, budget, W6MethodVServersGetPermissions, req, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW2ParamsRetValEnvelope(env)
+		out, derr = DecodeParamsRetValEnvelope(env)
 		return derr
 	})
 	return out, err

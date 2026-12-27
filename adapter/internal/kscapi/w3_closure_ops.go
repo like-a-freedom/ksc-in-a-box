@@ -215,7 +215,7 @@ func (c *Client) GetEffectivePolicyContents(ctx context.Context, budget *Budget,
 	var out map[string]jsontext.Value
 	err = c.CallEnvelope(ctx, budget, MethodProfileGetEffectiveContents, req, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW2ParamsRetValEnvelope(env)
+		out, derr = DecodeParamsRetValEnvelope(env)
 		return derr
 	})
 	return out, err

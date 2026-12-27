@@ -95,7 +95,7 @@ func TestW2ClosureOpsDispatch(t *testing.T) {
 	if _, err := client.GetTaskStatistics2(ctx, budget, "t1"); err != nil {
 		t.Fatalf("GetTaskStatistics2: %v", err)
 	}
-	if _, err := client.GetTaskHistoryIterator(ctx, budget, W2TaskHistoryRequest{TaskID: "t1"}); err != nil {
+	if _, err := client.GetTaskHistoryIterator(ctx, budget, TaskHistoryRequest{TaskID: "t1"}); err != nil {
 		t.Fatalf("GetTaskHistoryIterator: %v", err)
 	}
 	if _, err := client.GetTaskData(ctx, budget, "t1"); err != nil {
@@ -120,7 +120,7 @@ func TestW2ClosureOpsDispatch(t *testing.T) {
 	if err != nil || len(all) != 2 {
 		t.Fatalf("GetAllTasksOfHost = %v, %v", all, err)
 	}
-	if _, err := client.UpdateCredPasswords(ctx, budget, W2UpdateCredPasswordsRequest{User: "u", NewPassword: "n"}); err != nil {
+	if _, err := client.UpdateCredPasswords(ctx, budget, UpdateCredPasswordsRequest{User: "u", NewPassword: "n"}); err != nil {
 		t.Fatalf("UpdateCredPasswords: %v", err)
 	}
 	if err := client.CancelUpdateCredPasswords(ctx, budget, "cred-req-1"); err != nil {

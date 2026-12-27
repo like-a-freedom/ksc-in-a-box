@@ -23,28 +23,28 @@ func (c *Client) Reports() *Reports     { return &Reports{client: c} }
 
 // --- W2 Tasks ---
 
-func (t *Tasks) Get(ctx context.Context, taskID string) (kscapi.W2TaskSummary, error) {
-	var out kscapi.W2TaskSummary
+func (t *Tasks) Get(ctx context.Context, taskID string) (kscapi.TaskSummary, error) {
+	var out kscapi.TaskSummary
 	err := t.client.runExtOp(ctx, OpGetTask, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = t.client.native.GetTask(ctx, b, taskID)
 		return rerr
 	})
 	if err != nil {
-		return kscapi.W2TaskSummary{}, upstreamError("could not get task", err)
+		return kscapi.TaskSummary{}, upstreamError("could not get task", err)
 	}
 	return out, nil
 }
 
-func (t *Tasks) Stats(ctx context.Context, taskID string) (kscapi.W2TaskStatistics, error) {
-	var out kscapi.W2TaskStatistics
+func (t *Tasks) Stats(ctx context.Context, taskID string) (kscapi.TaskStatistics, error) {
+	var out kscapi.TaskStatistics
 	err := t.client.runExtOp(ctx, OpGetTaskStats, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = t.client.native.GetTaskStatistics(ctx, b, taskID)
 		return rerr
 	})
 	if err != nil {
-		return kscapi.W2TaskStatistics{}, upstreamError("could not get task statistics", err)
+		return kscapi.TaskStatistics{}, upstreamError("could not get task statistics", err)
 	}
 	return out, nil
 }

@@ -88,7 +88,10 @@ func TestLiveW4ClosureHTTP(t *testing.T) {
 		return w
 	}
 
-	for _, tc := range []struct{ method, path string; body any }{
+	for _, tc := range []struct {
+		method, path string
+		body         any
+	}{
 		{http.MethodGet, "/v1/reports/ids", nil},
 		{http.MethodGet, "/v1/queries/ids?type=0", nil},
 		{http.MethodGet, "/v1/incidents?filter=", nil},

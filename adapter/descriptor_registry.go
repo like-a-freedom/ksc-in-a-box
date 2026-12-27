@@ -16,8 +16,8 @@ func registerDescriptors(fn func() []OperationDescriptor) {
 func init() {
 	registerDescriptors(W1ExtDescriptors)
 	registerDescriptors(W1ClosureDescriptors)
-	registerDescriptors(W2To4Descriptors)
-	registerDescriptors(W2ClosureDescriptors)
+	registerDescriptors(To4Descriptors)
+	registerDescriptors(ClosureDescriptors)
 	registerDescriptors(W3ClosureDescriptors)
 	registerDescriptors(W4ClosureDescriptors)
 	registerDescriptors(W5ClosureDescriptors)

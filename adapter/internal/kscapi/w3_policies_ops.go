@@ -100,7 +100,7 @@ func (c *Client) ListPolicyProfiles(ctx context.Context, budget *Budget, policyI
 	var out []string
 	err = c.CallEnvelope(ctx, budget, MethodProfileEnum, req, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW2StringSliceRetValEnvelope(env)
+		out, derr = DecodeStringSliceRetValEnvelope(env)
 		return derr
 	})
 	return out, err
@@ -136,7 +136,7 @@ func (c *Client) GetPolicyProfilePriorities(ctx context.Context, budget *Budget,
 	var out []string
 	err = c.CallEnvelope(ctx, budget, MethodProfileGetPriorities, req, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW2StringSliceRetValEnvelope(env)
+		out, derr = DecodeStringSliceRetValEnvelope(env)
 		return derr
 	})
 	return out, err
