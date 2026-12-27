@@ -68,12 +68,12 @@ func TestW7HTTPRoutesReadOnlyPolicyAndMAC(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	policy, err := adapter.NewCapabilityPolicy(adapter.CapabilityPolicyConfig{TargetGeneration: "gen-w7"})
+	policy, err := adapter.NewCapabilityPolicy(adapter.CapabilityPolicyConfig{TargetGeneration: "gen-server"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	client, err := adapter.NewClient(adapter.Config{
-		Endpoint: peer.Endpoint(), TargetGeneration: "gen-w7", ReferenceKey: key,
+		Endpoint: peer.Endpoint(), TargetGeneration: "gen-server", ReferenceKey: key,
 		RootCAs: peer.CertPool(), Authorize: policy.Authorize,
 		Credentials: func(context.Context) (adapter.Credentials, error) { return adapter.PasswordCredentials("u", "p"), nil },
 	})
@@ -82,13 +82,13 @@ func TestW7HTTPRoutesReadOnlyPolicyAndMAC(t *testing.T) {
 	}
 	defer func() { _ = client.Close(context.Background()) }()
 
-	h, err := NewHandler(HandlerConfig{Client: client, BearerToken: "tok-w7-123456", MaxInFlight: 2, MaxQueue: 2, Policy: policy})
+	h, err := NewHandler(HandlerConfig{Client: client, BearerToken: "tok-server-123456", MaxInFlight: 2, MaxQueue: 2, Policy: policy})
 	if err != nil {
 		t.Fatal(err)
 	}
 	do := func(method, path string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest(method, path, nil)
-		r.Header.Set("Authorization", "Bearer tok-w7-123456")
+		r.Header.Set("Authorization", "Bearer tok-server-123456")
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)
 		return w

@@ -5,7 +5,7 @@ import (
 	"net/http"
 )
 
-func w7ClosureRoutes() []route {
+func serverClosureRoutes() []route {
 	return []route{
 		{method: http.MethodGet, path: "/v1/server/sso/adfs/get_settings", operationID: "getSettings", serve: (*Handler).serveW7W7AdfsSsoGetSettingsGeneric},
 		{method: http.MethodGet, path: "/v1/server/sso/adfs/get_jwks", operationID: "getJwks", serve: (*Handler).serveW7W7AdfsSsoGetJwksGeneric},
@@ -186,7 +186,7 @@ func (h *Handler) serveW7W7AdfsSsoGetSettingsGeneric(w *responseWriter, r *http.
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7AdfsSsoGetSettingsGeneric(ctx, body)
+		return h.client.Server().AdfsSsoGetSettingsGeneric(ctx, body)
 	})
 }
 
@@ -198,7 +198,7 @@ func (h *Handler) serveW7W7AdfsSsoGetJwksGeneric(w *responseWriter, r *http.Requ
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7AdfsSsoGetJwksGeneric(ctx, body)
+		return h.client.Server().AdfsSsoGetJwksGeneric(ctx, body)
 	})
 }
 
@@ -212,7 +212,7 @@ func (h *Handler) serveW7W7AdfsSsoSetSettingsGeneric(w *responseWriter, r *http.
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setAdfsSettings", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7AdfsSsoSetSettingsGeneric(ctx, body); err != nil {
+		if err := h.client.Server().AdfsSsoSetSettingsGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -229,7 +229,7 @@ func (h *Handler) serveW7W7AdfsSsoSetAdfsEnabledGeneric(w *responseWriter, r *ht
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setAdfsEnabled", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7AdfsSsoSetAdfsEnabledGeneric(ctx, body); err != nil {
+		if err := h.client.Server().AdfsSsoSetAdfsEnabledGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -244,7 +244,7 @@ func (h *Handler) serveW7W7AdfsSsoGetAdfsEnabledGeneric(w *responseWriter, r *ht
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7AdfsSsoGetAdfsEnabledGeneric(ctx, body)
+		return h.client.Server().AdfsSsoGetAdfsEnabledGeneric(ctx, body)
 	})
 }
 
@@ -256,7 +256,7 @@ func (h *Handler) serveW7W7AdfsSsoCreateNonceAndStateForUserSessionGeneric(w *re
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7AdfsSsoCreateNonceAndStateForUserSessionGeneric(ctx, body)
+		return h.client.Server().AdfsSsoCreateNonceAndStateForUserSessionGeneric(ctx, body)
 	})
 }
 
@@ -268,7 +268,7 @@ func (h *Handler) serveW7W7AdmServerSettingsChangeSharedFolderGeneric(w *respons
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7AdmServerSettingsChangeSharedFolderGeneric(ctx, body)
+		return h.client.Server().AdmServerSettingsChangeSharedFolderGeneric(ctx, body)
 	})
 }
 
@@ -280,7 +280,7 @@ func (h *Handler) serveW7W7CertPoolCtrlGetCertificateInfoGeneric(w *responseWrit
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7CertPoolCtrlGetCertificateInfoGeneric(ctx, body)
+		return h.client.Mobile().CertPoolCtrlGetCertificateInfoGeneric(ctx, body)
 	})
 }
 
@@ -294,7 +294,7 @@ func (h *Handler) serveW7W7CertPoolCtrlSetCertificateGeneric(w *responseWriter, 
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setCertificate", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Mobile().W7CertPoolCtrlSetCertificateGeneric(ctx, body); err != nil {
+		if err := h.client.Mobile().CertPoolCtrlSetCertificateGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -309,7 +309,7 @@ func (h *Handler) serveW7W7CertPoolCtrl2GetCertificateInfoDetailsGeneric(w *resp
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7CertPoolCtrl2GetCertificateInfoDetailsGeneric(ctx, body)
+		return h.client.Mobile().CertPoolCtrl2GetCertificateInfoDetailsGeneric(ctx, body)
 	})
 }
 
@@ -323,7 +323,7 @@ func (h *Handler) serveW7W7DatabaseInfoCheckBackupPathGeneric(w *responseWriter,
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "checkBackupPath", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7DatabaseInfoCheckBackupPathGeneric(ctx, body); err != nil {
+		if err := h.client.Server().DatabaseInfoCheckBackupPathGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -340,7 +340,7 @@ func (h *Handler) serveW7W7DatabaseInfoCheckBackupPath2Generic(w *responseWriter
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "checkBackupPath2", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7DatabaseInfoCheckBackupPath2Generic(ctx, body); err != nil {
+		if err := h.client.Server().DatabaseInfoCheckBackupPath2Generic(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -357,7 +357,7 @@ func (h *Handler) serveW7W7DatabaseInfoCheckBackupCloudPathGeneric(w *responseWr
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "checkBackupCloudPath", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7DatabaseInfoCheckBackupCloudPathGeneric(ctx, body); err != nil {
+		if err := h.client.Server().DatabaseInfoCheckBackupCloudPathGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -374,7 +374,7 @@ func (h *Handler) serveW7W7DatabaseInfoCheckBackupCloudPath2Generic(w *responseW
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "checkBackupCloudPath2", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7DatabaseInfoCheckBackupCloudPath2Generic(ctx, body); err != nil {
+		if err := h.client.Server().DatabaseInfoCheckBackupCloudPath2Generic(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -389,7 +389,7 @@ func (h *Handler) serveW7W7EntraIdSsoGetJwksGeneric(w *responseWriter, r *http.R
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7EntraIdSsoGetJwksGeneric(ctx, body)
+		return h.client.Server().EntraIdSsoGetJwksGeneric(ctx, body)
 	})
 }
 
@@ -403,7 +403,7 @@ func (h *Handler) serveW7W7EntraIdSsoSetSettingsGeneric(w *responseWriter, r *ht
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setEntraIdSettings", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7EntraIdSsoSetSettingsGeneric(ctx, body); err != nil {
+		if err := h.client.Server().EntraIdSsoSetSettingsGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -420,7 +420,7 @@ func (h *Handler) serveW7W7EntraIdSsoSetEntraIdEnabledGeneric(w *responseWriter,
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setEntraIdEnabled", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7EntraIdSsoSetEntraIdEnabledGeneric(ctx, body); err != nil {
+		if err := h.client.Server().EntraIdSsoSetEntraIdEnabledGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -435,7 +435,7 @@ func (h *Handler) serveW7W7EntraIdSsoCreateNonceAndStateForUserSessionGeneric(w 
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7EntraIdSsoCreateNonceAndStateForUserSessionGeneric(ctx, body)
+		return h.client.Server().EntraIdSsoCreateNonceAndStateForUserSessionGeneric(ctx, body)
 	})
 }
 
@@ -449,7 +449,7 @@ func (h *Handler) serveW7W7EntraIdSsoValidateSettingsGeneric(w *responseWriter, 
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "validateSettings", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7EntraIdSsoValidateSettingsGeneric(ctx, body); err != nil {
+		if err := h.client.Server().EntraIdSsoValidateSettingsGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -464,7 +464,7 @@ func (h *Handler) serveW7W7EntraIdSsoStartScanAsyncGeneric(w *responseWriter, r 
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7EntraIdSsoStartScanAsyncGeneric(ctx, body)
+		return h.client.Server().EntraIdSsoStartScanAsyncGeneric(ctx, body)
 	})
 }
 
@@ -478,7 +478,7 @@ func (h *Handler) serveW7W7EntraIdSsoSetScanningScheduleGeneric(w *responseWrite
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setScanningSchedule", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7EntraIdSsoSetScanningScheduleGeneric(ctx, body); err != nil {
+		if err := h.client.Server().EntraIdSsoSetScanningScheduleGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -493,7 +493,7 @@ func (h *Handler) serveW7W7EntraIdSsoGetScanningScheduleGeneric(w *responseWrite
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7EntraIdSsoGetScanningScheduleGeneric(ctx, body)
+		return h.client.Server().EntraIdSsoGetScanningScheduleGeneric(ctx, body)
 	})
 }
 
@@ -507,7 +507,7 @@ func (h *Handler) serveW7W7EntraIdSsoSetScanningEnabledFlagGeneric(w *responseWr
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setScanningEnabledFlag", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7EntraIdSsoSetScanningEnabledFlagGeneric(ctx, body); err != nil {
+		if err := h.client.Server().EntraIdSsoSetScanningEnabledFlagGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -522,7 +522,7 @@ func (h *Handler) serveW7W7GcmGetGcmServerSettingsExGeneric(w *responseWriter, r
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7GcmGetGcmServerSettingsExGeneric(ctx, body)
+		return h.client.Server().GcmGetGcmServerSettingsExGeneric(ctx, body)
 	})
 }
 
@@ -534,7 +534,7 @@ func (h *Handler) serveW7W7GcmUpdateGcmServerSettingsGeneric(w *responseWriter, 
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7GcmUpdateGcmServerSettingsGeneric(ctx, body)
+		return h.client.Server().GcmUpdateGcmServerSettingsGeneric(ctx, body)
 	})
 }
 
@@ -546,7 +546,7 @@ func (h *Handler) serveW7W7GcmUpdateGcmServerSettingsExGeneric(w *responseWriter
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7GcmUpdateGcmServerSettingsExGeneric(ctx, body)
+		return h.client.Server().GcmUpdateGcmServerSettingsExGeneric(ctx, body)
 	})
 }
 
@@ -560,7 +560,7 @@ func (h *Handler) serveW7W7GcmDeleteGcmServerSettingsGeneric(w *responseWriter, 
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "deleteGcmServerSettings", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7GcmDeleteGcmServerSettingsGeneric(ctx, body); err != nil {
+		if err := h.client.Server().GcmDeleteGcmServerSettingsGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -577,7 +577,7 @@ func (h *Handler) serveW7W7GcmSetGcmPropagation2VSGeneric(w *responseWriter, r *
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setGcmPropagation2VS", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7GcmSetGcmPropagation2VSGeneric(ctx, body); err != nil {
+		if err := h.client.Server().GcmSetGcmPropagation2VSGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -592,7 +592,7 @@ func (h *Handler) serveW7W7GcmCheckIfGcmServerSettingsShouldBeSetGeneric(w *resp
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7GcmCheckIfGcmServerSettingsShouldBeSetGeneric(ctx, body)
+		return h.client.Server().GcmCheckIfGcmServerSettingsShouldBeSetGeneric(ctx, body)
 	})
 }
 
@@ -604,7 +604,7 @@ func (h *Handler) serveW7W7IWebSrvRemoteSettingsGetCertificateInfoGeneric(w *res
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7IWebSrvRemoteSettingsGetCertificateInfoGeneric(ctx, body)
+		return h.client.Server().IWebSrvRemoteSettingsGetCertificateInfoGeneric(ctx, body)
 	})
 }
 
@@ -618,7 +618,7 @@ func (h *Handler) serveW7W7IWebSrvRemoteSettingsSetCustomCertificateGeneric(w *r
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setRemoteWebCustomCertificate", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7IWebSrvRemoteSettingsSetCustomCertificateGeneric(ctx, body); err != nil {
+		if err := h.client.Server().IWebSrvRemoteSettingsSetCustomCertificateGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -633,7 +633,7 @@ func (h *Handler) serveW7W7IWebSrvRemoteSettingsGetCustomPkgHttpFqdnGeneric(w *r
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7IWebSrvRemoteSettingsGetCustomPkgHttpFqdnGeneric(ctx, body)
+		return h.client.Server().IWebSrvRemoteSettingsGetCustomPkgHttpFqdnGeneric(ctx, body)
 	})
 }
 
@@ -647,7 +647,7 @@ func (h *Handler) serveW7W7IWebSrvRemoteSettingsSetCustomPkgHttpFqdnGeneric(w *r
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setRemoteWebCustomPkgFqdn", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7IWebSrvRemoteSettingsSetCustomPkgHttpFqdnGeneric(ctx, body); err != nil {
+		if err := h.client.Server().IWebSrvRemoteSettingsSetCustomPkgHttpFqdnGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -662,7 +662,7 @@ func (h *Handler) serveW7W7IWebSrvRemoteSettingsIsHostWebServerGeneric(w *respon
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7IWebSrvRemoteSettingsIsHostWebServerGeneric(ctx, body)
+		return h.client.Server().IWebSrvRemoteSettingsIsHostWebServerGeneric(ctx, body)
 	})
 }
 
@@ -676,7 +676,7 @@ func (h *Handler) serveW7W7IWebSrvRemoteSettingsSetRemoteWebServerHostsGeneric(w
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setRemoteWebServerHosts", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7IWebSrvRemoteSettingsSetRemoteWebServerHostsGeneric(ctx, body); err != nil {
+		if err := h.client.Server().IWebSrvRemoteSettingsSetRemoteWebServerHostsGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -693,7 +693,7 @@ func (h *Handler) serveW7W7IWebSrvRemoteSettingsSetWebSrvRemoteSettingsGeneric(w
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setWebSrvRemoteSettings", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7IWebSrvRemoteSettingsSetWebSrvRemoteSettingsGeneric(ctx, body); err != nil {
+		if err := h.client.Server().IWebSrvRemoteSettingsSetWebSrvRemoteSettingsGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -708,7 +708,7 @@ func (h *Handler) serveW7W7IWebSrvRemoteSettingsGetWebSrvRemoteSettingsGeneric(w
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7IWebSrvRemoteSettingsGetWebSrvRemoteSettingsGeneric(ctx, body)
+		return h.client.Server().IWebSrvRemoteSettingsGetWebSrvRemoteSettingsGeneric(ctx, body)
 	})
 }
 
@@ -720,7 +720,7 @@ func (h *Handler) serveW7W7IWebSrvSettingsGetCertificateInfoGeneric(w *responseW
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7IWebSrvSettingsGetCertificateInfoGeneric(ctx, body)
+		return h.client.Server().IWebSrvSettingsGetCertificateInfoGeneric(ctx, body)
 	})
 }
 
@@ -734,7 +734,7 @@ func (h *Handler) serveW7W7IWebSrvSettingsSetCustomCertificateGeneric(w *respons
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setWebCustomCertificate", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7IWebSrvSettingsSetCustomCertificateGeneric(ctx, body); err != nil {
+		if err := h.client.Server().IWebSrvSettingsSetCustomCertificateGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -751,7 +751,7 @@ func (h *Handler) serveW7W7IWebSrvSettingsSetCustomPkgHttpFqdnGeneric(w *respons
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setWebCustomPkgFqdn", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7IWebSrvSettingsSetCustomPkgHttpFqdnGeneric(ctx, body); err != nil {
+		if err := h.client.Server().IWebSrvSettingsSetCustomPkgHttpFqdnGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -766,7 +766,7 @@ func (h *Handler) serveW7W7KeyService2ExportDpeKeysGeneric(w *responseWriter, r 
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7KeyService2ExportDpeKeysGeneric(ctx, body)
+		return h.client.Server().KeyService2ExportDpeKeysGeneric(ctx, body)
 	})
 }
 
@@ -780,7 +780,7 @@ func (h *Handler) serveW7W7KeyService2ImportDpeKeysGeneric(w *responseWriter, r 
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "importDpeKeys", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7KeyService2ImportDpeKeysGeneric(ctx, body); err != nil {
+		if err := h.client.Server().KeyService2ImportDpeKeysGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -795,7 +795,7 @@ func (h *Handler) serveW7W7KsnInternalVerifyNKsnSettingsGeneric(w *responseWrite
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7KsnInternalVerifyNKsnSettingsGeneric(ctx, body)
+		return h.client.Server().KsnInternalVerifyNKsnSettingsGeneric(ctx, body)
 	})
 }
 
@@ -807,7 +807,7 @@ func (h *Handler) serveW7W7KsnInternalGetNKsnEulaGeneric(w *responseWriter, r *h
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7KsnInternalGetNKsnEulaGeneric(ctx, body)
+		return h.client.Server().KsnInternalGetNKsnEulaGeneric(ctx, body)
 	})
 }
 
@@ -819,7 +819,7 @@ func (h *Handler) serveW7W7KsnInternalGetNKsnEulasGeneric(w *responseWriter, r *
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7KsnInternalGetNKsnEulasGeneric(ctx, body)
+		return h.client.Server().KsnInternalGetNKsnEulasGeneric(ctx, body)
 	})
 }
 
@@ -833,7 +833,7 @@ func (h *Handler) serveW7W7KsnInternalSendKsnStatisticsGeneric(w *responseWriter
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "sendKsnStatistics", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7KsnInternalSendKsnStatisticsGeneric(ctx, body); err != nil {
+		if err := h.client.Server().KsnInternalSendKsnStatisticsGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -848,7 +848,7 @@ func (h *Handler) serveW7W7KsnInternalVerifyKpsnConfigLocGeneric(w *responseWrit
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7KsnInternalVerifyKpsnConfigLocGeneric(ctx, body)
+		return h.client.Server().KsnInternalVerifyKpsnConfigLocGeneric(ctx, body)
 	})
 }
 
@@ -862,7 +862,7 @@ func (h *Handler) serveW7W7MigrationDataExportGeneric(w *responseWriter, r *http
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "export", decode, func(ctx context.Context) (any, int, error) {
-		out, err := h.client.Server().W7MigrationDataExportGeneric(ctx, body)
+		out, err := h.client.Server().MigrationDataExportGeneric(ctx, body)
 		if err != nil {
 			return nil, 0, err
 		}
@@ -880,7 +880,7 @@ func (h *Handler) serveW7W7MigrationDataCancelExportGeneric(w *responseWriter, r
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "cancelExport", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7MigrationDataCancelExportGeneric(ctx, body); err != nil {
+		if err := h.client.Server().MigrationDataCancelExportGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -897,7 +897,7 @@ func (h *Handler) serveW7W7MigrationDataImportGeneric(w *responseWriter, r *http
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "import", decode, func(ctx context.Context) (any, int, error) {
-		out, err := h.client.Server().W7MigrationDataImportGeneric(ctx, body)
+		out, err := h.client.Server().MigrationDataImportGeneric(ctx, body)
 		if err != nil {
 			return nil, 0, err
 		}
@@ -915,7 +915,7 @@ func (h *Handler) serveW7W7OAuth2UpdateClientsGeneric(w *responseWriter, r *http
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "updateClients", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7OAuth2UpdateClientsGeneric(ctx, body); err != nil {
+		if err := h.client.Server().OAuth2UpdateClientsGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -932,7 +932,7 @@ func (h *Handler) serveW7W7OAuth2DeleteClientsGeneric(w *responseWriter, r *http
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "deleteClients", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7OAuth2DeleteClientsGeneric(ctx, body); err != nil {
+		if err := h.client.Server().OAuth2DeleteClientsGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -947,7 +947,7 @@ func (h *Handler) serveW7W7OAuth2GetNewClientsGeneric(w *responseWriter, r *http
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7OAuth2GetNewClientsGeneric(ctx, body)
+		return h.client.Server().OAuth2GetNewClientsGeneric(ctx, body)
 	})
 }
 
@@ -961,7 +961,7 @@ func (h *Handler) serveW7W7OAuth2ApproveNewClientsGeneric(w *responseWriter, r *
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "approveNewClients", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7OAuth2ApproveNewClientsGeneric(ctx, body); err != nil {
+		if err := h.client.Server().OAuth2ApproveNewClientsGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -978,7 +978,7 @@ func (h *Handler) serveW7W7OAuth2DeclineNewClientsGeneric(w *responseWriter, r *
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "declineNewClients", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7OAuth2DeclineNewClientsGeneric(ctx, body); err != nil {
+		if err := h.client.Server().OAuth2DeclineNewClientsGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -993,7 +993,7 @@ func (h *Handler) serveW7W7OAuth2GetClientsToRegistrationGeneric(w *responseWrit
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7OAuth2GetClientsToRegistrationGeneric(ctx, body)
+		return h.client.Server().OAuth2GetClientsToRegistrationGeneric(ctx, body)
 	})
 }
 
@@ -1007,7 +1007,7 @@ func (h *Handler) serveW7W7OAuth2ConfirmClientsRegistrationGeneric(w *responseWr
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "confirmClientsRegistration", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7OAuth2ConfirmClientsRegistrationGeneric(ctx, body); err != nil {
+		if err := h.client.Server().OAuth2ConfirmClientsRegistrationGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1024,7 +1024,7 @@ func (h *Handler) serveW7W7OAuth2DeclineClientsRegistrationGeneric(w *responseWr
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "declineClientsRegistration", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7OAuth2DeclineClientsRegistrationGeneric(ctx, body); err != nil {
+		if err := h.client.Server().OAuth2DeclineClientsRegistrationGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1041,7 +1041,7 @@ func (h *Handler) serveW7W7OAuth2UpdateResServersGeneric(w *responseWriter, r *h
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "updateResServers", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7OAuth2UpdateResServersGeneric(ctx, body); err != nil {
+		if err := h.client.Server().OAuth2UpdateResServersGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1058,7 +1058,7 @@ func (h *Handler) serveW7W7OAuth2DeleteResServersGeneric(w *responseWriter, r *h
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "deleteResServers", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7OAuth2DeleteResServersGeneric(ctx, body); err != nil {
+		if err := h.client.Server().OAuth2DeleteResServersGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1073,7 +1073,7 @@ func (h *Handler) serveW7W7OAuth2GetNewResServersGeneric(w *responseWriter, r *h
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7OAuth2GetNewResServersGeneric(ctx, body)
+		return h.client.Server().OAuth2GetNewResServersGeneric(ctx, body)
 	})
 }
 
@@ -1087,7 +1087,7 @@ func (h *Handler) serveW7W7OAuth2ApproveNewResServersGeneric(w *responseWriter, 
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "approveNewResServers", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7OAuth2ApproveNewResServersGeneric(ctx, body); err != nil {
+		if err := h.client.Server().OAuth2ApproveNewResServersGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1104,7 +1104,7 @@ func (h *Handler) serveW7W7OAuth2DeclineNewResServersGeneric(w *responseWriter, 
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "declineNewResServers", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7OAuth2DeclineNewResServersGeneric(ctx, body); err != nil {
+		if err := h.client.Server().OAuth2DeclineNewResServersGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1119,7 +1119,7 @@ func (h *Handler) serveW7W7OAuth2GetResServersToRegistrationGeneric(w *responseW
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7OAuth2GetResServersToRegistrationGeneric(ctx, body)
+		return h.client.Server().OAuth2GetResServersToRegistrationGeneric(ctx, body)
 	})
 }
 
@@ -1133,7 +1133,7 @@ func (h *Handler) serveW7W7OAuth2ConfirmResServersRegistrationGeneric(w *respons
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "confirmResServersRegistration", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7OAuth2ConfirmResServersRegistrationGeneric(ctx, body); err != nil {
+		if err := h.client.Server().OAuth2ConfirmResServersRegistrationGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1150,7 +1150,7 @@ func (h *Handler) serveW7W7OAuth2DeclineResServersRegistrationGeneric(w *respons
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "declineResServersRegistration", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7OAuth2DeclineResServersRegistrationGeneric(ctx, body); err != nil {
+		if err := h.client.Server().OAuth2DeclineResServersRegistrationGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1165,7 +1165,7 @@ func (h *Handler) serveW7W7RetrFilesGetInfoGeneric(w *responseWriter, r *http.Re
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7RetrFilesGetInfoGeneric(ctx, body)
+		return h.client.Server().RetrFilesGetInfoGeneric(ctx, body)
 	})
 }
 
@@ -1177,7 +1177,7 @@ func (h *Handler) serveW7W7RetrFilesGetInfoAsyncGeneric(w *responseWriter, r *ht
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7RetrFilesGetInfoAsyncGeneric(ctx, body)
+		return h.client.Server().RetrFilesGetInfoAsyncGeneric(ctx, body)
 	})
 }
 
@@ -1189,7 +1189,7 @@ func (h *Handler) serveW7W7RetrFilesGetInfoAsync2Generic(w *responseWriter, r *h
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7RetrFilesGetInfoAsync2Generic(ctx, body)
+		return h.client.Server().RetrFilesGetInfoAsync2Generic(ctx, body)
 	})
 }
 
@@ -1203,7 +1203,7 @@ func (h *Handler) serveW7W7RetrFilesAddConsoleRetrRequestGeneric(w *responseWrit
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "addConsoleRetrRequest", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7RetrFilesAddConsoleRetrRequestGeneric(ctx, body); err != nil {
+		if err := h.client.Server().RetrFilesAddConsoleRetrRequestGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1218,7 +1218,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsIsFeatureActiveGeneric(w *resp
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7ServerTransportSettingsIsFeatureActiveGeneric(ctx, body)
+		return h.client.Server().ServerTransportSettingsIsFeatureActiveGeneric(ctx, body)
 	})
 }
 
@@ -1230,7 +1230,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsIsFeatureActiveExGeneric(w *re
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7ServerTransportSettingsIsFeatureActiveExGeneric(ctx, body)
+		return h.client.Server().ServerTransportSettingsIsFeatureActiveExGeneric(ctx, body)
 	})
 }
 
@@ -1244,7 +1244,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsSetFeatureActiveGeneric(w *res
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setFeatureActive", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7ServerTransportSettingsSetFeatureActiveGeneric(ctx, body); err != nil {
+		if err := h.client.Server().ServerTransportSettingsSetFeatureActiveGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1261,7 +1261,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsSetFeatureActiveExGeneric(w *r
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setFeatureActiveEx", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7ServerTransportSettingsSetFeatureActiveExGeneric(ctx, body); err != nil {
+		if err := h.client.Server().ServerTransportSettingsSetFeatureActiveExGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1278,7 +1278,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsSetFeatureSettingsGeneric(w *r
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setFeatureSettings", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7ServerTransportSettingsSetFeatureSettingsGeneric(ctx, body); err != nil {
+		if err := h.client.Server().ServerTransportSettingsSetFeatureSettingsGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1295,7 +1295,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsSetFeatureSettingsExGeneric(w 
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setFeatureSettingsEx", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7ServerTransportSettingsSetFeatureSettingsExGeneric(ctx, body); err != nil {
+		if err := h.client.Server().ServerTransportSettingsSetFeatureSettingsExGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1310,7 +1310,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsGetFeatureSettingsGeneric(w *r
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7ServerTransportSettingsGetFeatureSettingsGeneric(ctx, body)
+		return h.client.Server().ServerTransportSettingsGetFeatureSettingsGeneric(ctx, body)
 	})
 }
 
@@ -1322,7 +1322,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsGetFeatureSettingsExGeneric(w 
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7ServerTransportSettingsGetFeatureSettingsExGeneric(ctx, body)
+		return h.client.Server().ServerTransportSettingsGetFeatureSettingsExGeneric(ctx, body)
 	})
 }
 
@@ -1334,7 +1334,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsGetCustomSrvCertificateInfoGen
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7ServerTransportSettingsGetCustomSrvCertificateInfoGeneric(ctx, body)
+		return h.client.Server().ServerTransportSettingsGetCustomSrvCertificateInfoGeneric(ctx, body)
 	})
 }
 
@@ -1346,7 +1346,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsGetCustomSrvCertificateInfoExG
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7ServerTransportSettingsGetCustomSrvCertificateInfoExGeneric(ctx, body)
+		return h.client.Server().ServerTransportSettingsGetCustomSrvCertificateInfoExGeneric(ctx, body)
 	})
 }
 
@@ -1360,7 +1360,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsSetCustomSrvCertificateGeneric
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setCustomSrvCertificate", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7ServerTransportSettingsSetCustomSrvCertificateGeneric(ctx, body); err != nil {
+		if err := h.client.Server().ServerTransportSettingsSetCustomSrvCertificateGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1377,7 +1377,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsSetCustomSrvCertificateExGener
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setCustomSrvCertificateEx", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7ServerTransportSettingsSetCustomSrvCertificateExGeneric(ctx, body); err != nil {
+		if err := h.client.Server().ServerTransportSettingsSetCustomSrvCertificateExGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1392,7 +1392,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsCheckDefaultCertificateExistsG
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7ServerTransportSettingsCheckDefaultCertificateExistsGeneric(ctx, body)
+		return h.client.Server().ServerTransportSettingsCheckDefaultCertificateExistsGeneric(ctx, body)
 	})
 }
 
@@ -1406,7 +1406,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsSetOrCreateDefaultCertificateG
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setOrCreateDefaultCertificate", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7ServerTransportSettingsSetOrCreateDefaultCertificateGeneric(ctx, body); err != nil {
+		if err := h.client.Server().ServerTransportSettingsSetOrCreateDefaultCertificateGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1421,7 +1421,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsGetDefaultConnectionSettingsGe
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7ServerTransportSettingsGetDefaultConnectionSettingsGeneric(ctx, body)
+		return h.client.Server().ServerTransportSettingsGetDefaultConnectionSettingsGeneric(ctx, body)
 	})
 }
 
@@ -1433,7 +1433,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsGetCurrentConnectionSettingsGe
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7ServerTransportSettingsGetCurrentConnectionSettingsGeneric(ctx, body)
+		return h.client.Server().ServerTransportSettingsGetCurrentConnectionSettingsGeneric(ctx, body)
 	})
 }
 
@@ -1445,7 +1445,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsGetCurrentConnectionSettingsEx
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().W7ServerTransportSettingsGetCurrentConnectionSettingsExGeneric(ctx, body)
+		return h.client.Server().ServerTransportSettingsGetCurrentConnectionSettingsExGeneric(ctx, body)
 	})
 }
 
@@ -1459,7 +1459,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsResetDefaultReserveCertificate
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "resetDefaultReserveCertificate", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7ServerTransportSettingsResetDefaultReserveCertificateGeneric(ctx, body); err != nil {
+		if err := h.client.Server().ServerTransportSettingsResetDefaultReserveCertificateGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1476,7 +1476,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsResetCstmReserveCertificateGen
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "resetCstmReserveCertificate", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7ServerTransportSettingsResetCstmReserveCertificateGeneric(ctx, body); err != nil {
+		if err := h.client.Server().ServerTransportSettingsResetCstmReserveCertificateGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1493,7 +1493,7 @@ func (h *Handler) serveW7W7ServerTransportSettingsResetCstmReserveCertificateExG
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "resetCstmReserveCertificateEx", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().W7ServerTransportSettingsResetCstmReserveCertificateExGeneric(ctx, body); err != nil {
+		if err := h.client.Server().ServerTransportSettingsResetCstmReserveCertificateExGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1510,7 +1510,7 @@ func (h *Handler) serveW7W7AdSecManagerApproveDetectGeneric(w *responseWriter, r
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "approveDetect", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.AppControl().W7AdSecManagerApproveDetectGeneric(ctx, body); err != nil {
+		if err := h.client.AppControl().AdSecManagerApproveDetectGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1527,7 +1527,7 @@ func (h *Handler) serveW7W7AdSecManagerDisproveDetectGeneric(w *responseWriter, 
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "disproveDetect", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.AppControl().W7AdSecManagerDisproveDetectGeneric(ctx, body); err != nil {
+		if err := h.client.AppControl().AdSecManagerDisproveDetectGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1542,7 +1542,7 @@ func (h *Handler) serveW7W7AppCtrlGetExeFileInfoGeneric(w *responseWriter, r *ht
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().W7AppCtrlGetExeFileInfoGeneric(ctx, body)
+		return h.client.AppControl().AppCtrlGetExeFileInfoGeneric(ctx, body)
 	})
 }
 
@@ -1554,7 +1554,7 @@ func (h *Handler) serveW7W7FileCategorizer2CreateCategoryGeneric(w *responseWrit
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().W7FileCategorizer2CreateCategoryGeneric(ctx, body)
+		return h.client.AppControl().FileCategorizer2CreateCategoryGeneric(ctx, body)
 	})
 }
 
@@ -1566,7 +1566,7 @@ func (h *Handler) serveW7W7FileCategorizer2GetCategoryGeneric(w *responseWriter,
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().W7FileCategorizer2GetCategoryGeneric(ctx, body)
+		return h.client.AppControl().FileCategorizer2GetCategoryGeneric(ctx, body)
 	})
 }
 
@@ -1578,7 +1578,7 @@ func (h *Handler) serveW7W7FileCategorizer2GetCategoryByUUIDGeneric(w *responseW
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().W7FileCategorizer2GetCategoryByUUIDGeneric(ctx, body)
+		return h.client.AppControl().FileCategorizer2GetCategoryByUUIDGeneric(ctx, body)
 	})
 }
 
@@ -1592,7 +1592,7 @@ func (h *Handler) serveW7W7FileCategorizer2UpdateCategoryGeneric(w *responseWrit
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "updateCategory", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.AppControl().W7FileCategorizer2UpdateCategoryGeneric(ctx, body); err != nil {
+		if err := h.client.AppControl().FileCategorizer2UpdateCategoryGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1609,7 +1609,7 @@ func (h *Handler) serveW7W7FileCategorizer2ForceCategoryUpdateGeneric(w *respons
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "forceCategoryUpdate", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.AppControl().W7FileCategorizer2ForceCategoryUpdateGeneric(ctx, body); err != nil {
+		if err := h.client.AppControl().FileCategorizer2ForceCategoryUpdateGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1626,7 +1626,7 @@ func (h *Handler) serveW7W7FileCategorizer2DoStaticAnalysisAsyncGeneric(w *respo
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "doStaticAnalysisAsync", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.AppControl().W7FileCategorizer2DoStaticAnalysisAsyncGeneric(ctx, body); err != nil {
+		if err := h.client.AppControl().FileCategorizer2DoStaticAnalysisAsyncGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1641,7 +1641,7 @@ func (h *Handler) serveW7W7FileCategorizer2DoStaticAnalysisAsync2Generic(w *resp
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().W7FileCategorizer2DoStaticAnalysisAsync2Generic(ctx, body)
+		return h.client.AppControl().FileCategorizer2DoStaticAnalysisAsync2Generic(ctx, body)
 	})
 }
 
@@ -1655,7 +1655,7 @@ func (h *Handler) serveW7W7FileCategorizer2DoTestStaticAnalysisAsyncGeneric(w *r
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "doTestStaticAnalysisAsync", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.AppControl().W7FileCategorizer2DoTestStaticAnalysisAsyncGeneric(ctx, body); err != nil {
+		if err := h.client.AppControl().FileCategorizer2DoTestStaticAnalysisAsyncGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1670,7 +1670,7 @@ func (h *Handler) serveW7W7FileCategorizer2DoTestStaticAnalysisAsync2Generic(w *
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().W7FileCategorizer2DoTestStaticAnalysisAsync2Generic(ctx, body)
+		return h.client.AppControl().FileCategorizer2DoTestStaticAnalysisAsync2Generic(ctx, body)
 	})
 }
 
@@ -1684,7 +1684,7 @@ func (h *Handler) serveW7W7FileCategorizer2FinishStaticAnalysisGeneric(w *respon
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "finishStaticAnalysis", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.AppControl().W7FileCategorizer2FinishStaticAnalysisGeneric(ctx, body); err != nil {
+		if err := h.client.AppControl().FileCategorizer2FinishStaticAnalysisGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1699,7 +1699,7 @@ func (h *Handler) serveW7W7FileCategorizer2GetSerializedCategoryBodyGeneric(w *r
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().W7FileCategorizer2GetSerializedCategoryBodyGeneric(ctx, body)
+		return h.client.AppControl().FileCategorizer2GetSerializedCategoryBodyGeneric(ctx, body)
 	})
 }
 
@@ -1711,7 +1711,7 @@ func (h *Handler) serveW7W7FileCategorizer2GetSerializedCategoryBody2Generic(w *
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().W7FileCategorizer2GetSerializedCategoryBody2Generic(ctx, body)
+		return h.client.AppControl().FileCategorizer2GetSerializedCategoryBody2Generic(ctx, body)
 	})
 }
 
@@ -1723,7 +1723,7 @@ func (h *Handler) serveW7W7FileCategorizer2GetFileMetadataGeneric(w *responseWri
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().W7FileCategorizer2GetFileMetadataGeneric(ctx, body)
+		return h.client.AppControl().FileCategorizer2GetFileMetadataGeneric(ctx, body)
 	})
 }
 
@@ -1735,7 +1735,7 @@ func (h *Handler) serveW7W7FileCategorizer2GetFilesMetadataGeneric(w *responseWr
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().W7FileCategorizer2GetFilesMetadataGeneric(ctx, body)
+		return h.client.AppControl().FileCategorizer2GetFilesMetadataGeneric(ctx, body)
 	})
 }
 
@@ -1747,7 +1747,7 @@ func (h *Handler) serveW7W7FileCategorizer2GetFilesMetadataFromMSIGeneric(w *res
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().W7FileCategorizer2GetFilesMetadataFromMSIGeneric(ctx, body)
+		return h.client.AppControl().FileCategorizer2GetFilesMetadataFromMSIGeneric(ctx, body)
 	})
 }
 
@@ -1761,7 +1761,7 @@ func (h *Handler) serveW7W7FileCategorizer2CancelFileMetadataOperationsGeneric(w
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "cancelFileMetadataOperations", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.AppControl().W7FileCategorizer2CancelFileMetadataOperationsGeneric(ctx, body); err != nil {
+		if err := h.client.AppControl().FileCategorizer2CancelFileMetadataOperationsGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1776,7 +1776,7 @@ func (h *Handler) serveW7W7FileCategorizer2AddExpressionsGeneric(w *responseWrit
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().W7FileCategorizer2AddExpressionsGeneric(ctx, body)
+		return h.client.AppControl().FileCategorizer2AddExpressionsGeneric(ctx, body)
 	})
 }
 
@@ -1788,7 +1788,7 @@ func (h *Handler) serveW7W7FileCategorizer2UpdateExpressionsGeneric(w *responseW
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().W7FileCategorizer2UpdateExpressionsGeneric(ctx, body)
+		return h.client.AppControl().FileCategorizer2UpdateExpressionsGeneric(ctx, body)
 	})
 }
 
@@ -1800,7 +1800,7 @@ func (h *Handler) serveW7W7FileCategorizer2DeleteExpressionGeneric(w *responseWr
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().W7FileCategorizer2DeleteExpressionGeneric(ctx, body)
+		return h.client.AppControl().FileCategorizer2DeleteExpressionGeneric(ctx, body)
 	})
 }
 
@@ -1812,7 +1812,7 @@ func (h *Handler) serveW7W7IOsMdmCertOpenCanInstallCertificateGeneric(w *respons
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7IOsMdmCertOpenCanInstallCertificateGeneric(ctx, body)
+		return h.client.Mobile().IOsMdmCertOpenCanInstallCertificateGeneric(ctx, body)
 	})
 }
 
@@ -1824,7 +1824,7 @@ func (h *Handler) serveW7W7IOsMdmCertOpenGenerateReserveServerCertificateGeneric
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7IOsMdmCertOpenGenerateReserveServerCertificateGeneric(ctx, body)
+		return h.client.Mobile().IOsMdmCertOpenGenerateReserveServerCertificateGeneric(ctx, body)
 	})
 }
 
@@ -1836,7 +1836,7 @@ func (h *Handler) serveW7W7MdmCertCtrlSetCertificateAsync2Generic(w *responseWri
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7MdmCertCtrlSetCertificateAsync2Generic(ctx, body)
+		return h.client.Mobile().MdmCertCtrlSetCertificateAsync2Generic(ctx, body)
 	})
 }
 
@@ -1850,7 +1850,7 @@ func (h *Handler) serveW7W7MdmCertCtrlCancelSetCertificate2Generic(w *responseWr
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "cancelSetCertificate2", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Mobile().W7MdmCertCtrlCancelSetCertificate2Generic(ctx, body); err != nil {
+		if err := h.client.Mobile().MdmCertCtrlCancelSetCertificate2Generic(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1865,7 +1865,7 @@ func (h *Handler) serveW7W7MdmCertCtrlGeneratePackageAsync2Generic(w *responseWr
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7MdmCertCtrlGeneratePackageAsync2Generic(ctx, body)
+		return h.client.Mobile().MdmCertCtrlGeneratePackageAsync2Generic(ctx, body)
 	})
 }
 
@@ -1879,7 +1879,7 @@ func (h *Handler) serveW7W7MdmCertCtrlCancelGeneratePackage2Generic(w *responseW
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "cancelGeneratePackage2", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Mobile().W7MdmCertCtrlCancelGeneratePackage2Generic(ctx, body); err != nil {
+		if err := h.client.Mobile().MdmCertCtrlCancelGeneratePackage2Generic(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1896,7 +1896,7 @@ func (h *Handler) serveW7W7MdmCertCtrlRenewCertificateGeneric(w *responseWriter,
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "renewCertificate", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Mobile().W7MdmCertCtrlRenewCertificateGeneric(ctx, body); err != nil {
+		if err := h.client.Mobile().MdmCertCtrlRenewCertificateGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1911,7 +1911,7 @@ func (h *Handler) serveW7W7MdmCertCtrlSetCertificateTagGeneric(w *responseWriter
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7MdmCertCtrlSetCertificateTagGeneric(ctx, body)
+		return h.client.Mobile().MdmCertCtrlSetCertificateTagGeneric(ctx, body)
 	})
 }
 
@@ -1923,7 +1923,7 @@ func (h *Handler) serveW7W7MdmCertCtrlGetRestoreDataGeneric(w *responseWriter, r
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7MdmCertCtrlGetRestoreDataGeneric(ctx, body)
+		return h.client.Mobile().MdmCertCtrlGetRestoreDataGeneric(ctx, body)
 	})
 }
 
@@ -1937,7 +1937,7 @@ func (h *Handler) serveW7W7MdmCertCtrlDeleteCertificatesGeneric(w *responseWrite
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "deleteCertificates", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Mobile().W7MdmCertCtrlDeleteCertificatesGeneric(ctx, body); err != nil {
+		if err := h.client.Mobile().MdmCertCtrlDeleteCertificatesGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -1952,7 +1952,7 @@ func (h *Handler) serveW7W7MdmCertCtrlGetCertificatePublicGeneric(w *responseWri
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7MdmCertCtrlGetCertificatePublicGeneric(ctx, body)
+		return h.client.Mobile().MdmCertCtrlGetCertificatePublicGeneric(ctx, body)
 	})
 }
 
@@ -1964,7 +1964,7 @@ func (h *Handler) serveW7W7MdmCertCtrlCheckPkiAccountGeneric(w *responseWriter, 
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7MdmCertCtrlCheckPkiAccountGeneric(ctx, body)
+		return h.client.Mobile().MdmCertCtrlCheckPkiAccountGeneric(ctx, body)
 	})
 }
 
@@ -1976,7 +1976,7 @@ func (h *Handler) serveW7W7MdmCertCtrlGetPkiTemplatesGeneric(w *responseWriter, 
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7MdmCertCtrlGetPkiTemplatesGeneric(ctx, body)
+		return h.client.Mobile().MdmCertCtrlGetPkiTemplatesGeneric(ctx, body)
 	})
 }
 
@@ -1988,7 +1988,7 @@ func (h *Handler) serveW7W7MdmCertCtrlGetPkiTemplatesByEKUGeneric(w *responseWri
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7MdmCertCtrlGetPkiTemplatesByEKUGeneric(ctx, body)
+		return h.client.Mobile().MdmCertCtrlGetPkiTemplatesByEKUGeneric(ctx, body)
 	})
 }
 
@@ -2002,7 +2002,7 @@ func (h *Handler) serveW7W7MdmCertCtrlUpdateIssuanceSettingsGeneric(w *responseW
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "updateIssuanceSettings", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Mobile().W7MdmCertCtrlUpdateIssuanceSettingsGeneric(ctx, body); err != nil {
+		if err := h.client.Mobile().MdmCertCtrlUpdateIssuanceSettingsGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -2017,7 +2017,7 @@ func (h *Handler) serveW7W7MdmCertCtrlGetIssuanceSettingsByTypeGeneric(w *respon
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7MdmCertCtrlGetIssuanceSettingsByTypeGeneric(ctx, body)
+		return h.client.Mobile().MdmCertCtrlGetIssuanceSettingsByTypeGeneric(ctx, body)
 	})
 }
 
@@ -2029,7 +2029,7 @@ func (h *Handler) serveW7W7MdmCertCtrlGetPackagesByPackageProductGeneric(w *resp
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7MdmCertCtrlGetPackagesByPackageProductGeneric(ctx, body)
+		return h.client.Mobile().MdmCertCtrlGetPackagesByPackageProductGeneric(ctx, body)
 	})
 }
 
@@ -2041,7 +2041,7 @@ func (h *Handler) serveW7W7MdmCertCtrlCheckMailNotificationSettingsGeneric(w *re
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7MdmCertCtrlCheckMailNotificationSettingsGeneric(ctx, body)
+		return h.client.Mobile().MdmCertCtrlCheckMailNotificationSettingsGeneric(ctx, body)
 	})
 }
 
@@ -2053,7 +2053,7 @@ func (h *Handler) serveW7W7MdmCertCtrlGetPkiAgentSettingsGeneric(w *responseWrit
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7MdmCertCtrlGetPkiAgentSettingsGeneric(ctx, body)
+		return h.client.Mobile().MdmCertCtrlGetPkiAgentSettingsGeneric(ctx, body)
 	})
 }
 
@@ -2067,7 +2067,7 @@ func (h *Handler) serveW7W7MdmCertCtrlSetPkiAgentSettingsGeneric(w *responseWrit
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setPkiAgentSettings", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Mobile().W7MdmCertCtrlSetPkiAgentSettingsGeneric(ctx, body); err != nil {
+		if err := h.client.Mobile().MdmCertCtrlSetPkiAgentSettingsGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -2084,7 +2084,7 @@ func (h *Handler) serveW7W7UserDevicesUpdateDeviceGeneric(w *responseWriter, r *
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "updateMobileDevice", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Mobile().W7UserDevicesUpdateDeviceGeneric(ctx, body); err != nil {
+		if err := h.client.Mobile().UserDevicesUpdateDeviceGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -2099,7 +2099,7 @@ func (h *Handler) serveW7W7UserDevicesGetDeviceGeneric(w *responseWriter, r *htt
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetDeviceGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGetDeviceGeneric(ctx, body)
 	})
 }
 
@@ -2111,7 +2111,7 @@ func (h *Handler) serveW7W7UserDevicesGetLatestDeviceActivityDateGeneric(w *resp
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetLatestDeviceActivityDateGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGetLatestDeviceActivityDateGeneric(ctx, body)
 	})
 }
 
@@ -2125,7 +2125,7 @@ func (h *Handler) serveW7W7UserDevicesGlueDevicesGeneric(w *responseWriter, r *h
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "glueDevices", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Mobile().W7UserDevicesGlueDevicesGeneric(ctx, body); err != nil {
+		if err := h.client.Mobile().UserDevicesGlueDevicesGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -2140,7 +2140,7 @@ func (h *Handler) serveW7W7UserDevicesCreateEnrollmentPackageGeneric(w *response
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesCreateEnrollmentPackageGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesCreateEnrollmentPackageGeneric(ctx, body)
 	})
 }
 
@@ -2152,7 +2152,7 @@ func (h *Handler) serveW7W7UserDevicesGetEnrollmentPackagesGeneric(w *responseWr
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetEnrollmentPackagesGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGetEnrollmentPackagesGeneric(ctx, body)
 	})
 }
 
@@ -2164,7 +2164,7 @@ func (h *Handler) serveW7W7UserDevicesGetEnrollmentPackagesExGeneric(w *response
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetEnrollmentPackagesExGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGetEnrollmentPackagesExGeneric(ctx, body)
 	})
 }
 
@@ -2176,7 +2176,7 @@ func (h *Handler) serveW7W7UserDevicesGetEnrollmentPackageGeneric(w *responseWri
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetEnrollmentPackageGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGetEnrollmentPackageGeneric(ctx, body)
 	})
 }
 
@@ -2188,7 +2188,7 @@ func (h *Handler) serveW7W7UserDevicesGetEnrollmentPackageExGeneric(w *responseW
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetEnrollmentPackageExGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGetEnrollmentPackageExGeneric(ctx, body)
 	})
 }
 
@@ -2202,7 +2202,7 @@ func (h *Handler) serveW7W7UserDevicesDeleteEnrollmentPackageGeneric(w *response
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "deleteEnrollmentPackage", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Mobile().W7UserDevicesDeleteEnrollmentPackageGeneric(ctx, body); err != nil {
+		if err := h.client.Mobile().UserDevicesDeleteEnrollmentPackageGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -2217,7 +2217,7 @@ func (h *Handler) serveW7W7UserDevicesGetEnrollmentPackageFileInfoGeneric(w *res
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetEnrollmentPackageFileInfoGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGetEnrollmentPackageFileInfoGeneric(ctx, body)
 	})
 }
 
@@ -2229,7 +2229,7 @@ func (h *Handler) serveW7W7UserDevicesGetEnrollmentPackageFileDataGeneric(w *res
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetEnrollmentPackageFileDataGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGetEnrollmentPackageFileDataGeneric(ctx, body)
 	})
 }
 
@@ -2243,7 +2243,7 @@ func (h *Handler) serveW7W7UserDevicesPostCommandGeneric(w *responseWriter, r *h
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "postCommand", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Mobile().W7UserDevicesPostCommandGeneric(ctx, body); err != nil {
+		if err := h.client.Mobile().UserDevicesPostCommandGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -2260,7 +2260,7 @@ func (h *Handler) serveW7W7UserDevicesPostCommand2Generic(w *responseWriter, r *
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "postCommand2", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Mobile().W7UserDevicesPostCommand2Generic(ctx, body); err != nil {
+		if err := h.client.Mobile().UserDevicesPostCommand2Generic(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -2277,7 +2277,7 @@ func (h *Handler) serveW7W7UserDevicesRecallCommandGeneric(w *responseWriter, r 
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "recallCommand", decode, func(ctx context.Context) (any, int, error) {
-		out, err := h.client.Mobile().W7UserDevicesRecallCommandGeneric(ctx, body)
+		out, err := h.client.Mobile().UserDevicesRecallCommandGeneric(ctx, body)
 		if err != nil {
 			return nil, 0, err
 		}
@@ -2293,7 +2293,7 @@ func (h *Handler) serveW7W7UserDevicesGetCommandsGeneric(w *responseWriter, r *h
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetCommandsGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGetCommandsGeneric(ctx, body)
 	})
 }
 
@@ -2305,7 +2305,7 @@ func (h *Handler) serveW7W7UserDevicesGetCommandsAllGeneric(w *responseWriter, r
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetCommandsAllGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGetCommandsAllGeneric(ctx, body)
 	})
 }
 
@@ -2317,7 +2317,7 @@ func (h *Handler) serveW7W7UserDevicesDeleteCommandGeneric(w *responseWriter, r 
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesDeleteCommandGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesDeleteCommandGeneric(ctx, body)
 	})
 }
 
@@ -2329,7 +2329,7 @@ func (h *Handler) serveW7W7UserDevicesGetDecipheredCommandListGeneric(w *respons
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetDecipheredCommandListGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGetDecipheredCommandListGeneric(ctx, body)
 	})
 }
 
@@ -2341,7 +2341,7 @@ func (h *Handler) serveW7W7UserDevicesGenerateQRCodeGeneric(w *responseWriter, r
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGenerateQRCodeGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGenerateQRCodeGeneric(ctx, body)
 	})
 }
 
@@ -2353,7 +2353,7 @@ func (h *Handler) serveW7W7UserDevicesGetJournalRecordsGeneric(w *responseWriter
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetJournalRecordsGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGetJournalRecordsGeneric(ctx, body)
 	})
 }
 
@@ -2365,7 +2365,7 @@ func (h *Handler) serveW7W7UserDevicesGetSyncInfoGeneric(w *responseWriter, r *h
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetSyncInfoGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGetSyncInfoGeneric(ctx, body)
 	})
 }
 
@@ -2377,7 +2377,7 @@ func (h *Handler) serveW7W7UserDevicesGetMobileAgentSettingStorageDataGeneric(w 
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetMobileAgentSettingStorageDataGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGetMobileAgentSettingStorageDataGeneric(ctx, body)
 	})
 }
 
@@ -2389,7 +2389,7 @@ func (h *Handler) serveW7W7UserDevicesCreateEnrollmentPackage2Generic(w *respons
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesCreateEnrollmentPackage2Generic(ctx, body)
+		return h.client.Mobile().UserDevicesCreateEnrollmentPackage2Generic(ctx, body)
 	})
 }
 
@@ -2401,7 +2401,7 @@ func (h *Handler) serveW7W7UserDevicesCreateEnrollmentPackage2ExGeneric(w *respo
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesCreateEnrollmentPackage2ExGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesCreateEnrollmentPackage2ExGeneric(ctx, body)
 	})
 }
 
@@ -2413,7 +2413,7 @@ func (h *Handler) serveW7W7UserDevicesCreateEnrollmentPackagesGeneric(w *respons
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesCreateEnrollmentPackagesGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesCreateEnrollmentPackagesGeneric(ctx, body)
 	})
 }
 
@@ -2425,7 +2425,7 @@ func (h *Handler) serveW7W7UserDevicesCreateEnrollmentPackagesMultiGeneric(w *re
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesCreateEnrollmentPackagesMultiGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesCreateEnrollmentPackagesMultiGeneric(ctx, body)
 	})
 }
 
@@ -2437,7 +2437,7 @@ func (h *Handler) serveW7W7UserDevicesGetDevicesExtraDataGeneric(w *responseWrit
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetDevicesExtraDataGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGetDevicesExtraDataGeneric(ctx, body)
 	})
 }
 
@@ -2451,7 +2451,7 @@ func (h *Handler) serveW7W7UserDevicesSetSafeBrowserAutoinstallFlagGeneric(w *re
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "setSafeBrowserAutoinstallFlag", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Mobile().W7UserDevicesSetSafeBrowserAutoinstallFlagGeneric(ctx, body); err != nil {
+		if err := h.client.Mobile().UserDevicesSetSafeBrowserAutoinstallFlagGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -2468,7 +2468,7 @@ func (h *Handler) serveW7W7UserDevicesSspLoginAllowedGeneric(w *responseWriter, 
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "sspLoginAllowed", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Mobile().W7UserDevicesSspLoginAllowedGeneric(ctx, body); err != nil {
+		if err := h.client.Mobile().UserDevicesSspLoginAllowedGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -2483,7 +2483,7 @@ func (h *Handler) serveW7W7UserDevicesGenerateQRCodeMultiGeneric(w *responseWrit
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGenerateQRCodeMultiGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGenerateQRCodeMultiGeneric(ctx, body)
 	})
 }
 
@@ -2495,7 +2495,7 @@ func (h *Handler) serveW7W7UserDevicesGetJournalRecords2Generic(w *responseWrite
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetJournalRecords2Generic(ctx, body)
+		return h.client.Mobile().UserDevicesGetJournalRecords2Generic(ctx, body)
 	})
 }
 
@@ -2507,7 +2507,7 @@ func (h *Handler) serveW7W7UserDevicesGetJournalCommandResultGeneric(w *response
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetJournalCommandResultGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGetJournalCommandResultGeneric(ctx, body)
 	})
 }
 
@@ -2521,7 +2521,7 @@ func (h *Handler) serveW7W7UserDevicesSaveEulaAndAcceptGeneric(w *responseWriter
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}
 	h.serveWriteBody(w, r, requestID, "saveEulaAndAccept", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Mobile().W7UserDevicesSaveEulaAndAcceptGeneric(ctx, body); err != nil {
+		if err := h.client.Mobile().UserDevicesSaveEulaAndAcceptGeneric(ctx, body); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
@@ -2536,7 +2536,7 @@ func (h *Handler) serveW7W7UserDevicesIsEulaAcceptedGeneric(w *responseWriter, r
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesIsEulaAcceptedGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesIsEulaAcceptedGeneric(ctx, body)
 	})
 }
 
@@ -2548,6 +2548,6 @@ func (h *Handler) serveW7W7UserDevicesGetHostsUmdmInfoGeneric(w *responseWriter,
 		}
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().W7UserDevicesGetHostsUmdmInfoGeneric(ctx, body)
+		return h.client.Mobile().UserDevicesGetHostsUmdmInfoGeneric(ctx, body)
 	})
 }

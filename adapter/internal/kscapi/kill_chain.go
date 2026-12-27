@@ -1,10 +1,9 @@
 package kscapi
 
-import "fmt"
-
 import (
 	"encoding/base64"
 	json "encoding/json/v2"
+	"fmt"
 	"strings"
 )
 

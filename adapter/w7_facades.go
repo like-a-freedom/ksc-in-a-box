@@ -110,15 +110,15 @@ func (s *Server) EntraIdEnabled(ctx context.Context) (bool, error) {
 	return out, nil
 }
 
-func (s *Server) EntraIdSettings(ctx context.Context, extended bool) (kscapi.W7EntraIdSettings, error) {
-	var out kscapi.W7EntraIdSettings
+func (s *Server) EntraIdSettings(ctx context.Context, extended bool) (kscapi.EntraIdSettings, error) {
+	var out kscapi.EntraIdSettings
 	err := s.client.runExtOp(ctx, OpGetEntraIdSettings, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = s.client.native.GetEntraIdSettings(ctx, b, extended)
 		return rerr
 	})
 	if err != nil {
-		return kscapi.W7EntraIdSettings{}, upstreamError("could not get Entra ID SSO settings", err)
+		return kscapi.EntraIdSettings{}, upstreamError("could not get Entra ID SSO settings", err)
 	}
 	return out, nil
 }
@@ -162,15 +162,15 @@ func (s *Server) GcmPropagation2VS(ctx context.Context) (bool, error) {
 	return out, nil
 }
 
-func (s *Server) GcmServerSettings(ctx context.Context) (kscapi.W7GcmServerSettings, error) {
-	var out kscapi.W7GcmServerSettings
+func (s *Server) GcmServerSettings(ctx context.Context) (kscapi.GcmServerSettings, error) {
+	var out kscapi.GcmServerSettings
 	err := s.client.runExtOp(ctx, OpGetGcmServerSettings, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = s.client.native.GetGcmServerSettings(ctx, b)
 		return rerr
 	})
 	if err != nil {
-		return kscapi.W7GcmServerSettings{}, upstreamError("could not get GCM server settings", err)
+		return kscapi.GcmServerSettings{}, upstreamError("could not get GCM server settings", err)
 	}
 	return out, nil
 }
@@ -201,15 +201,15 @@ func (s *Server) RemoteWebServerHosts(ctx context.Context) (any, error) {
 	return decodeRawValue(out)
 }
 
-func (s *Server) KsnSettings(ctx context.Context) (kscapi.W7KsnProxySettings, error) {
-	var out kscapi.W7KsnProxySettings
+func (s *Server) KsnSettings(ctx context.Context) (kscapi.KsnProxySettings, error) {
+	var out kscapi.KsnProxySettings
 	err := s.client.runExtOp(ctx, OpGetKsnSettings, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = s.client.native.GetKsnSettings(ctx, b)
 		return rerr
 	})
 	if err != nil {
-		return kscapi.W7KsnProxySettings{}, upstreamError("could not get KSN settings", err)
+		return kscapi.KsnProxySettings{}, upstreamError("could not get KSN settings", err)
 	}
 	return out, nil
 }
@@ -240,8 +240,8 @@ func (s *Server) NeedToSendKsnStatistics(ctx context.Context) (bool, error) {
 	return out, nil
 }
 
-func (s *Server) KnownMigrationProducts(ctx context.Context) ([]kscapi.W7MigrationProduct, error) {
-	var out []kscapi.W7MigrationProduct
+func (s *Server) KnownMigrationProducts(ctx context.Context) ([]kscapi.MigrationProduct, error) {
+	var out []kscapi.MigrationProduct
 	err := s.client.runExtOp(ctx, OpAcquireKnownMigrationProds, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = s.client.native.AcquireKnownMigrationProducts(ctx, b)
@@ -253,15 +253,15 @@ func (s *Server) KnownMigrationProducts(ctx context.Context) ([]kscapi.W7Migrati
 	return out, nil
 }
 
-func (s *Server) ModulesIntegrityInfo(ctx context.Context) (kscapi.W7ModulesIntegrityInfo, error) {
-	var out kscapi.W7ModulesIntegrityInfo
+func (s *Server) ModulesIntegrityInfo(ctx context.Context) (kscapi.ModulesIntegrityInfo, error) {
+	var out kscapi.ModulesIntegrityInfo
 	err := s.client.runExtOp(ctx, OpGetModulesIntegrityInfo, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = s.client.native.GetModulesIntegrityInfo(ctx, b)
 		return rerr
 	})
 	if err != nil {
-		return kscapi.W7ModulesIntegrityInfo{}, upstreamError("could not get modules integrity info", err)
+		return kscapi.ModulesIntegrityInfo{}, upstreamError("could not get modules integrity info", err)
 	}
 	return out, nil
 }
@@ -380,8 +380,8 @@ func (m *Mobile) PkiEnabled(ctx context.Context) (bool, error) {
 	return out, nil
 }
 
-func (m *Mobile) IssuanceSettings(ctx context.Context) ([]kscapi.W7MdmIssuanceSettings, error) {
-	var out []kscapi.W7MdmIssuanceSettings
+func (m *Mobile) IssuanceSettings(ctx context.Context) ([]kscapi.MdmIssuanceSettings, error) {
+	var out []kscapi.MdmIssuanceSettings
 	err := m.client.runExtOp(ctx, OpGetMdmIssuanceSettings, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = m.client.native.GetMdmIssuanceSettings(ctx, b)
@@ -393,8 +393,8 @@ func (m *Mobile) IssuanceSettings(ctx context.Context) ([]kscapi.W7MdmIssuanceSe
 	return out, nil
 }
 
-func (m *Mobile) CommandsLibrary(ctx context.Context) ([]kscapi.W7MobileCommandDef, error) {
-	var out []kscapi.W7MobileCommandDef
+func (m *Mobile) CommandsLibrary(ctx context.Context) ([]kscapi.MobileCommandDef, error) {
+	var out []kscapi.MobileCommandDef
 	err := m.client.runExtOp(ctx, OpGetMobileCommandsLibrary, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = m.client.native.GetMobileCommandsLibrary(ctx, b)

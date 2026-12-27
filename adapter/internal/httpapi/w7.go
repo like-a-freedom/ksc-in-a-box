@@ -7,7 +7,7 @@ import (
 	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
-func w7Routes() []route {
+func serverRoutes() []route {
 	return []route{
 		// W7 Server Settings
 		{method: http.MethodGet, path: "/v1/server/shared-folder", operationID: "getAdmSharedFolder", serve: (*Handler).serveAdmSharedFolderGet},
