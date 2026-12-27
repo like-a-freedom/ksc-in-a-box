@@ -20,7 +20,7 @@ import (
 	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
-func TestLiveW1HTTPGroupsAcceptance(t *testing.T) {
+func TestLiveGroupsDevicesHTTPGroupsAcceptance(t *testing.T) {
 	if os.Getenv("KSC_LIVE_TEST") != "1" {
 		t.Skip("set KSC_LIVE_TEST=1 to run opt-in live W1 HTTP acceptance")
 	}

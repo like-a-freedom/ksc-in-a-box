@@ -17,7 +17,7 @@ import (
 	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
-func TestLiveW2ClosureHTTP(t *testing.T) {
+func TestLivePoliciesHTTP(t *testing.T) {
 	if os.Getenv("KSC_LIVE_TEST") != "1" {
 		t.Skip("set KSC_LIVE_TEST=1")
 	}
@@ -36,12 +36,12 @@ func TestLiveW2ClosureHTTP(t *testing.T) {
 	if !roots.AppendCertsFromPEM(caPEM) {
 		t.Fatal("bad ca")
 	}
-	key, err := adapter.NewReferenceKey([]byte("live-w2-closure-key-32-bytes-001"))
+	key, err := adapter.NewReferenceKey([]byte("live-w3-closure-key-32-bytes-001"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	policy, err := adapter.NewCapabilityPolicy(adapter.CapabilityPolicyConfig{
-		TargetGeneration: "live-w2-closure-1",
+		TargetGeneration: "live-w3-closure-1",
 		AllowedImpacts:   []adapter.Impact{adapter.ImpactRead, adapter.ImpactUpdate, adapter.ImpactExecute, adapter.ImpactDestructive},
 	})
 	if err != nil {
@@ -49,7 +49,7 @@ func TestLiveW2ClosureHTTP(t *testing.T) {
 	}
 	client, err := adapter.NewClient(adapter.Config{
 		Endpoint:         endpoint,
-		TargetGeneration: "live-w2-closure-1",
+		TargetGeneration: "live-w3-closure-1",
 		ReferenceKey:     key,
 		RootCAs:          roots,
 		Authorize:        policy.Authorize,
@@ -64,7 +64,7 @@ func TestLiveW2ClosureHTTP(t *testing.T) {
 	defer func() { _ = client.Close(context.Background()) }()
 	h, err := NewHandler(HandlerConfig{
 		Client:      client,
-		BearerToken: "live-w2-closure-token-123",
+		BearerToken: "live-w3-closure-token-123",
 		MaxInFlight: 2,
 		MaxQueue:    2,
 		Policy:      policy,
@@ -78,7 +78,7 @@ func TestLiveW2ClosureHTTP(t *testing.T) {
 			_ = json.NewEncoder(&buf).Encode(body)
 		}
 		r := httptest.NewRequest(method, path, &buf)
-		r.Header.Set("Authorization", "Bearer live-w2-closure-token-123")
+		r.Header.Set("Authorization", "Bearer live-w3-closure-token-123")
 		if body != nil {
 			r.Header.Set("Content-Type", "application/json")
 		}
@@ -88,19 +88,41 @@ func TestLiveW2ClosureHTTP(t *testing.T) {
 		return w
 	}
 
-	// Resolve bogus ID should be a clean upstream/not-found error, not 500.
-	w := call(http.MethodPost, "/v1/tasks/resolve", map[string]any{"prts_task_id": "nonexistent-probe"})
-	if w.Code >= 500 && w.Code != http.StatusBadGateway {
-		t.Fatalf("resolve bogus = %d", w.Code)
+	// Managed roots ref via facade read.
+	w := call(http.MethodGet, "/v1/groups/roots", nil)
+	if w.Code != http.StatusOK {
+		t.Fatalf("listGroupRoots = %d", w.Code)
 	}
-	// Statistics request on bogus ID is accepted by KSC ({} ack) — pipeline should return 202.
-	w = call(http.MethodPost, "/v1/tasks/statistics/request", map[string]any{"task_ids": []string{"nonexistent-probe"}})
-	if w.Code != http.StatusAccepted {
-		t.Fatalf("requestTaskStatistics = %d body=%s", w.Code, w.Body.String())
+	var rootsPage struct {
+		Items []struct {
+			Ref string `json:"ref"`
+		} `json:"items"`
 	}
-	// Revision read on missing object returns KLTSK 3702 -> mapped upstream error, not panic/500.
-	w = call(http.MethodGet, "/v1/tasks/revisions/0_0", nil)
-	if w.Code == http.StatusInternalServerError {
-		t.Fatalf("getTaskByRevision = 500 body=%s", w.Body.String())
+	if err := json.Unmarshal(w.Body.Bytes(), &rootsPage); err != nil || len(rootsPage.Items) == 0 {
+		t.Fatalf("decode roots: %v body=%s", err, w.Body.String())
+	}
+	groupRef := rootsPage.Items[0].Ref
+
+	// Policy create/update/delete lifecycle.
+	w = call(http.MethodPost, "/v1/policies", map[string]any{
+		"display_name": "live-w3-probe-policy", "product": "AKVP", "version": "17.0", "group_ref": groupRef,
+	})
+	if w.Code != http.StatusCreated {
+		t.Fatalf("createPolicy = %d body=%s", w.Code, w.Body.String())
+	}
+	var created struct {
+		Ref string `json:"ref"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &created); err != nil || created.Ref == "" {
+		t.Fatalf("decode createPolicy: %v body=%s", err, w.Body.String())
+	}
+	defer call(http.MethodDelete, "/v1/policies/"+created.Ref, nil)
+	w = call(http.MethodGet, "/v1/policies/"+created.Ref, nil)
+	if w.Code != http.StatusOK {
+		t.Fatalf("getPolicy = %d", w.Code)
+	}
+	w = call(http.MethodGet, "/v1/policies/"+created.Ref+"/contents", nil)
+	if w.Code != http.StatusOK {
+		t.Fatalf("getPolicyContents = %d body=%s", w.Code, w.Body.String())
 	}
 }

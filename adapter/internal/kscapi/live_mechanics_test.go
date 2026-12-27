@@ -83,7 +83,7 @@ func livePost(t *testing.T, hc *http.Client, endpoint, path, sessionID, auth str
 	return out
 }
 
-func TestLiveW0AsyncActionAndChunkedUpload(t *testing.T) {
+func TestLiveMechanicsAsyncActionAndChunkedUpload(t *testing.T) {
 	endpoint, account, password, roots := liveKSCEnv(t)
 	tr := &http.Transport{
 		TLSClientConfig:     &tls.Config{MinVersion: tls.VersionTLS12, RootCAs: roots},
@@ -201,7 +201,7 @@ func TestLiveW0AsyncActionAndChunkedUpload(t *testing.T) {
 	}
 }
 
-func TestLiveW1GroupsCRUD(t *testing.T) {
+func TestLiveGroupsCRUD(t *testing.T) {
 	endpoint, account, password, roots := liveKSCEnv(t)
 	client, err := NewClient(TransportConfig{
 		Endpoint:       endpoint,

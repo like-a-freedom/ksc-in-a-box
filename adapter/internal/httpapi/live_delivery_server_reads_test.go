@@ -14,7 +14,7 @@ import (
 	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
-func TestLiveReadRoutesW5ToW7(t *testing.T) {
+func TestLiveReadRoutesDeliveryToServer(t *testing.T) {
 	if os.Getenv("KSC_LIVE_TEST") != "1" {
 		t.Skip("set KSC_LIVE_TEST=1 to run live read acceptance against kscl17-server-1")
 	}
