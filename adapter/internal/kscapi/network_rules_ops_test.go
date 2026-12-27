@@ -13,7 +13,7 @@ import (
 
 func traceIDForTest() [16]byte { return [16]byte{9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9} }
 
-func TestW1ClosureOpsDispatch(t *testing.T) {
+func TestGroupsClosureOpsDispatch(t *testing.T) {
 	var calls []string
 	record := func(name, body string) ktest.HandlerFunc {
 		return func(w http.ResponseWriter, _ *http.Request, _ ktest.Call) {

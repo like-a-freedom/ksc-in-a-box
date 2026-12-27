@@ -124,7 +124,7 @@ func closureReq(t *testing.T, h *Handler, method, path string, body any) *httpte
 	return w
 }
 
-func TestW1ClosureHTTPWritesAndPolicy(t *testing.T) {
+func TestGroupsClosureHTTPWritesAndPolicy(t *testing.T) {
 	peer := newClosurePeer(t)
 
 	// Read-only policy: writes are 403 before any KSC mutation call.

@@ -2,11 +2,113 @@ package kscapiadapter
 
 import (
 	"context"
-	"encoding/json/jsontext"
-
-	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/kscapi"
-	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/telemetry"
+	jsontext "encoding/json/jsontext"
+	kscapi "github.com/like-a-freedom/ksc-in-a-box/adapter/internal/kscapi"
+	telemetry "github.com/like-a-freedom/ksc-in-a-box/adapter/internal/telemetry"
 )
+
+func (p *Policies) ListForGroup(ctx context.Context, groupRef GroupRef) ([]kscapi.PolicyData, error) {
+	if p == nil || p.client == nil {
+		return nil, configError("policy operations require a configured client", nil)
+	}
+	var out []kscapi.PolicyData
+	err := p.client.runExtOp(ctx, OpListGroupPolicies, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, trace *telemetry.Trace) error {
+		gid, rerr := p.client.resolveGroupID(ctx, b, trace.ID, groupRef)
+		if rerr != nil {
+			return rerr
+		}
+		out, rerr = p.client.native.ListPoliciesForGroup(ctx, b, int64(gid))
+		return rerr
+	})
+	if err != nil {
+		return nil, upstreamError("could not list group policies", err)
+	}
+	return out, nil
+}
+
+func (p *Policies) ListEffectiveForGroup(ctx context.Context, groupRef GroupRef) ([]kscapi.PolicyData, error) {
+	if p == nil || p.client == nil {
+		return nil, configError("policy operations require a configured client", nil)
+	}
+	var out []kscapi.PolicyData
+	err := p.client.runExtOp(ctx, OpListEffectiveGroupPolicies, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, trace *telemetry.Trace) error {
+		gid, rerr := p.client.resolveGroupID(ctx, b, trace.ID, groupRef)
+		if rerr != nil {
+			return rerr
+		}
+		out, rerr = p.client.native.ListEffectivePoliciesForGroup(ctx, b, int64(gid))
+		return rerr
+	})
+	if err != nil {
+		return nil, upstreamError("could not list effective group policies", err)
+	}
+	return out, nil
+}
+
+func (p *Policies) Get(ctx context.Context, policyID int64) (kscapi.PolicyData, error) {
+	var out kscapi.PolicyData
+	err := p.client.runExtOp(ctx, OpGetPolicy, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		var rerr error
+		out, rerr = p.client.native.GetPolicyData(ctx, b, policyID)
+		return rerr
+	})
+	if err != nil {
+		return kscapi.PolicyData{}, upstreamError("could not get policy", err)
+	}
+	return out, nil
+}
+
+func (p *Policies) Delete(ctx context.Context, policyID int64) error {
+	return p.client.runExtOp(ctx, OpDeletePolicy, ImpactDestructive, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		return p.client.native.DeletePolicy(ctx, b, policyID)
+	})
+}
+
+func (p *Policies) SetActive(ctx context.Context, policyID int64, active bool) error {
+	return p.client.runExtOp(ctx, OpSetPolicyActive, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		return p.client.native.MakePolicyActive(ctx, b, policyID, active)
+	})
+}
+
+func (p *Policies) MakeRoaming(ctx context.Context, policyID int64) error {
+	return p.client.runExtOp(ctx, OpMakePolicyRoaming, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		return p.client.native.MakePolicyRoaming(ctx, b, policyID)
+	})
+}
+
+func (p *Policies) Outbreak(ctx context.Context) ([]kscapi.OutbreakPolicy, error) {
+	var out []kscapi.OutbreakPolicy
+	err := p.client.runExtOp(ctx, OpGetOutbreakPolicies, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		var rerr error
+		out, rerr = p.client.native.GetOutbreakPolicies(ctx, b)
+		return rerr
+	})
+	if err != nil {
+		return nil, upstreamError("could not read outbreak policies", err)
+	}
+	return out, nil
+}
+
+func (p *Policies) ListProfiles(ctx context.Context, policyID, revision int64) ([]string, error) {
+	var out []string
+	err := p.client.runExtOp(ctx, OpListPolicyProfiles, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		var rerr error
+		out, rerr = p.client.native.ListPolicyProfiles(ctx, b, policyID, revision)
+		return rerr
+	})
+	if err != nil {
+		return nil, upstreamError("could not list policy profiles", err)
+	}
+	return out, nil
+}
+
+func (p *Policies) DeleteProfile(ctx context.Context, policyID int64, name string) error {
+	return p.client.runExtOp(ctx, OpDeletePolicyProfile, ImpactDestructive, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		return p.client.native.DeletePolicyProfile(ctx, b, policyID, name)
+	})
+}
+
+// --- W4 Events / Incidents / Reports ---
 
 func (p *Policies) GetExtAudRevision(ctx context.Context, objID int64, objType kscapi.ExtAudObjectType, revision int64) (kscapi.ExtAudRevision, error) {
 	var out kscapi.ExtAudRevision

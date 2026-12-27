@@ -12,7 +12,7 @@ import (
 	ktest "github.com/like-a-freedom/ksc-in-a-box/adapter/internal/kscapitest"
 )
 
-func TestW1ExtHTTPRoutesReadOnlyPolicyAndMAC(t *testing.T) {
+func TestGroupsExtHTTPRoutesReadOnlyPolicyAndMAC(t *testing.T) {
 	peer := ktest.NewPeer(t)
 	peer.On(http.MethodPost, func(w http.ResponseWriter, _ *http.Request, call ktest.Call) {
 		switch call.Method {

@@ -1,33 +1,29 @@
 package kscapiadapter
 
-// W3 closure canonical dotted Operation IDs.
+// PolicyClosureDescriptors returns descriptors for W3 closure methods.
 const (
-	OpGetExtAudRevision          Operation = "ext_aud.revision.get"
-	OpUpdateExtAudRevisionDesc   Operation = "ext_aud.revision.update_desc"
-	OpFinalDeleteExtAud          Operation = "ext_aud.objects.delete"
-	OpCreatePolicy               Operation = "policies.create"
-	OpUpdatePolicy               Operation = "policies.update"
 	OpCopyOrMovePolicy           Operation = "policies.copy_move"
-	OpSetOutbreakPolicies        Operation = "policies.outbreak.set"
-	OpGetPolicyContents          Operation = "policies.contents.get"
-	OpRevertPolicy               Operation = "policies.revert"
-	OpImportPolicy               Operation = "policies.import"
-	OpExportPolicyURI            Operation = "policies.export_uri"
-	OpImportPolicyByURI          Operation = "policies.import_uri"
-	OpGetPolicyProfile           Operation = "policies.profiles.get"
+	OpCreatePolicy               Operation = "policies.create"
 	OpCreatePolicyProfile        Operation = "policies.profiles.create"
-	OpUpdatePolicyProfile        Operation = "policies.profiles.update"
-	OpRenamePolicyProfile        Operation = "policies.profiles.rename"
-	OpGetPolicyProfileSettings   Operation = "policies.profiles.settings.get"
-	OpSetPolicyProfilePriority   Operation = "policies.profiles.priorities.set"
-	OpGetEffectiveContents       Operation = "policies.effective_contents.get"
-	OpExportPolicyProfile        Operation = "policies.profiles.export"
-	OpImportPolicyProfile        Operation = "policies.profiles.import"
 	OpExportPolicyBlob           Operation = "policies.export"
+	OpExportPolicyProfile        Operation = "policies.profiles.export"
+	OpExportPolicyURI            Operation = "policies.export_uri"
+	OpGetEffectiveContents       Operation = "policies.effective_contents.get"
+	OpGetPolicyContents          Operation = "policies.contents.get"
+	OpGetPolicyProfile           Operation = "policies.profiles.get"
 	OpGetPolicyProfilePriorities Operation = "policies.profiles.priorities.get"
+	OpGetPolicyProfileSettings   Operation = "policies.profiles.settings.get"
+	OpImportPolicy               Operation = "policies.import"
+	OpImportPolicyByURI          Operation = "policies.import_uri"
+	OpImportPolicyProfile        Operation = "policies.profiles.import"
+	OpRenamePolicyProfile        Operation = "policies.profiles.rename"
+	OpRevertPolicy               Operation = "policies.revert"
+	OpSetOutbreakPolicies        Operation = "policies.outbreak.set"
+	OpSetPolicyProfilePriority   Operation = "policies.profiles.priorities.set"
+	OpUpdatePolicy               Operation = "policies.update"
+	OpUpdatePolicyProfile        Operation = "policies.profiles.update"
 )
 
-// PolicyClosureDescriptors returns descriptors for W3 closure methods.
 func PolicyClosureDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		readDesc(OpGetExtAudRevision, "getExtAudRevision", "ExtAud.GetRevision"),

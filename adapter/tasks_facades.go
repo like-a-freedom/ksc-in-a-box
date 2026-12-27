@@ -2,12 +2,95 @@ package kscapiadapter
 
 import (
 	"context"
-	"encoding/json/jsontext"
+	jsontext "encoding/json/jsontext"
+	kscapi "github.com/like-a-freedom/ksc-in-a-box/adapter/internal/kscapi"
+	telemetry "github.com/like-a-freedom/ksc-in-a-box/adapter/internal/telemetry"
 	"strings"
-
-	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/kscapi"
-	"github.com/like-a-freedom/ksc-in-a-box/adapter/internal/telemetry"
 )
+
+func (t *Tasks) Get(ctx context.Context, taskID string) (kscapi.TaskSummary, error) {
+	var out kscapi.TaskSummary
+	err := t.client.runExtOp(ctx, OpGetTask, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		var rerr error
+		out, rerr = t.client.native.GetTask(ctx, b, taskID)
+		return rerr
+	})
+	if err != nil {
+		return kscapi.TaskSummary{}, upstreamError("could not get task", err)
+	}
+	return out, nil
+}
+
+func (t *Tasks) Stats(ctx context.Context, taskID string) (kscapi.TaskStatistics, error) {
+	var out kscapi.TaskStatistics
+	err := t.client.runExtOp(ctx, OpGetTaskStats, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		var rerr error
+		out, rerr = t.client.native.GetTaskStatistics(ctx, b, taskID)
+		return rerr
+	})
+	if err != nil {
+		return kscapi.TaskStatistics{}, upstreamError("could not get task statistics", err)
+	}
+	return out, nil
+}
+
+func (t *Tasks) Run(ctx context.Context, taskID string) error {
+	return t.client.runExtOp(ctx, OpRunTask, ImpactExecute, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		return t.client.native.RunTask(ctx, b, taskID)
+	})
+}
+
+func (t *Tasks) Suspend(ctx context.Context, taskID string) error {
+	return t.client.runExtOp(ctx, OpSuspendTask, ImpactExecute, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		return t.client.native.SuspendTask(ctx, b, taskID)
+	})
+}
+
+func (t *Tasks) Resume(ctx context.Context, taskID string) error {
+	return t.client.runExtOp(ctx, OpResumeTask, ImpactExecute, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		return t.client.native.ResumeTask(ctx, b, taskID)
+	})
+}
+
+func (t *Tasks) Cancel(ctx context.Context, taskID string) error {
+	return t.client.runExtOp(ctx, OpCancelTask, ImpactExecute, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		return t.client.native.CancelTask(ctx, b, taskID)
+	})
+}
+
+func (t *Tasks) Delete(ctx context.Context, taskID string) error {
+	return t.client.runExtOp(ctx, OpDeleteTask, ImpactDestructive, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		return t.client.native.DeleteTask(ctx, b, taskID)
+	})
+}
+
+func (t *Tasks) GroupID(ctx context.Context, taskID string) (int64, error) {
+	var id int64
+	err := t.client.runExtOp(ctx, OpGetTaskGroup, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		var rerr error
+		id, rerr = t.client.native.GetTaskGroup(ctx, b, taskID)
+		return rerr
+	})
+	if err != nil {
+		return 0, upstreamError("could not get task group", err)
+	}
+	return id, nil
+}
+
+func (t *Tasks) Export(ctx context.Context, taskID string) ([]byte, error) {
+	var out []byte
+	err := t.client.runExtOp(ctx, OpExportTask, ImpactRead, 1<<20, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+		var rerr error
+		out, rerr = t.client.native.ExportTask(ctx, b, taskID)
+		return rerr
+	})
+	if err != nil {
+		return nil, upstreamError("could not export task", err)
+	}
+	return out, nil
+}
+
+// --- W3 Policies ---
 
 func (t *Tasks) RequestStatistics(ctx context.Context, taskIDs []string) error {
 	return t.client.runExtOp(ctx, OpRequestTaskStatistics, ImpactExecute, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {

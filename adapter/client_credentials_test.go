@@ -47,7 +47,7 @@ func TestGroupChildRefRoundTripAndRejection(t *testing.T) {
 	}
 }
 
-func TestW1ClientDefaultReadOnlyAndAsyncGateIsolation(t *testing.T) {
+func TestGroupsClientDefaultReadOnlyAndAsyncGateIsolation(t *testing.T) {
 	var started atomic.Int32
 	var releaseDelete = make(chan struct{})
 	var mu sync.Mutex

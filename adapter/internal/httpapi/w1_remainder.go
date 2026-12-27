@@ -885,7 +885,7 @@ func (h *Handler) serveW1RGetChildComputer(w *responseWriter, r *http.Request, r
 		return
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Rules().GetAdChildComputer(ctx, id)
+		return h.client.Discovery().GetAdChildComputer(ctx, id)
 	})
 }
 

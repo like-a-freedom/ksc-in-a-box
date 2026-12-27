@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestW1DescriptorsValidityUniquenessAndReadOnlyPolicy(t *testing.T) {
+func TestGroupsDescriptorsValidityUniquenessAndReadOnlyPolicy(t *testing.T) {
 	baseline := BaselineDescriptors()
 	w1 := CoreDescriptors()
 	if len(w1) != 9 {
@@ -50,7 +50,7 @@ func TestW1DescriptorsValidityUniquenessAndReadOnlyPolicy(t *testing.T) {
 	}
 }
 
-func TestW1FingerprintETagsDeterministicAndSensitive(t *testing.T) {
+func TestGroupsFingerprintETagsDeterministicAndSensitive(t *testing.T) {
 	g1, err := GroupFingerprintETag(0, "Servers")
 	if err != nil {
 		t.Fatalf("GroupFingerprintETag: %v", err)

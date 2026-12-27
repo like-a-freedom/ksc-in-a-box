@@ -11,7 +11,7 @@ import (
 	ktest "github.com/like-a-freedom/ksc-in-a-box/adapter/internal/kscapitest"
 )
 
-func TestW1ExtDescriptorsValidAndUnique(t *testing.T) {
+func TestGroupsExtDescriptorsValidAndUnique(t *testing.T) {
 	seen := map[Operation]bool{}
 	seenOAPI := map[string]bool{}
 	for _, d := range AllDescriptors() {
@@ -29,7 +29,7 @@ func TestW1ExtDescriptorsValidAndUnique(t *testing.T) {
 	}
 }
 
-func TestW1ExtTagsSafetyGuardAndDefaultReadOnly(t *testing.T) {
+func TestGroupsExtTagsSafetyGuardAndDefaultReadOnly(t *testing.T) {
 	var hostTagsCalled atomic.Bool
 	writeJSONResp := func(w http.ResponseWriter, v any) {
 		w.Header().Set("Content-Type", "application/json")

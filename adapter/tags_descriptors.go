@@ -28,38 +28,6 @@ const (
 	OpListDeviceInvPatches  Operation = "devices.inventory.patches.list"
 )
 
-func readDesc(id Operation, openAPIID string, methods ...string) OperationDescriptor {
-	return OperationDescriptor{
-		ID:                 id,
-		OpenAPIOperationID: openAPIID,
-		Impact:             ImpactRead,
-		Replay:             ReplayIdempotent,
-		BlastRadius:        BlastRadiusTarget,
-		Precondition:       PreconditionNone,
-		Guarantee:          GuaranteeVerified,
-		Duration:           DurationBounded,
-		Secrets:            SecretsNone,
-		Evidence:           EvidenceObserved,
-		NativeMethods:      methods,
-	}
-}
-
-func deleteDesc(id Operation, openAPIID string, evidence EvidenceLevel, methods ...string) OperationDescriptor {
-	return OperationDescriptor{
-		ID:                 id,
-		OpenAPIOperationID: openAPIID,
-		Impact:             ImpactDestructive,
-		Replay:             ReplayUnknown,
-		BlastRadius:        BlastRadiusServer,
-		Precondition:       PreconditionNone,
-		Guarantee:          GuaranteeAccepted,
-		Duration:           DurationBounded,
-		Secrets:            SecretsNone,
-		Evidence:           evidence,
-		NativeMethods:      methods,
-	}
-}
-
 // TagsRulesDescriptors returns descriptors for the live-probed W1.4 domains.
 // HWInvStorage.ExportHWInvStorage2 is intentionally excluded because it fails
 // asynchronously with KLSTD 1194 on KSC Linux 17.0.0.3992.

@@ -148,7 +148,7 @@ func (h *Handler) serveMoveRuleCreate(w *responseWriter, r *http.Request, reques
 	h.serveWriteBody(w, r, requestID, "createMoveRule", func() bool {
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, func(ctx context.Context) (any, int, error) {
-		id, err := h.client.Rules().CreateMoveRule(ctx, body.toInput())
+		id, err := h.client.Discovery().CreateMoveRule(ctx, body.toInput())
 		if err != nil {
 			return nil, 0, err
 		}
@@ -189,7 +189,7 @@ func (h *Handler) serveMoveRuleUpdate(w *responseWriter, r *http.Request, reques
 			if !ok {
 				return adapter.ETag{}, &adapter.Error{Code: adapter.ErrNotFound, Message: "resource not found"}
 			}
-			rule, err := h.client.Rules().GetMoveRule(ctx, id)
+			rule, err := h.client.Discovery().GetMoveRule(ctx, id)
 			if err != nil {
 				return adapter.ETag{}, err
 			}
@@ -200,7 +200,7 @@ func (h *Handler) serveMoveRuleUpdate(w *responseWriter, r *http.Request, reques
 			if !ok {
 				return nil, "", "", "", nil, 0, &adapter.Error{Code: adapter.ErrNotFound, Message: "resource not found"}
 			}
-			if err := h.client.Rules().UpdateMoveRule(ctx, id, body.toInput()); err != nil {
+			if err := h.client.Discovery().UpdateMoveRule(ctx, id, body.toInput()); err != nil {
 				return nil, "", "", "", nil, 0, err
 			}
 			return map[string]any{"updated": true}, "", adapter.OutcomeSucceeded, adapter.GuaranteeAccepted, nil, http.StatusOK, nil
@@ -236,7 +236,7 @@ func (h *Handler) serveMoveRulesUpdate(w *responseWriter, r *http.Request, reque
 		for i, rule := range body.Rules {
 			rules[i] = rule.toInput()
 		}
-		if err := h.client.Rules().UpdateMoveRules(ctx, rules); err != nil {
+		if err := h.client.Discovery().UpdateMoveRules(ctx, rules); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"updated": len(body.Rules)}, http.StatusOK, nil
@@ -259,7 +259,7 @@ func (h *Handler) serveMoveRuleOrder(w *responseWriter, r *http.Request, request
 	h.serveWriteBody(w, r, requestID, "setMoveRuleOrder", func() bool {
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Rules().SetMoveRuleOrder(ctx, body.RuleIDs); err != nil {
+		if err := h.client.Discovery().SetMoveRuleOrder(ctx, body.RuleIDs); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ordered": len(body.RuleIDs)}, http.StatusOK, nil
@@ -277,7 +277,7 @@ func (h *Handler) serveMoveRulesExecute(w *responseWriter, r *http.Request, requ
 	h.serveWriteBody(w, r, requestID, "executeMoveRulesNow", func() bool {
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, func(ctx context.Context) (any, int, error) {
-		guid, err := h.client.Rules().ExecuteMoveRulesNow(ctx, body.GroupID, body.RuleIDs, body.Options)
+		guid, err := h.client.Discovery().ExecuteMoveRulesNow(ctx, body.GroupID, body.RuleIDs, body.Options)
 		if err != nil {
 			return nil, 0, err
 		}
@@ -313,7 +313,7 @@ func (b scanRangeBody) toInput() adapter.ScanRangeInput {
 
 func (h *Handler) serveScanRangesList(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Rules().ListScanRanges(ctx)
+		return h.client.Discovery().ListScanRanges(ctx)
 	})
 }
 
@@ -322,7 +322,7 @@ func (h *Handler) serveScanRangeCreate(w *responseWriter, r *http.Request, reque
 	h.serveWriteBody(w, r, requestID, "createScanRange", func() bool {
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, func(ctx context.Context) (any, int, error) {
-		res, err := h.client.Rules().CreateScanRange(ctx, body.toInput())
+		res, err := h.client.Discovery().CreateScanRange(ctx, body.toInput())
 		if err != nil {
 			return nil, 0, err
 		}
@@ -363,7 +363,7 @@ func (h *Handler) serveScanRangeUpdate(w *responseWriter, r *http.Request, reque
 			if !ok {
 				return adapter.ETag{}, &adapter.Error{Code: adapter.ErrNotFound, Message: "resource not found"}
 			}
-			cur, err := h.client.Rules().GetScanRange(ctx, id)
+			cur, err := h.client.Discovery().GetScanRange(ctx, id)
 			if err != nil {
 				return adapter.ETag{}, err
 			}
@@ -374,7 +374,7 @@ func (h *Handler) serveScanRangeUpdate(w *responseWriter, r *http.Request, reque
 			if !ok {
 				return nil, "", "", "", nil, 0, &adapter.Error{Code: adapter.ErrNotFound, Message: "resource not found"}
 			}
-			res, err := h.client.Rules().UpdateScanRange(ctx, id, body.toInput())
+			res, err := h.client.Discovery().UpdateScanRange(ctx, id, body.toInput())
 			if err != nil {
 				return nil, "", "", "", nil, 0, err
 			}
@@ -404,7 +404,7 @@ func (h *Handler) serveScanRangeUpdatePreview(w *responseWriter, r *http.Request
 
 func (h *Handler) serveScanRangeNotify(w *responseWriter, r *http.Request, requestID string) {
 	h.serveWriteBody(w, r, requestID, "notifyScanTask", func() bool { return true }, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Rules().NotifyScanTask(ctx); err != nil {
+		if err := h.client.Discovery().NotifyScanTask(ctx); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"notified": true}, http.StatusOK, nil
@@ -428,7 +428,7 @@ func (h *Handler) serveNetworkCreate(w *responseWriter, r *http.Request, request
 	h.serveWriteBody(w, r, requestID, "createNetwork", func() bool {
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, func(ctx context.Context) (any, int, error) {
-		id, err := h.client.Rules().CreateNetwork(ctx, body.Name)
+		id, err := h.client.Discovery().CreateNetwork(ctx, body.Name)
 		if err != nil {
 			return nil, 0, err
 		}
@@ -469,7 +469,7 @@ func (h *Handler) serveNetworkUpdate(w *responseWriter, r *http.Request, request
 			if !ok {
 				return adapter.ETag{}, &adapter.Error{Code: adapter.ErrNotFound, Message: "resource not found"}
 			}
-			net, found, err := h.client.Rules().GetNetwork(ctx, id)
+			net, found, err := h.client.Discovery().GetNetwork(ctx, id)
 			if err != nil {
 				return adapter.ETag{}, err
 			}
@@ -484,7 +484,7 @@ func (h *Handler) serveNetworkUpdate(w *responseWriter, r *http.Request, request
 				return nil, "", "", "", nil, 0, &adapter.Error{Code: adapter.ErrNotFound, Message: "resource not found"}
 			}
 			in := adapter.NetworkInput{ID: id, Name: body.Name, EnableAutoUA: body.EnableAutoUA, Locations: body.Locations}
-			if err := h.client.Rules().UpdateNetwork(ctx, in); err != nil {
+			if err := h.client.Discovery().UpdateNetwork(ctx, in); err != nil {
 				return nil, "", "", "", nil, 0, err
 			}
 			return map[string]any{"updated": true}, "", adapter.OutcomeSucceeded, adapter.GuaranteeAccepted, nil, http.StatusOK, nil
@@ -553,7 +553,7 @@ func (h *Handler) serveSubnetCreate(w *responseWriter, r *http.Request, requestI
 		if err != nil {
 			return nil, 0, err
 		}
-		name, err := h.client.Rules().CreateSubnet(ctx, settings)
+		name, err := h.client.Discovery().CreateSubnet(ctx, settings)
 		if err != nil {
 			return nil, 0, err
 		}
@@ -579,7 +579,7 @@ func (h *Handler) serveSubnetUpdate(w *responseWriter, r *http.Request, requestI
 		}
 		settings.IPAddress = nil
 		settings.Mask = nil
-		name, err := h.client.Rules().UpdateSubnet(ctx, ipLE, maskLE, settings)
+		name, err := h.client.Discovery().UpdateSubnet(ctx, ipLE, maskLE, settings)
 		if err != nil {
 			return nil, 0, err
 		}
@@ -607,7 +607,7 @@ func (h *Handler) serveSubnetDelete(w *responseWriter, r *http.Request, requestI
 		TargetGeneration: h.client.TargetGeneration(), KSCAccount: h.kscAccount,
 		Descriptor: desc, Policy: h.effectivePolicy(), AuditSink: h.auditSink, Logger: h.logger,
 		MutateAny: func(ctx context.Context, _ time.Duration) (any, string, adapter.Outcome, adapter.Guarantee, *adapter.ReconcileHint, int, error) {
-			if err := h.client.Rules().DeleteSubnet(ctx, ipLE, maskLE); err != nil {
+			if err := h.client.Discovery().DeleteSubnet(ctx, ipLE, maskLE); err != nil {
 				return nil, "", "", "", nil, 0, err
 			}
 			return map[string]any{"deleted": true}, "", adapter.OutcomeSucceeded, adapter.GuaranteeAccepted, nil, http.StatusOK, nil
@@ -629,7 +629,7 @@ func (h *Handler) serveAdChildOUsList(w *responseWriter, r *http.Request, reques
 		id = 0
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Rules().ListAdChildOUs(ctx, id)
+		return h.client.Discovery().ListAdChildOUs(ctx, id)
 	})
 }
 
@@ -644,13 +644,13 @@ func (h *Handler) serveAdChildComputersList(w *responseWriter, r *http.Request, 
 		id = 0
 	}
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Rules().ListAdChildComputers(ctx, id)
+		return h.client.Discovery().ListAdChildComputers(ctx, id)
 	})
 }
 
 func (h *Handler) serveAdGroupsList(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Rules().ListAdGroups(ctx)
+		return h.client.Discovery().ListAdGroups(ctx)
 	})
 }
 
@@ -691,7 +691,7 @@ func (h *Handler) serveAdOUUpdate(w *responseWriter, r *http.Request, requestID 
 				}
 				id = v
 			}
-			ou, err := h.client.Rules().GetAdOU(ctx, id)
+			ou, err := h.client.Discovery().GetAdOU(ctx, id)
 			if err != nil {
 				return adapter.ETag{}, err
 			}
@@ -706,7 +706,7 @@ func (h *Handler) serveAdOUUpdate(w *responseWriter, r *http.Request, requestID 
 				}
 				id = v
 			}
-			if err := h.client.Rules().UpdateAdOU(ctx, id, *body.EnableAdScan); err != nil {
+			if err := h.client.Discovery().UpdateAdOU(ctx, id, *body.EnableAdScan); err != nil {
 				return nil, "", "", "", nil, 0, err
 			}
 			return map[string]any{"updated": true}, "", adapter.OutcomeSucceeded, adapter.GuaranteeAccepted, nil, http.StatusOK, nil
@@ -724,7 +724,7 @@ func (h *Handler) serveAdOUCreate(w *responseWriter, r *http.Request, requestID 
 	h.serveWriteBody(w, r, requestID, "createAdOU", func() bool {
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Rules().CreateAdOU(ctx, body.ObjectGUID, body.ParentGUID); err != nil {
+		if err := h.client.Discovery().CreateAdOU(ctx, body.ObjectGUID, body.ParentGUID); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"created": true, "object_guid": body.ObjectGUID}, http.StatusCreated, nil
@@ -740,7 +740,7 @@ func (h *Handler) serveAdOUDelete(w *responseWriter, r *http.Request, requestID 
 	h.serveWriteBody(w, r, requestID, "deleteAdOU", func() bool {
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Rules().DeleteAdOU(ctx, body.ObjectGUID); err != nil {
+		if err := h.client.Discovery().DeleteAdOU(ctx, body.ObjectGUID); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"deleted": true}, http.StatusOK, nil

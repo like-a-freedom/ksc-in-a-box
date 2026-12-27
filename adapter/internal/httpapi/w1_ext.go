@@ -429,18 +429,18 @@ func (h *Handler) serveTagRuleDeletePreview(w *responseWriter, r *http.Request, 
 
 func (h *Handler) serveMoveRulesList(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Rules().ListMoveRules(ctx)
+		return h.client.Discovery().ListMoveRules(ctx)
 	})
 }
 
 func (h *Handler) serveMoveRuleGet(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadByIntRef(w, r, requestID, "/v1/move-rules/{ref}", adapter.RefKindMoveRule, func(ctx context.Context, id int) (any, error) {
-		return h.client.Rules().GetMoveRule(ctx, id)
+		return h.client.Discovery().GetMoveRule(ctx, id)
 	})
 }
 
 func (h *Handler) serveMoveRuleDelete(w *responseWriter, r *http.Request, requestID string) {
-	h.serveDeleteByIntRef(w, r, requestID, "/v1/move-rules/{ref}", "deleteMoveRule", adapter.RefKindMoveRule, h.client.Rules().DeleteMoveRule)
+	h.serveDeleteByIntRef(w, r, requestID, "/v1/move-rules/{ref}", "deleteMoveRule", adapter.RefKindMoveRule, h.client.Discovery().DeleteMoveRule)
 }
 
 func (h *Handler) serveMoveRuleDeletePreview(w *responseWriter, r *http.Request, requestID string) {
@@ -449,12 +449,12 @@ func (h *Handler) serveMoveRuleDeletePreview(w *responseWriter, r *http.Request,
 
 func (h *Handler) serveScanRangeGet(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadByIntRef(w, r, requestID, "/v1/scan-ranges/{ref}", adapter.RefKindScanRange, func(ctx context.Context, id int) (any, error) {
-		return h.client.Rules().GetScanRange(ctx, id)
+		return h.client.Discovery().GetScanRange(ctx, id)
 	})
 }
 
 func (h *Handler) serveScanRangeDelete(w *responseWriter, r *http.Request, requestID string) {
-	h.serveDeleteByIntRef(w, r, requestID, "/v1/scan-ranges/{ref}", "deleteScanRange", adapter.RefKindScanRange, h.client.Rules().DeleteScanRange)
+	h.serveDeleteByIntRef(w, r, requestID, "/v1/scan-ranges/{ref}", "deleteScanRange", adapter.RefKindScanRange, h.client.Discovery().DeleteScanRange)
 }
 
 func (h *Handler) serveScanRangeDeletePreview(w *responseWriter, r *http.Request, requestID string) {
@@ -463,13 +463,13 @@ func (h *Handler) serveScanRangeDeletePreview(w *responseWriter, r *http.Request
 
 func (h *Handler) serveNetworksList(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Rules().ListNetworks(ctx)
+		return h.client.Discovery().ListNetworks(ctx)
 	})
 }
 
 func (h *Handler) serveNetworkGet(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadByIntRef(w, r, requestID, "/v1/networks/{ref}", adapter.RefKindNlaNetwork, func(ctx context.Context, id int) (any, error) {
-		net, found, err := h.client.Rules().GetNetwork(ctx, id)
+		net, found, err := h.client.Discovery().GetNetwork(ctx, id)
 		if err != nil {
 			return nil, err
 		}
@@ -481,7 +481,7 @@ func (h *Handler) serveNetworkGet(w *responseWriter, r *http.Request, requestID 
 }
 
 func (h *Handler) serveNetworkDelete(w *responseWriter, r *http.Request, requestID string) {
-	h.serveDeleteByIntRef(w, r, requestID, "/v1/networks/{ref}", "deleteNetwork", adapter.RefKindNlaNetwork, h.client.Rules().DeleteNetwork)
+	h.serveDeleteByIntRef(w, r, requestID, "/v1/networks/{ref}", "deleteNetwork", adapter.RefKindNlaNetwork, h.client.Discovery().DeleteNetwork)
 }
 
 func (h *Handler) serveNetworkDeletePreview(w *responseWriter, r *http.Request, requestID string) {
@@ -490,7 +490,7 @@ func (h *Handler) serveNetworkDeletePreview(w *responseWriter, r *http.Request, 
 
 func (h *Handler) serveAdOUGet(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadByIntRef(w, r, requestID, "/v1/ad/ous/{ref}", adapter.RefKindAdOU, func(ctx context.Context, id int) (any, error) {
-		return h.client.Rules().GetAdOU(ctx, id)
+		return h.client.Discovery().GetAdOU(ctx, id)
 	})
 }
 

@@ -36,22 +36,6 @@ const (
 	OpGetHWInvObject        Operation = "inventory.hardware.object.get"
 )
 
-func updateDescW1(id Operation, openAPIID string, methods ...string) OperationDescriptor {
-	return OperationDescriptor{
-		ID:                 id,
-		OpenAPIOperationID: openAPIID,
-		Impact:             ImpactUpdate,
-		Replay:             ReplayUnknown,
-		BlastRadius:        BlastRadiusServer,
-		Precondition:       PreconditionNone,
-		Guarantee:          GuaranteeAccepted,
-		Duration:           DurationBounded,
-		Secrets:            SecretsNone,
-		Evidence:           EvidenceObserved,
-		NativeMethods:      methods,
-	}
-}
-
 // NetworkRulesDescriptors returns descriptors for W1 closure batches A/B.
 func NetworkRulesDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
@@ -94,3 +78,64 @@ func NetworkRulesDescriptors() []OperationDescriptor {
 	}
 	return out
 }
+
+// W1 remainder canonical dotted Operation IDs.
+const (
+	OpAdHostsGetChildComputer                Operation = "ad.get_child_computer"
+	OpHostGroupGroupIdSuper                  Operation = "groups.group_id_super"
+	OpHostGroupGetGroupInfo                  Operation = "groups.get_group_info"
+	OpHostGroupGetSubgroups                  Operation = "groups.get_subgroups"
+	OpHostGroupGetGroupId                    Operation = "groups.get_group_id"
+	OpHostGroupMoveHostsFromGroupToGroup     Operation = "groups.move_hosts_from_group_to_group"
+	OpHostGroupResolveAndMoveToGroup         Operation = "groups.resolve_and_move_to_group"
+	OpHostGroupGetDomains                    Operation = "groups.get_domains"
+	OpHostGroupGetDomainHosts                Operation = "groups.get_domain_hosts"
+	OpHostGroupAddDomain                     Operation = "groups.add_domain"
+	OpHostGroupDelDomain                     Operation = "groups.del_domain"
+	OpHostGroupRestartNetworkScanning        Operation = "groups.restart_network_scanning"
+	OpListTagsGetTags                        Operation = "tags.get_tags"
+	OpListTagsSetTags                        Operation = "tags.set_tags"
+	OpHostGroupAddHost                       Operation = "groups.add_host"
+	OpHostGroupUpdateHostsMultiple           Operation = "groups.update_hosts_multiple"
+	OpHostGroupRemoveHost                    Operation = "groups.remove_host"
+	OpHostGroupFindHostsAsync                Operation = "groups.find_hosts_async"
+	OpHostGroupFindHostsAsyncCancel          Operation = "groups.find_hosts_async_cancel"
+	OpHostGroupFindHostsAsyncGetAccessor     Operation = "groups.find_hosts_async_get_accessor"
+	OpHostGroupZeroVirusCountForGroup        Operation = "groups.zero_virus_count_for_group"
+	OpHostGroupZeroVirusCountForHosts        Operation = "groups.zero_virus_count_for_hosts"
+	OpHostGroupAddHostsForSync               Operation = "groups.add_hosts_for_sync"
+	OpHostGroupAddGroupHostsForSync          Operation = "groups.add_group_hosts_for_sync"
+	OpHostGroupGetHostProducts               Operation = "groups.get_host_products"
+	OpHostGroupSS_Read                       Operation = "groups.ss_read"
+	OpHostGroupSS_Write                      Operation = "groups.ss_write"
+	OpHostGroupSS_CreateSection              Operation = "groups.ss_create_section"
+	OpHostGroupSS_DeleteSection              Operation = "groups.ss_delete_section"
+	OpHostGroupSS_GetNames                   Operation = "groups.ss_get_names"
+	OpHostGroupGetRunTimeInfo                Operation = "groups.get_run_time_info"
+	OpHostGroupGetStaticInfo                 Operation = "groups.get_static_info"
+	OpHostGroupSetNextMode                   Operation = "groups.set_next_mode"
+	OpHostGroupGetHostfixesForProductOnHost  Operation = "groups.get_hostfixes_for_product_on_host"
+	OpHostGroupGetAllHostfixes               Operation = "groups.get_all_hostfixes"
+	OpHostGroupFindUsers                     Operation = "groups.find_users"
+	OpHostGroupSetLocInfo                    Operation = "groups.set_loc_info"
+	OpHostGroupGetHostTasks                  Operation = "groups.get_host_tasks"
+	OpHostGroupGetComponentsForProductOnHost Operation = "groups.get_components_for_product_on_host"
+	OpHostGroupGetInstanceStatistics         Operation = "groups.get_instance_statistics"
+	OpHWInvStorageAddHWInvObject             Operation = "inventory.hardware.add_hw_inv_object"
+	OpHWInvStorageSetHWInvObject             Operation = "inventory.hardware.set_hw_inv_object"
+	OpHWInvStorageDelHWInvObject             Operation = "inventory.hardware.del_hw_inv_object"
+	OpHWInvStorageSetWriteOffFlag            Operation = "inventory.hardware.set_write_off_flag"
+	OpHWInvStorageSetProcessingRules         Operation = "inventory.hardware.set_processing_rules"
+	OpHWInvStorageExportHWInvStorage2        Operation = "inventory.hardware.export_hw_inv_storage2"
+	OpHWInvStorageExportHWInvStorageCancel   Operation = "inventory.hardware.export_hw_inv_storage_cancel"
+	OpHWInvStorageExportHWInvStorageGetData  Operation = "inventory.hardware.export_hw_inv_storage_get_data"
+	OpHWInvStorageImportHWInvStorage2        Operation = "inventory.hardware.import_hw_inv_storage2"
+	OpHWInvStorageImportHWInvStorageCancel   Operation = "inventory.hardware.import_hw_inv_storage_cancel"
+	OpHWInvStorageDelHWInvObject2            Operation = "inventory.hardware.del_hw_inv_object2"
+	OpHWInvStorageSetCorpFlag2               Operation = "inventory.hardware.set_corp_flag2"
+	OpHWInvStorageSetWriteOffFlag2           Operation = "inventory.hardware.set_write_off_flag2"
+	OpHWInvStorageAddDynColumn               Operation = "inventory.hardware.add_dyn_column"
+	OpHWInvStorageDelDynColumn               Operation = "inventory.hardware.del_dyn_column"
+	OpInventoryApiSetObservedApps            Operation = "inventory.set_observed_apps"
+	OpInventoryApiDeleteUninstalledApps      Operation = "inventory.delete_uninstalled_apps"
+)

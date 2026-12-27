@@ -127,7 +127,7 @@ func newW1FakeKSC(t *testing.T) (*httptest.Server, *sync.Mutex, map[int]string) 
 	return srv, &mu, groups
 }
 
-func TestW1HTTPPrecedenceMatrixAndCRUD(t *testing.T) {
+func TestGroupsHTTPPrecedenceMatrixAndCRUD(t *testing.T) {
 	srv, _, _ := newW1FakeKSC(t)
 	pool := x509.NewCertPool()
 	pool.AddCert(srv.Certificate())
@@ -351,7 +351,7 @@ func TestW1HTTPPrecedenceMatrixAndCRUD(t *testing.T) {
 	}
 }
 
-func TestW1HTTPDeviceMatrixAndRedactionCanary(t *testing.T) {
+func TestGroupsHTTPDeviceMatrixAndRedactionCanary(t *testing.T) {
 	srv, _, _ := newW1FakeKSC(t)
 	pool := x509.NewCertPool()
 	pool.AddCert(srv.Certificate())
