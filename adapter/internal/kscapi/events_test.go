@@ -106,12 +106,12 @@ func TestW4EventMethodPoliciesCompleteness(t *testing.T) {
 		{MethodReportGetAvailableDash, false, false, false},
 	}
 
-	policies := w4EventMethodPolicies()
+	policies := eventMethodPolicies()
 	if len(allMethods) != 67 {
 		t.Fatalf("expected 67 W4 methods, got %d", len(allMethods))
 	}
 	if len(policies) != 67 {
-		t.Fatalf("w4EventMethodPolicies() has %d entries, want 67", len(policies))
+		t.Fatalf("eventMethodPolicies() has %d entries, want 67", len(policies))
 	}
 
 	safeCount, unsafeCount := 0, 0
@@ -127,7 +127,7 @@ func TestW4EventMethodPoliciesCompleteness(t *testing.T) {
 
 		got, ok := policies[tc.method]
 		if !ok {
-			t.Errorf("method %q missing from w4EventMethodPolicies()", tc.method)
+			t.Errorf("method %q missing from eventMethodPolicies()", tc.method)
 			continue
 		}
 		if got.replayUnsafe != tc.replayUnsafe || got.ackOnly != tc.ackOnly || got.rawDecode != tc.rawDecode {
