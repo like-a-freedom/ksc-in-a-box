@@ -17,7 +17,10 @@ type moveDevicesBody struct {
 }
 
 func (h *Handler) serveDevicesMove(w *responseWriter, r *http.Request, requestID string) {
-	desc, _ := adapter.W1DescriptorByOpenAPIID("moveDevices")
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("moveDevices")
+	if !h.precheckWrite(w, r, requestID, desc, true) {
+		return
+	}
 	var body moveDevicesBody
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
@@ -79,7 +82,7 @@ func (h *Handler) serveDevicesMove(w *responseWriter, r *http.Request, requestID
 }
 
 func (h *Handler) serveDevicesMovePreview(w *responseWriter, r *http.Request, requestID string) {
-	desc, _ := adapter.W1DescriptorByOpenAPIID("moveDevices")
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("moveDevices")
 	var body moveDevicesBody
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
@@ -102,7 +105,10 @@ type updateDeviceBody struct {
 }
 
 func (h *Handler) serveDeviceUpdate(w *responseWriter, r *http.Request, requestID string) {
-	desc, _ := adapter.W1DescriptorByOpenAPIID("updateDevice")
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("updateDevice")
+	if !h.precheckWrite(w, r, requestID, desc, false) {
+		return
+	}
 	rawRef, ok := pathRef("/v1/devices/{ref}", r.URL.Path)
 	if !ok {
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
@@ -144,7 +150,7 @@ func (h *Handler) serveDeviceUpdate(w *responseWriter, r *http.Request, requestI
 }
 
 func (h *Handler) serveDeviceUpdatePreview(w *responseWriter, r *http.Request, requestID string) {
-	desc, _ := adapter.W1DescriptorByOpenAPIID("updateDevice")
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("updateDevice")
 	rawRef, ok := pathRef("/v1/devices/{ref}/preview", r.URL.Path)
 	if !ok {
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
@@ -163,7 +169,7 @@ func (h *Handler) serveDeviceUpdatePreview(w *responseWriter, r *http.Request, r
 }
 
 func (h *Handler) serveDeviceDelete(w *responseWriter, r *http.Request, requestID string) {
-	desc, _ := adapter.W1DescriptorByOpenAPIID("deleteDevice")
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("deleteDevice")
 	rawRef, ok := pathRef("/v1/devices/{ref}", r.URL.Path)
 	if !ok {
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
@@ -201,7 +207,7 @@ func (h *Handler) serveDeviceDelete(w *responseWriter, r *http.Request, requestI
 }
 
 func (h *Handler) serveDeviceDeletePreview(w *responseWriter, r *http.Request, requestID string) {
-	desc, _ := adapter.W1DescriptorByOpenAPIID("deleteDevice")
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("deleteDevice")
 	rawRef, ok := pathRef("/v1/devices/{ref}/preview", r.URL.Path)
 	if !ok {
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
@@ -216,7 +222,7 @@ func (h *Handler) serveDeviceDeletePreview(w *responseWriter, r *http.Request, r
 }
 
 func (h *Handler) serveDeviceWOL(w *responseWriter, r *http.Request, requestID string) {
-	desc, _ := adapter.W1DescriptorByOpenAPIID("sendDeviceWol")
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("sendDeviceWol")
 	rawRef, ok := pathRef("/v1/devices/{ref}/wol", r.URL.Path)
 	if !ok {
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
@@ -256,7 +262,7 @@ func (h *Handler) serveDeviceWOL(w *responseWriter, r *http.Request, requestID s
 }
 
 func (h *Handler) serveDeviceWOLPreview(w *responseWriter, r *http.Request, requestID string) {
-	desc, _ := adapter.W1DescriptorByOpenAPIID("sendDeviceWol")
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("sendDeviceWol")
 	rawRef, ok := pathRef("/v1/devices/{ref}/wol/preview", r.URL.Path)
 	if !ok {
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)

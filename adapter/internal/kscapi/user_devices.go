@@ -1,11 +1,9 @@
 package kscapi
 
 import (
-	"encoding/base64"
 	jsontext "encoding/json/jsontext"
 	json "encoding/json/v2"
 	"fmt"
-	"strings"
 )
 
 const (
@@ -59,47 +57,6 @@ func BuildUserDevGetDevice(deviceID int) (map[string]any, error) {
 	return map[string]any{"lDeviceId": deviceID}, nil
 }
 
-func BuildUserDevGetEnrollmentPkgFileInfo(packageID, userAgent, fileType string) (map[string]any, error) {
-	if strings.TrimSpace(packageID) == "" {
-		return nil, fmt.Errorf("%w: c_wstrPackageId is required", errInvalidArg)
-	}
-	return map[string]any{
-		"c_wstrPackageId":       packageID,
-		"c_wstrUserAgent":       userAgent,
-		"c_wstrPackageFileType": fileType,
-	}, nil
-}
-
-func BuildUserDevGetSyncInfo(groupID, gsyncID int, fields []string) map[string]any {
-	if fields == nil {
-		fields = []string{}
-	}
-	return map[string]any{"nGroupId": groupID, "nGSyncId": gsyncID, "pFields": fields}
-}
-
-// BuildUserDevIsEulaAccepted encodes binEulaUID as a raw base64 string (not a params wrapper).
-func BuildUserDevIsEulaAccepted(eulaUID [16]byte) map[string]any {
-	return map[string]any{"binEulaUID": base64.StdEncoding.EncodeToString(eulaUID[:])}
-}
-
-// DecodeEnrollmentPkgFileInfo decodes UserDevicesApi.GetEnrollmentPackageFileInfo.
-func DecodeEnrollmentPkgFileInfo(env Envelope) (EnrollmentPkgFileInfo, error) {
-	m, err := serverUnwrapParams(env.PxgRetVal)
-	if err != nil || m == nil {
-		return EnrollmentPkgFileInfo{}, ErrMalformedResponse
-	}
-	status, err := serverDecodeInt64Field(m["KLMDM_ENR_PKG_FILE_STATUS"])
-	if err != nil {
-		return EnrollmentPkgFileInfo{}, err
-	}
-	delete(m, "KLMDM_ENR_PKG_FILE_STATUS")
-	var extra map[string]jsontext.Value
-	if len(m) > 0 {
-		extra = m
-	}
-	return EnrollmentPkgFileInfo{Status: status, Extra: extra}, nil
-}
-
 // DecodeMobileCommandsLibrary decodes UserDevicesApi.GetCommandsLibrary.
 func DecodeMobileCommandsLibrary(env Envelope) ([]MobileCommandDef, error) {
 	if len(env.PxgRetVal) == 0 || env.PxgRetVal.Kind() == 'n' {
@@ -130,20 +87,9 @@ func DecodeMobileCommandsLibrary(env Envelope) ([]MobileCommandDef, error) {
 	return out, nil
 }
 
-// EnrollmentPkgFileInfo holds UserDevicesApi.GetEnrollmentPackageFileInfo output.
-type EnrollmentPkgFileInfo struct {
-	Status int64                     `json:"status"`
-	Extra  map[string]jsontext.Value `json:"extra,omitempty"`
-}
-
-// CertificatePayload wraps outbound certificate data (e.g. PFX/PEM + password)
-// with full secret redaction.
-
 // MobileCommandDef holds an entry from UserDevicesApi.GetCommandsLibrary.
 type MobileCommandDef struct {
 	DisplayName string `json:"display_name"`
 	Flag        int64  `json:"flag"`
 	Type        string `json:"type"`
 }
-
-// EnrollmentPkgFileInfo holds UserDevicesApi.GetEnrollmentPackageFileInfo output.

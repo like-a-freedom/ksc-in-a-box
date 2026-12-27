@@ -3,9 +3,10 @@ package httpapi
 import (
 	"context"
 	"encoding/base64"
-	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 	"net/http"
 	"time"
+
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func (h *Handler) serveTaskGet(w *responseWriter, r *http.Request, requestID string) {
@@ -91,7 +92,7 @@ func (h *Handler) serveTaskGetStartEvent(w *responseWriter, r *http.Request, req
 }
 
 func (h *Handler) serveTaskCreate(w *responseWriter, r *http.Request, requestID string) {
-	var body taskDataBody
+	var body dataBody
 	h.serveWriteBody(w, r, requestID, "createTask", func() bool {
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, func(ctx context.Context) (any, int, error) {
@@ -109,7 +110,7 @@ func (h *Handler) serveTaskCreate(w *responseWriter, r *http.Request, requestID 
 
 func (h *Handler) serveTaskUpdate(w *responseWriter, r *http.Request, requestID string) {
 	raw, _ := pathRef("/v1/tasks/{ref}", r.URL.Path)
-	var body taskDataBody
+	var body dataBody
 	desc, _ := adapter.LookupDescriptorByOpenAPIID("updateTask")
 	if !h.authorizeWrite(w, r, requestID, desc) {
 		return
@@ -152,7 +153,7 @@ func (h *Handler) serveTaskSetStartEvent(w *responseWriter, r *http.Request, req
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
 		return
 	}
-	var body taskDataBody
+	var body dataBody
 	h.serveWriteBody(w, r, requestID, "setTaskStartEvent", func() bool {
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, func(ctx context.Context) (any, int, error) {
@@ -213,7 +214,7 @@ func (h *Handler) serveTaskCredUpdate(w *responseWriter, r *http.Request, reques
 }
 
 func (h *Handler) serveTaskCredCancel(w *responseWriter, r *http.Request, requestID string) {
-	var body credCancelBody
+	var body requestIDBody
 	h.serveWriteBody(w, r, requestID, "cancelTaskCredUpdate", func() bool {
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, func(ctx context.Context) (any, int, error) {
@@ -283,25 +284,6 @@ func (h *Handler) serveTaskImportCommit(w *responseWriter, r *http.Request, requ
 	})
 }
 
-func (h *Handler) serveGetPendingRulesTasks(w *responseWriter, r *http.Request, requestID string) {
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Delivery().GetPendingRulesTasks(ctx)
-	})
-}
-
-func (h *Handler) serveGetMappingFuncAreaToTasks(w *responseWriter, r *http.Request, requestID string) {
-	var body struct {
-		Product string `json:"product"`
-		Version string `json:"version"`
-	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
-		return
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Access().GetFuncAreaMappingToTasks(ctx, body.Product, body.Version)
-	})
-}
-
 func tasksRoutes() []route {
 	return []route{
 		// Tasks
@@ -351,7 +333,7 @@ func tasksRoutes() []route {
 		{method: http.MethodGet, path: "/v1/reports", operationID: "listReports", serve: (*Handler).serveReportsList},
 		{method: http.MethodGet, path: "/v1/reports/{ref}", operationID: "getReport", serve: (*Handler).serveReportGet},
 		{method: http.MethodDelete, path: "/v1/reports/{ref}", operationID: "deleteReport", serve: (*Handler).serveReportDelete},
-		{method: http.MethodDelete, path: "/v1/reports/{ref}/preview", operationID: "previewDeleteReport", serve: (*Handler).serveReportDeletePreview},
+		{method: http.MethodDelete, path: "/v1/reports/{ref}/preview", operationID: "previewDeleteReport", acceptsQuery: true, serve: (*Handler).serveReportDeletePreview},
 	}
 }
 
@@ -405,10 +387,6 @@ type credUpdateBody struct {
 	} `json:"actions"`
 }
 
-type credCancelBody struct {
-	RequestID string `json:"request_id"`
-}
-
 type taskImportBody struct {
 	BlobB64   string         `json:"blob_base64"`
 	ExtraData map[string]any `json:"extra_data,omitempty"`
@@ -417,4 +395,145 @@ type taskImportBody struct {
 type taskImportCommitBody struct {
 	ImportID string `json:"import_id"`
 	Commit   bool   `json:"commit"`
+}
+
+func (h *Handler) serveTaskGroup(w *responseWriter, r *http.Request, requestID string) {
+	h.serveReadByStrRef(w, r, requestID, "/v1/tasks/{ref}/group", adapter.RefKindTask, func(ctx context.Context, id string) (any, error) {
+		gid, err := h.client.Tasks().GroupID(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"group_id": gid}, nil
+	})
+}
+
+func (h *Handler) serveTaskAddHost(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/tasks/{ref}/hosts/add", r.URL.Path)
+	id, ok := h.client.VerifyResourceRef(raw, adapter.RefKindTask)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+	var body addHostBody
+	h.serveWriteBody(w, r, requestID, "addHostToTask", func() bool {
+		return h.decodeStrictBody(w, r, requestID, &body)
+	}, func(ctx context.Context) (any, int, error) {
+		if err := h.client.Tasks().AddHost(ctx, id, body.HostName); err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"added": true, "host_name": body.HostName}, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveDeviceTasksList(w *responseWriter, r *http.Request, requestID string) {
+	raw, ok := pathRef("/v1/devices/{ref}/tasks", r.URL.Path)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+	ref, ok := h.client.VerifyDeviceRef(raw)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Tasks().ListForDevice(ctx, ref)
+	})
+}
+
+func (h *Handler) serveHostTaskDataGet(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/host-tasks/{ref}/data", r.URL.Path)
+	srv, task, ok := parseHostTaskRef(raw)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Tasks().GetHostTaskData(ctx, srv, task)
+	})
+}
+
+func (h *Handler) serveHostTaskCreate(w *responseWriter, r *http.Request, requestID string) {
+	var body hostTaskCreateBody
+	h.serveWriteBody(w, r, requestID, "createHostTask", func() bool {
+		return h.decodeStrictBody(w, r, requestID, &body)
+	}, func(ctx context.Context) (any, int, error) {
+		id, err := h.client.Tasks().CreateHostTask(ctx, body.ServerObjID, body.Data)
+		if err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"id": id, "ref": body.ServerObjID + "~" + id}, http.StatusCreated, nil
+	})
+}
+
+func (h *Handler) serveHostTaskUpdate(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/host-tasks/{ref}", r.URL.Path)
+	srv, task, ok := parseHostTaskRef(raw)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+	var body dataBody
+	h.serveWriteBody(w, r, requestID, "updateHostTask", func() bool {
+		return h.decodeStrictBody(w, r, requestID, &body)
+	}, func(ctx context.Context) (any, int, error) {
+		if err := h.client.Tasks().UpdateHostTask(ctx, srv, task, body.Data); err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"updated": true}, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveHostTaskDelete(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/host-tasks/{ref}", r.URL.Path)
+	srv, task, ok := parseHostTaskRef(raw)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+	h.serveWriteBody(w, r, requestID, "deleteHostTask", func() bool { return true }, func(ctx context.Context) (any, int, error) {
+		if err := h.client.Tasks().DeleteHostTask(ctx, srv, task); err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"deleted": true}, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveHostTaskSetStartEvent(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/host-tasks/{ref}/start-event", r.URL.Path)
+	srv, task, ok := parseHostTaskRef(raw)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+	var body dataBody
+	h.serveWriteBody(w, r, requestID, "setHostTaskStartEvent", func() bool {
+		return h.decodeStrictBody(w, r, requestID, &body)
+	}, func(ctx context.Context) (any, int, error) {
+		if err := h.client.Tasks().SetHostTaskStartEvent(ctx, srv, task, body.Data); err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"updated": true}, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveHostTaskGetStartEvent(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/host-tasks/{ref}/start-event", r.URL.Path)
+	srv, task, ok := parseHostTaskRef(raw)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Tasks().GetHostTaskStartEvent(ctx, srv, task)
+	})
+}
+
+type addHostBody struct {
+	HostName string `json:"host_name"`
+}
+
+type hostTaskCreateBody struct {
+	ServerObjID string         `json:"server_obj_id"`
+	Data        map[string]any `json:"data"`
 }

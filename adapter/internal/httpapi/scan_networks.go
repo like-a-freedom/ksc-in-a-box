@@ -4,10 +4,11 @@ import (
 	"context"
 	"encoding/binary"
 	"fmt"
-	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 	"net/http"
 	"net/netip"
 	"time"
+
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func (h *Handler) serveScanRangesList(w *responseWriter, r *http.Request, requestID string) {
@@ -113,7 +114,7 @@ func (h *Handler) serveScanRangeNotify(w *responseWriter, r *http.Request, reque
 // --- Networks ---
 
 func (h *Handler) serveNetworkCreate(w *responseWriter, r *http.Request, requestID string) {
-	var body networkCreateBody
+	var body nameBody
 	h.serveWriteBody(w, r, requestID, "createNetwork", func() bool {
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, func(ctx context.Context) (any, int, error) {
@@ -130,7 +131,7 @@ func (h *Handler) serveNetworkCreate(w *responseWriter, r *http.Request, request
 }
 
 func (h *Handler) serveNetworkCreatePreview(w *responseWriter, r *http.Request, requestID string) {
-	var body networkCreateBody
+	var body nameBody
 	h.serveWritePreview(w, r, requestID, "createNetwork", func() bool {
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, body)
@@ -424,16 +425,6 @@ func (h *Handler) serveAdOUGet(w *responseWriter, r *http.Request, requestID str
 
 // --- Inventory handlers ---
 
-func (h *Handler) serveRestartNetworkScanning(w *responseWriter, r *http.Request, requestID string) {
-	decode := func() bool { return true }
-	h.serveWriteBody(w, r, requestID, "restartNetworkScanning", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Groups().RestartNetworkScanning(ctx); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
 func encodeCIDR(prefix netip.Prefix) (subnet, mask uint32, err error) {
 	if !prefix.IsValid() || !prefix.Addr().Is4() {
 		return 0, 0, fmt.Errorf("expected valid IPv4 CIDR")
@@ -482,10 +473,6 @@ type scanRangeBody struct {
 	Intervals   []scanIntervalBody `json:"intervals,omitempty"`
 }
 
-type networkCreateBody struct {
-	Name string `json:"name"`
-}
-
 type networkUpdateBody struct {
 	Name         *string  `json:"name,omitempty"`
 	EnableAutoUA *bool    `json:"enable_auto_ua,omitempty"`
@@ -514,4 +501,31 @@ func (b scanRangeBody) toInput() adapter.ScanRangeInput {
 
 type adOUDeleteBody struct {
 	ObjectGUID string `json:"object_guid"`
+}
+
+func (h *Handler) serveAdChildComputersList(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/ad/ous/{ref}/computers", r.URL.Path)
+	id, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindAdOU)
+	if !ok {
+		if raw != "0" {
+			WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+			return
+		}
+		id = 0
+	}
+	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Discovery().ListAdChildComputers(ctx, id)
+	})
+}
+
+func (h *Handler) serveGetChildComputer(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/ad/ous/{ref}/computer", r.URL.Path)
+	id, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindAdOU)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Discovery().GetAdChildComputer(ctx, id)
+	})
 }

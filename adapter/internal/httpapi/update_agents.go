@@ -2,9 +2,10 @@ package httpapi
 
 import (
 	"context"
-	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 	"net/http"
 	"time"
+
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func (h *Handler) serveUpdateAgentsList(w *responseWriter, r *http.Request, requestID string) {
@@ -110,7 +111,7 @@ func (h *Handler) serveGetDefaultUpdateAgentRegistrationInfo(w *responseWriter, 
 	})
 }
 
-func (h *Handler) serveegisterUpdateAgent(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveRegisterUpdateAgent(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
 		Info map[string]any `json:"info"`
 	}
@@ -151,18 +152,22 @@ func (h *Handler) serveUnregisterUpdateAgent(w *responseWriter, r *http.Request,
 }
 
 func (h *Handler) serveGetUpdateAgentInfoNative(w *responseWriter, r *http.Request, requestID string) {
+	ref, _ := pathRef("/v1/update-agents/{ref}/info", r.URL.Path)
 	var body struct {
 		UaHostID string `json:"ua_host_id"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	if body.UaHostID == "" {
+		body.UaHostID = ref
+	}
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Delivery().GetUpdateAgentInfoNative(ctx, body.UaHostID)
 	})
 }
 
-func (h *Handler) serveegisterDmzGateway(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveRegisterDmzGateway(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
 		Info map[string]any `json:"info"`
 	}
@@ -189,7 +194,7 @@ func (h *Handler) serveStopComponentUpdates(w *responseWriter, r *http.Request, 
 	})
 }
 
-func (h *Handler) serveemoveUpdates(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveRemoveUpdates(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
 		BundleIDs []string `json:"bundle_ids"`
 	}
@@ -298,10 +303,10 @@ func (h *Handler) serveGetUpdateSupportedLanguagesFilter(w *responseWriter, r *h
 	var body struct {
 		UpdateSource int `json:"update_source"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Delivery().GetUpdateSupportedLanguagesFilter(ctx, body.UpdateSource)
 	})
 }
@@ -330,5 +335,25 @@ func (h *Handler) serveUpdateComponentsAsync(w *responseWriter, r *http.Request,
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveGetUpdateAgentsDisplayInfoForHost(w *responseWriter, r *http.Request, requestID string) {
+	ref, _ := pathRef("/v1/update-agents/host/{ref}/display-info", r.URL.Path)
+	var body struct {
+		HostID string `json:"host_id"`
+	}
+	if !h.decodeReadInput(w, r, requestID, &body) {
+		return
+	}
+	if body.HostID == "" && ref != "" {
+		if hostID, ok := h.client.ResolveDeviceID(ref); ok {
+			body.HostID = hostID
+		} else {
+			body.HostID = ref
+		}
+	}
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Delivery().GetUpdateAgentsDisplayInfoForHost(ctx, body.HostID)
 	})
 }

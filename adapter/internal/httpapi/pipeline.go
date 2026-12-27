@@ -52,20 +52,41 @@ func matchRouteFrom(routes []route, method, path string) (matched route, allowed
 	return route{path: "unmatched", operationID: "unmatched"}, nil
 }
 
+func isDynamicPattern(pattern string) bool {
+	return strings.Contains(pattern, "{")
+}
+
+func placeholderCount(pattern string) int {
+	return strings.Count(pattern, "{")
+}
+
 func matchByKind(routes []route, method, path string, wantDynamic bool) (route, []string, bool) {
 	var firstPathMatch route
 	var exactMatch route
+	bestPlaceholders := -1
 	hasPath := false
 	hasExact := false
 	var allowed []string
 	for _, r := range routes {
-		isDynamic := strings.Contains(r.path, "{ref}") || strings.Contains(r.path, "{id}")
+		isDynamic := isDynamicPattern(r.path)
 		if isDynamic != wantDynamic || !pathMatches(r.path, path) {
 			continue
 		}
-		if !hasPath {
+		ph := placeholderCount(r.path)
+		if !hasPath || ph < bestPlaceholders {
+			bestPlaceholders = ph
 			firstPathMatch = r
 			hasPath = true
+			allowed = []string{r.method}
+			hasExact = false
+			if r.method == method {
+				exactMatch = r
+				hasExact = true
+			}
+			continue
+		}
+		if ph > bestPlaceholders {
+			continue
 		}
 		allowed = append(allowed, r.method)
 		if r.method == method && !hasExact {
@@ -88,24 +109,29 @@ func pathMatches(pattern, actual string) bool {
 	if pattern == actual {
 		return true
 	}
-	prefix, rest, hasDynamic := strings.Cut(pattern, "{ref}")
-	if !hasDynamic {
-		prefix, rest, hasDynamic = strings.Cut(pattern, "{id}")
-	}
-	if !hasDynamic {
+	if !isDynamicPattern(pattern) {
 		return false
 	}
-	afterPrefix, ok := strings.CutPrefix(actual, prefix)
-	if !ok {
+	pSegs := strings.Split(pattern, "/")
+	aSegs := strings.Split(actual, "/")
+	if len(pSegs) != len(aSegs) {
 		return false
 	}
-	ref, ok := strings.CutSuffix(afterPrefix, rest)
-	if !ok || ref == "" || strings.Contains(ref, "/") {
-		return false
-	}
-	// Static /preview segments must never be captured as a {ref}.
-	if rest == "" && ref == "preview" {
-		return false
+	for i, ps := range pSegs {
+		as := aSegs[i]
+		if len(ps) >= 3 && ps[0] == '{' && ps[len(ps)-1] == '}' {
+			if as == "" {
+				return false
+			}
+			// Static /preview segments must never be captured as a trailing dynamic param.
+			if i == len(pSegs)-1 && as == "preview" {
+				return false
+			}
+			continue
+		}
+		if ps != as {
+			return false
+		}
 	}
 	return true
 }

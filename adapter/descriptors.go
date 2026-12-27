@@ -425,16 +425,6 @@ func CoreDescriptors() []OperationDescriptor {
 	return out
 }
 
-// W1DescriptorByOpenAPIID looks up a core descriptor by its OpenAPI operationId.
-func W1DescriptorByOpenAPIID(openAPIID string) (OperationDescriptor, bool) {
-	for _, d := range CoreDescriptors() {
-		if d.OpenAPIOperationID == openAPIID {
-			return d, true
-		}
-	}
-	return OperationDescriptor{}, false
-}
-
 // DescriptorByOpenAPIID looks up a baseline descriptor by its OpenAPI operationId.
 func DescriptorByOpenAPIID(openAPIID string) (OperationDescriptor, bool) {
 	for _, d := range BaselineDescriptors() {

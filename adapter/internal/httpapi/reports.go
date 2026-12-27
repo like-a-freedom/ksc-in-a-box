@@ -3,27 +3,12 @@ package httpapi
 import (
 	"context"
 	"encoding/base64"
-	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 	"net/http"
 	"strconv"
 	"strings"
-)
 
-func (h *Handler) serveGetInstanceStatistics(w *responseWriter, r *http.Request, requestID string) {
-	var body struct {
-		Params map[string]any `json:"params"`
-	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
-		return
-	}
-	h.serveWriteBody(w, r, requestID, "getInstanceStatistics", func() bool { return true }, func(ctx context.Context) (any, int, error) {
-		out, err := h.client.Groups().GetInstanceStatistics(ctx, body.Params)
-		if err != nil {
-			return nil, 0, err
-		}
-		return out, http.StatusOK, nil
-	})
-}
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
+)
 
 func (h *Handler) serveQueryGet(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadByIntRefETag(w, r, requestID, "/v1/queries/{ref}", adapter.RefKindQuery, func(ctx context.Context, id int) (any, error) {
@@ -141,7 +126,7 @@ func (h *Handler) serveQueryUpdate(w *responseWriter, r *http.Request, requestID
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
 		return
 	}
-	var body incidentBody
+	var body dataBody
 	h.serveWriteBody(w, r, requestID, "updateQuery", func() bool {
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, func(ctx context.Context) (any, int, error) {
@@ -478,36 +463,6 @@ func parseQueryUint32(r *http.Request, name string, def uint32) (uint32, bool) {
 	return uint32(v), true
 }
 
-func (h *Handler) serveGetMappingFuncAreaToReports(w *responseWriter, r *http.Request, requestID string) {
-	var body struct {
-		Product string `json:"product"`
-		Version string `json:"version"`
-	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
-		return
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Access().GetFuncAreaMappingToReports(ctx, body.Product, body.Version)
-	})
-}
-
-func (h *Handler) serveKsnInternalSendKsnStatisticsGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "sendKsnStatistics", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().KsnInternalSendKsnStatisticsGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
 func requestIDFromPath(r *http.Request, pattern string) (string, bool) {
 	raw, ok := pathRef(pattern, r.URL.Path)
 	if !ok || strings.TrimSpace(raw) == "" {
@@ -532,10 +487,6 @@ type reportBody struct {
 
 type reportExecuteBody struct {
 	Options map[string]any `json:"options,omitempty"`
-}
-
-type requestIDBody struct {
-	RequestID string `json:"request_id"`
 }
 
 type chartBody struct {

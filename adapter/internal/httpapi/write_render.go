@@ -28,7 +28,3 @@ func renderAccepted(w http.ResponseWriter, accepted adapter.AcceptedOperation) e
 	w.Header().Set("Retry-After", strconv.Itoa(secs))
 	return writeJSONStatus(w, http.StatusAccepted, accepted)
 }
-
-func renderPreview(w http.ResponseWriter, preview any) error {
-	return writeJSONStatus(w, http.StatusOK, preview)
-}

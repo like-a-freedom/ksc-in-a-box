@@ -2,8 +2,9 @@ package httpapi
 
 import (
 	"context"
-	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 	"net/http"
+
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func (h *Handler) serveFileCatModCounterGet(w *responseWriter, r *http.Request, requestID string) {
@@ -61,50 +62,26 @@ func (h *Handler) serveAdSecManagerDisproveDetectGeneric(w *responseWriter, r *h
 }
 
 func (h *Handler) serveAppCtrlGetExeFileInfoGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().AppCtrlGetExeFileInfoGeneric(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.AppControl().AppCtrlGetExeFileInfoGeneric(ctx, params)
 	})
 }
 
 func (h *Handler) serveFileCategorizer2CreateCategoryGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().FileCategorizer2CreateCategoryGeneric(ctx, body)
+	h.serveGenericWrite(w, r, requestID, "createCategory", func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.AppControl().FileCategorizer2CreateCategoryGeneric(ctx, params)
 	})
 }
 
 func (h *Handler) serveFileCategorizer2GetCategoryGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().FileCategorizer2GetCategoryGeneric(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.AppControl().FileCategorizer2GetCategoryGeneric(ctx, params)
 	})
 }
 
 func (h *Handler) serveFileCategorizer2GetCategoryByUUIDGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().FileCategorizer2GetCategoryByUUIDGeneric(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.AppControl().FileCategorizer2GetCategoryByUUIDGeneric(ctx, params)
 	})
 }
 
@@ -160,14 +137,8 @@ func (h *Handler) serveFileCategorizer2DoStaticAnalysisAsyncGeneric(w *responseW
 }
 
 func (h *Handler) serveFileCategorizer2DoStaticAnalysisAsync2Generic(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().FileCategorizer2DoStaticAnalysisAsync2Generic(ctx, body)
+	h.serveGenericWrite(w, r, requestID, "doStaticAnalysisAsync2", func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.AppControl().FileCategorizer2DoStaticAnalysisAsync2Generic(ctx, params)
 	})
 }
 
@@ -189,14 +160,8 @@ func (h *Handler) serveFileCategorizer2DoTestStaticAnalysisAsyncGeneric(w *respo
 }
 
 func (h *Handler) serveFileCategorizer2DoTestStaticAnalysisAsync2Generic(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().FileCategorizer2DoTestStaticAnalysisAsync2Generic(ctx, body)
+	h.serveGenericWrite(w, r, requestID, "doTestStaticAnalysisAsync2", func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.AppControl().FileCategorizer2DoTestStaticAnalysisAsync2Generic(ctx, params)
 	})
 }
 
@@ -218,62 +183,32 @@ func (h *Handler) serveFileCategorizer2FinishStaticAnalysisGeneric(w *responseWr
 }
 
 func (h *Handler) serveFileCategorizer2GetSerializedCategoryBodyGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().FileCategorizer2GetSerializedCategoryBodyGeneric(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.AppControl().FileCategorizer2GetSerializedCategoryBodyGeneric(ctx, params)
 	})
 }
 
 func (h *Handler) serveFileCategorizer2GetSerializedCategoryBody2Generic(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().FileCategorizer2GetSerializedCategoryBody2Generic(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.AppControl().FileCategorizer2GetSerializedCategoryBody2Generic(ctx, params)
 	})
 }
 
 func (h *Handler) serveFileCategorizer2GetFileMetadataGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().FileCategorizer2GetFileMetadataGeneric(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.AppControl().FileCategorizer2GetFileMetadataGeneric(ctx, params)
 	})
 }
 
 func (h *Handler) serveFileCategorizer2GetFilesMetadataGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().FileCategorizer2GetFilesMetadataGeneric(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.AppControl().FileCategorizer2GetFilesMetadataGeneric(ctx, params)
 	})
 }
 
 func (h *Handler) serveFileCategorizer2GetFilesMetadataFromMSIGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().FileCategorizer2GetFilesMetadataFromMSIGeneric(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.AppControl().FileCategorizer2GetFilesMetadataFromMSIGeneric(ctx, params)
 	})
 }
 
@@ -295,37 +230,26 @@ func (h *Handler) serveFileCategorizer2CancelFileMetadataOperationsGeneric(w *re
 }
 
 func (h *Handler) serveFileCategorizer2AddExpressionsGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().FileCategorizer2AddExpressionsGeneric(ctx, body)
+	h.serveGenericWrite(w, r, requestID, "addExpressions", func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.AppControl().FileCategorizer2AddExpressionsGeneric(ctx, params)
 	})
 }
 
 func (h *Handler) serveFileCategorizer2UpdateExpressionsGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().FileCategorizer2UpdateExpressionsGeneric(ctx, body)
+	h.serveGenericWrite(w, r, requestID, "updateExpressions", func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.AppControl().FileCategorizer2UpdateExpressionsGeneric(ctx, params)
 	})
 }
 
 func (h *Handler) serveFileCategorizer2DeleteExpressionGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.AppControl().FileCategorizer2DeleteExpressionGeneric(ctx, body)
+	h.serveGenericWrite(w, r, requestID, "deleteExpression", func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.AppControl().FileCategorizer2DeleteExpressionGeneric(ctx, params)
+	})
+}
+
+func (h *Handler) serveFileCatRefPoliciesGet(w *responseWriter, r *http.Request, requestID string) {
+	h.serveReadByIntRef(w, r, requestID, "/v1/app-control/categories/{ref}/ref-policies", adapter.RefKindCategory, func(ctx context.Context, id int) (any, error) {
+		items, err := h.client.AppControl().CategoryRefPolicies(ctx, id)
+		return map[string]any{"items": items}, err
 	})
 }

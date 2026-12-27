@@ -2,8 +2,9 @@ package httpapi
 
 import (
 	"context"
-	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 	"net/http"
+
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func (h *Handler) serveDeviceKeysGet(w *responseWriter, r *http.Request, requestID string) {
@@ -399,85 +400,13 @@ func (h *Handler) serveExportHWInvStorageCancel(w *responseWriter, r *http.Reque
 	})
 }
 
-func (h *Handler) serveAddInvLicenseProduct(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveDeleteUninstalledApps(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
-		Data map[string]any `json:"data"`
+		Apps []string `json:"apps"`
 	}
 	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
-	h.serveWriteBody(w, r, requestID, "addLicenseProduct", decode, func(ctx context.Context) (any, int, error) {
-		out, err := h.client.Licensing().AddInvLicenseProduct(ctx, body.Data)
-		if err != nil {
-			return nil, 0, err
-		}
-		return out, http.StatusCreated, nil
-	})
-}
-
-func (h *Handler) serveUpdateInvLicenseProduct(w *responseWriter, r *http.Request, requestID string) {
-	raw, _ := pathRef("/v1/licenses/inventory/products/{ref}", r.URL.Path)
-	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindKey)
-	if !ok {
-		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
-		return
-	}
-
-	var body struct {
-		Data map[string]any `json:"data"`
-	}
-	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
-	h.serveWriteBody(w, r, requestID, "updateLicenseProduct", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Licensing().UpdateInvLicenseProduct(ctx, int64(refID), body.Data); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveAddInvLicenseKey(w *responseWriter, r *http.Request, requestID string) {
-	var body struct {
-		Data map[string]any `json:"data"`
-	}
-	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
-	h.serveWriteBody(w, r, requestID, "addLicenseKey", decode, func(ctx context.Context) (any, int, error) {
-		out, err := h.client.Licensing().AddInvLicenseKey(ctx, body.Data)
-		if err != nil {
-			return nil, 0, err
-		}
-		return out, http.StatusCreated, nil
-	})
-}
-
-func (h *Handler) serveUpdateInvLicenseKey(w *responseWriter, r *http.Request, requestID string) {
-	raw, _ := pathRef("/v1/licenses/inventory/keys/{ref}", r.URL.Path)
-	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindKey)
-	if !ok {
-		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
-		return
-	}
-
-	var body struct {
-		Data map[string]any `json:"data"`
-	}
-	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
-	h.serveWriteBody(w, r, requestID, "updateLicenseKey", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Licensing().UpdateInvLicenseKey(ctx, int64(refID), body.Data); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveDeleteInvLicenseKey(w *responseWriter, r *http.Request, requestID string) {
-	raw, _ := pathRef("/v1/licenses/inventory/keys/{ref}", r.URL.Path)
-	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindKey)
-	if !ok {
-		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
-		return
-	}
-
-	decode := func() bool { return true }
-	h.serveWriteBody(w, r, requestID, "deleteLicenseKey", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Licensing().DeleteInvLicenseKey(ctx, int64(refID)); err != nil {
+	h.serveWriteBody(w, r, requestID, "deleteUninstalledApps", decode, func(ctx context.Context) (any, int, error) {
+		if err := h.client.Inventory().DeleteUninstalledApps(ctx, body.Apps); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil

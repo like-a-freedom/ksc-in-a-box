@@ -129,17 +129,6 @@ var DefaultAdChildOUFields = []string{
 	AttrAdChildSubunitsNum,
 }
 
-// DefaultAdOUFields lists AD OU attributes accepted by AdHosts.GetOU.
-var DefaultAdOUFields = []string{
-	AttrAdID,
-	AttrAdParentID,
-	AttrAdObjectName,
-	AttrAdBinOU,
-	AttrAdHostsNum,
-	AttrAdChildSubunitsNum,
-	AttrAdEnableScan,
-}
-
 // DefaultAdGroupFields lists AD group attributes returned by AdHosts.FindAdGroups.
 var DefaultAdGroupFields = []string{
 	AttrAdGroupID,

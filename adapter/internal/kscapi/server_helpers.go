@@ -5,7 +5,6 @@ import (
 	"encoding/base64"
 	jsontext "encoding/json/jsontext"
 	json "encoding/json/v2"
-	"errors"
 )
 
 func serverDecodeBoolField(raw jsontext.Value) (bool, error) {
@@ -84,30 +83,6 @@ func serverDecodeIssuanceEntry(m map[string]jsontext.Value) (MdmIssuanceSettings
 	}
 	return out, nil
 }
-
-// serverHasPxgError reports whether err wraps a TransportError with matching module and code.
-func serverHasPxgError(err error, module string, code int) bool {
-	var te *TransportError
-	if !errors.As(err, &te) || te.PxgError == nil {
-		return false
-	}
-	return te.PxgError.Module == module && te.PxgError.Code == code
-}
-
-// serverIsAssertion reports KLSTD 1198 (observed on AppCtrlApi.GetExeFileInfo).
-func serverIsAssertion(err error) bool { return serverHasPxgError(err, "KLSTD", 1198) }
-
-// serverIsBadParam reports KLSTD 1187 (invalid parameter name/value).
-func serverIsBadParam(err error) bool { return serverHasPxgError(err, "KLSTD", 1187) }
-
-// serverIsNotFound reports KLSTD 1186 (missing category, EULA, or inaccessible backup path).
-func serverIsNotFound(err error) bool { return serverHasPxgError(err, "KLSTD", 1186) }
-
-// serverIsNotPermitted reports KLSTD 1193 (observed on AdfsSso.* in standalone Linux IAM mode).
-func serverIsNotPermitted(err error) bool { return serverHasPxgError(err, "KLSTD", 1193) }
-
-// serverIsUnsupported reports KLSTD 1194 (observed on IOsMdmCertOpenApi.CanInstallCertificate).
-func serverIsUnsupported(err error) bool { return serverHasPxgError(err, "KLSTD", 1194) }
 
 func serverUnwrapParams(raw jsontext.Value) (map[string]jsontext.Value, error) {
 	if len(raw) == 0 || raw.Kind() == 'n' {

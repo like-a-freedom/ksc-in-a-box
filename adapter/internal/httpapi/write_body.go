@@ -7,6 +7,26 @@ import (
 	"time"
 )
 
+type nameBody struct {
+	Name string `json:"name"`
+}
+
+type dataBody struct {
+	Data map[string]any `json:"data"`
+}
+
+type requestIDBody struct {
+	RequestID string `json:"request_id"`
+}
+
+func (h *Handler) precheckWrite(w *responseWriter, r *http.Request, requestID string, desc adapter.OperationDescriptor, isBulk bool) bool {
+	if _, _, _, hdrErr := checkControlHeaders(r.Header, desc, isBulk); hdrErr != nil {
+		WriteProblem(w, http.StatusBadRequest, string(hdrErr.Code), hdrErr.Message, requestID, "", nil)
+		return false
+	}
+	return h.authorizeWrite(w, r, requestID, desc)
+}
+
 func (h *Handler) authorizeWrite(w *responseWriter, r *http.Request, requestID string, desc adapter.OperationDescriptor) bool {
 	if policy := h.effectivePolicy(); policy != nil {
 		if err := policy.Authorize(r.Context(), adapter.Intent{Operation: desc.ID, Impact: desc.Impact, TargetGeneration: h.client.TargetGeneration(), TargetCount: 1}); err != nil {
@@ -55,6 +75,22 @@ func (h *Handler) serveWriteBody(w *responseWriter, r *http.Request, requestID, 
 			}
 			return payload, "", adapter.OutcomeSucceeded, adapter.GuaranteeAccepted, nil, status, nil
 		},
+	})
+}
+
+func (h *Handler) serveGenericWrite(w *responseWriter, r *http.Request, requestID, openAPIID string, fn func(context.Context, map[string]any) (any, error)) {
+	var body map[string]any
+	h.serveWriteBody(w, r, requestID, openAPIID, func() bool {
+		if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
+			return h.decodeStrictBody(w, r, requestID, &body)
+		}
+		return true
+	}, func(ctx context.Context) (any, int, error) {
+		out, err := fn(ctx, body)
+		if err != nil {
+			return nil, 0, err
+		}
+		return out, http.StatusOK, nil
 	})
 }
 

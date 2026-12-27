@@ -1,7 +1,6 @@
 package kscapi
 
 import (
-	"encoding/base64"
 	jsontext "encoding/json/jsontext"
 	json "encoding/json/v2"
 	"fmt"
@@ -40,11 +39,6 @@ func BuildFileCatByID(categoryID int) (map[string]any, error) {
 		return nil, fmt.Errorf("%w: nCategoryId must be positive", errInvalidArg)
 	}
 	return map[string]any{"nCategoryId": categoryID}, nil
-}
-
-// BuildFileCatByUUID encodes pCategoryUUID as a raw base64 string (not a params wrapper).
-func BuildFileCatByUUID(uuid [16]byte) map[string]any {
-	return map[string]any{"pCategoryUUID": base64.StdEncoding.EncodeToString(uuid[:])}
 }
 
 func BuildFileCatGetRefPolicies(catID int) (map[string]any, error) {

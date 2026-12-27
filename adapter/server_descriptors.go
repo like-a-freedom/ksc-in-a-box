@@ -78,10 +78,6 @@ const (
 	OpUpdCompsStop                                Operation = "component_updates.stop"
 	OpUpdCompsUpdateAsync                         Operation = "component_updates.update_async"
 	OpUpdateExtAudRevisionDesc                    Operation = "ext_aud.revision.update_desc"
-	OpetrFilesAddConsoleRetrRequest               Operation = "retr_files.add_console_retr_request"
-	OpetrFilesGetInfo                             Operation = "retr_files.get_info"
-	OpetrFilesGetInfoAsync                        Operation = "retr_files.get_info_async"
-	OpetrFilesGetInfoAsync2                       Operation = "retr_files.get_info_async2"
 )
 
 func ServerDescriptors() []OperationDescriptor {
@@ -370,10 +366,10 @@ func ServerClosureDescriptors() []OperationDescriptor {
 		readDesc(OpOAuth2GetResServersToRegistration, "getResServersToRegistration", "OAuth2.GetResServersToRegistration"),
 		updateDesc(OpOAuth2ConfirmResServersRegistration, "confirmResServersRegistration", BlastRadiusServer, "OAuth2.ConfirmResServersRegistration"),
 		deleteDesc(OpOAuth2DeclineResServersRegistration, "declineResServersRegistration", EvidenceDocumented, "OAuth2.DeclineResServersRegistration"),
-		readDesc(OpetrFilesGetInfo, "getInfo", "RetrFiles.GetInfo"),
-		readDesc(OpetrFilesGetInfoAsync, "getInfoAsync", "RetrFiles.GetInfoAsync"),
-		readDesc(OpetrFilesGetInfoAsync2, "getInfoAsync2", "RetrFiles.GetInfoAsync2"),
-		updateDesc(OpetrFilesAddConsoleRetrRequest, "addConsoleRetrRequest", BlastRadiusServer, "RetrFiles.AddConsoleRetrRequest"),
+		readDesc(OpRetrFilesGetInfo, "getInfo", "RetrFiles.GetInfo"),
+		readDesc(OpRetrFilesGetInfoAsync, "getInfoAsync", "RetrFiles.GetInfoAsync"),
+		readDesc(OpRetrFilesGetInfoAsync2, "getInfoAsync2", "RetrFiles.GetInfoAsync2"),
+		updateDesc(OpRetrFilesAddConsoleRetrRequest, "addConsoleRetrRequest", BlastRadiusServer, "RetrFiles.AddConsoleRetrRequest"),
 		readDesc(OpServerTransportSettingsIsFeatureActive, "isFeatureActive", "ServerTransportSettings.IsFeatureActive"),
 		readDesc(OpServerTransportSettingsIsFeatureActiveEx, "isFeatureActiveEx", "ServerTransportSettings.IsFeatureActiveEx"),
 		execDesc(OpServerTransportSettingsSetFeatureActive, "setFeatureActive", DurationBounded, "ServerTransportSettings.SetFeatureActive"),

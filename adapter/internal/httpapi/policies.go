@@ -1,16 +1,14 @@
 package httpapi
 
 import (
-	"encoding/base64"
-)
-
-import (
 	"context"
-	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
+	"encoding/base64"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
+
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func (h *Handler) serveOutbreakPoliciesGet(w *responseWriter, r *http.Request, requestID string) {
@@ -109,7 +107,7 @@ func (h *Handler) servePolicyProfileDelete(w *responseWriter, r *http.Request, r
 			return
 		}
 	}
-	var body policyProfileDeleteBody
+	var body nameBody
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
 	}
@@ -355,16 +353,11 @@ func (h *Handler) servePolicyImportURI(w *responseWriter, r *http.Request, reque
 
 // --- Profiles ---
 
-func splitPolicyProfileRef(pattern, actual string) (string, string, bool) {
-	// pattern contains {ref} then /profiles/{name} suffix segments; use pathRef twice via custom split.
-	raw, ok := pathRef(pattern, actual)
-	return raw, "", ok
-}
-
 func (h *Handler) servePolicyProfileGet(w *responseWriter, r *http.Request, requestID string) {
-	raw, _ := pathRef("/v1/policies/{ref}/profiles/{name}", r.URL.Path)
+	const pat = "/v1/policies/{ref}/profiles/{name}"
+	raw, _ := pathRef(pat, r.URL.Path)
 	id, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
-	name, nok := profileNameFromPath(r)
+	name, nok := pathParam(pat, r.URL.Path, "name")
 	if !ok || !nok {
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
 		return
@@ -375,14 +368,18 @@ func (h *Handler) servePolicyProfileGet(w *responseWriter, r *http.Request, requ
 }
 
 func (h *Handler) servePolicyProfileCreate(w *responseWriter, r *http.Request, requestID string) {
-	raw, _ := pathRef("/v1/policies/{ref}/profiles", r.URL.Path)
-	id, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
-	if !ok {
-		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
-		return
-	}
-	var body profileCreateBody
+	var (
+		id   int
+		body profileCreateBody
+	)
 	h.serveWriteBody(w, r, requestID, "createPolicyProfile", func() bool {
+		raw, _ := pathRef("/v1/policies/{ref}/profiles", r.URL.Path)
+		var ok bool
+		id, ok = h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
+		if !ok {
+			WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+			return false
+		}
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, func(ctx context.Context) (any, int, error) {
 		out, err := h.client.Policies().CreateProfile(ctx, int64(id), body.Name, body.Attrs, 60000, true)
@@ -394,15 +391,21 @@ func (h *Handler) servePolicyProfileCreate(w *responseWriter, r *http.Request, r
 }
 
 func (h *Handler) servePolicyProfileUpdate(w *responseWriter, r *http.Request, requestID string) {
-	raw, _ := pathRef("/v1/policies/{ref}/profiles/{name}", r.URL.Path)
-	id, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
-	name, nok := profileNameFromPath(r)
-	if !ok || !nok {
-		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
-		return
-	}
-	var body profileUpdateBody
+	const pat = "/v1/policies/{ref}/profiles/{name}"
+	var (
+		id   int
+		name string
+		body profileUpdateBody
+	)
 	h.serveWriteBody(w, r, requestID, "updatePolicyProfile", func() bool {
+		raw, _ := pathRef(pat, r.URL.Path)
+		var ok, nok bool
+		id, ok = h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
+		name, nok = pathParam(pat, r.URL.Path, "name")
+		if !ok || !nok {
+			WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+			return false
+		}
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, func(ctx context.Context) (any, int, error) {
 		if err := h.client.Policies().UpdateProfile(ctx, int64(id), name, body.Attrs); err != nil {
@@ -413,15 +416,21 @@ func (h *Handler) servePolicyProfileUpdate(w *responseWriter, r *http.Request, r
 }
 
 func (h *Handler) servePolicyProfileRename(w *responseWriter, r *http.Request, requestID string) {
-	raw, _ := pathRef("/v1/policies/{ref}/profiles/{name}/rename", r.URL.Path)
-	id, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
-	name, nok := profileNameFromPath(r)
-	if !ok || !nok {
-		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
-		return
-	}
-	var body profileRenameBody
+	const pat = "/v1/policies/{ref}/profiles/{name}/rename"
+	var (
+		id   int
+		name string
+		body profileRenameBody
+	)
 	h.serveWriteBody(w, r, requestID, "renamePolicyProfile", func() bool {
+		raw, _ := pathRef(pat, r.URL.Path)
+		var ok, nok bool
+		id, ok = h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
+		name, nok = pathParam(pat, r.URL.Path, "name")
+		if !ok || !nok {
+			WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+			return false
+		}
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, func(ctx context.Context) (any, int, error) {
 		if err := h.client.Policies().RenameProfile(ctx, int64(id), name, body.NewName); err != nil {
@@ -432,9 +441,10 @@ func (h *Handler) servePolicyProfileRename(w *responseWriter, r *http.Request, r
 }
 
 func (h *Handler) servePolicyProfileSettingsGet(w *responseWriter, r *http.Request, requestID string) {
-	raw, _ := pathRef("/v1/policies/{ref}/profiles/{name}/settings", r.URL.Path)
+	const pat = "/v1/policies/{ref}/profiles/{name}/settings"
+	raw, _ := pathRef(pat, r.URL.Path)
 	id, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
-	name, nok := profileNameFromPath(r)
+	name, nok := pathParam(pat, r.URL.Path, "name")
 	if !ok || !nok {
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
 		return
@@ -483,9 +493,10 @@ func (h *Handler) servePolicyEffectiveContentsGet(w *responseWriter, r *http.Req
 }
 
 func (h *Handler) servePolicyProfileExport(w *responseWriter, r *http.Request, requestID string) {
-	raw, _ := pathRef("/v1/policies/{ref}/profiles/{name}/export", r.URL.Path)
+	const pat = "/v1/policies/{ref}/profiles/{name}/export"
+	raw, _ := pathRef(pat, r.URL.Path)
 	id, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPolicy)
-	name, nok := profileNameFromPath(r)
+	name, nok := pathParam(pat, r.URL.Path, "name")
 	if !ok || !nok {
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
 		return
@@ -591,26 +602,6 @@ func (h *Handler) servePolicyProfilePrioritiesGet(w *responseWriter, r *http.Req
 	})
 }
 
-func (h *Handler) serveGetMappingFuncAreaToPolicies(w *responseWriter, r *http.Request, requestID string) {
-	var body struct {
-		Product string `json:"product"`
-		Version string `json:"version"`
-	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
-		return
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Access().GetFuncAreaMappingToPolicies(ctx, body.Product, body.Version)
-	})
-}
-
-func (h *Handler) serveFileCatRefPoliciesGet(w *responseWriter, r *http.Request, requestID string) {
-	h.serveReadByIntRef(w, r, requestID, "/v1/app-control/categories/{ref}/ref-policies", adapter.RefKindCategory, func(ctx context.Context, id int) (any, error) {
-		items, err := h.client.AppControl().CategoryRefPolicies(ctx, id)
-		return map[string]any{"items": items}, err
-	})
-}
-
 func policyRoutes() []route {
 	return []route{
 		{method: http.MethodPost, path: "/v1/policies", operationID: "createPolicy", serve: (*Handler).servePolicyCreate},
@@ -630,7 +621,7 @@ func policyRoutes() []route {
 		{method: http.MethodPost, path: "/v1/policies/{ref}/profiles/{name}/rename", operationID: "renamePolicyProfile", serve: (*Handler).servePolicyProfileRename},
 		{method: http.MethodGet, path: "/v1/policies/{ref}/profiles/{name}/settings", operationID: "getPolicyProfileSettings", serve: (*Handler).servePolicyProfileSettingsGet},
 		{method: http.MethodPatch, path: "/v1/policies/{ref}/profiles/priorities", operationID: "setPolicyProfilePriorities", serve: (*Handler).servePolicyProfilePrioritiesSet},
-		{method: http.MethodGet, path: "/v1/policies/{ref}/effective-contents", operationID: "getEffectivePolicyContents", serve: (*Handler).servePolicyEffectiveContentsGet},
+		{method: http.MethodGet, path: "/v1/policies/{ref}/effective-contents", operationID: "getEffectivePolicyContents", acceptsQuery: true, serve: (*Handler).servePolicyEffectiveContentsGet},
 		{method: http.MethodGet, path: "/v1/policies/{ref}/profiles/{name}/export", operationID: "exportPolicyProfile", serve: (*Handler).servePolicyProfileExport},
 		{method: http.MethodPost, path: "/v1/policies/{ref}/profiles/import", operationID: "importPolicyProfile", serve: (*Handler).servePolicyProfileImport},
 		{method: http.MethodGet, path: "/v1/ext-aud/revisions", operationID: "getExtAudRevision", serve: (*Handler).serveExtAudRevisionGet},
@@ -653,27 +644,8 @@ func parseRevisionRef(raw string) (int64, int, bool) {
 	return objID, rev, true
 }
 
-func profileNameFromPath(r *http.Request) (string, bool) {
-	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
-	// find "profiles" segment index; name is next segment.
-	for i, p := range parts {
-		if p == "profiles" && i+1 < len(parts) {
-			return parts[i+1], true
-		}
-	}
-	return "", false
-}
-
-func policyIDFromPath(r *http.Request, pattern string) (int, bool, *Handler) {
-	return 0, false, nil
-}
-
 type policyActiveBody struct {
 	Active bool `json:"active"`
-}
-
-type policyProfileDeleteBody struct {
-	Name string `json:"name"`
 }
 
 type policyCreateBody struct {
@@ -753,4 +725,52 @@ type extAudDeleteBody struct {
 		ObjectID   int64 `json:"object_id"`
 		ObjectType int   `json:"object_type"`
 	} `json:"objects"`
+}
+
+func (h *Handler) serveGroupPoliciesList(w *responseWriter, r *http.Request, requestID string) {
+	raw, ok := pathRef("/v1/groups/{ref}/policies", r.URL.Path)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Group not found", requestID, "", nil)
+		return
+	}
+	gref, ok := h.client.VerifyGroupRef(raw)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Group not found", requestID, "", nil)
+		return
+	}
+	release, ok := h.acquire(w, r, requestID)
+	if !ok {
+		return
+	}
+	defer release()
+	items, err := h.client.Policies().ListForGroup(r.Context(), gref)
+	if err != nil {
+		h.writeOperationError(w, requestID, err)
+		return
+	}
+	h.writeJSONResult(w, requestID, http.StatusOK, map[string]any{"items": items})
+}
+
+func (h *Handler) serveGroupEffectivePoliciesList(w *responseWriter, r *http.Request, requestID string) {
+	raw, ok := pathRef("/v1/groups/{ref}/policies/effective", r.URL.Path)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Group not found", requestID, "", nil)
+		return
+	}
+	gref, ok := h.client.VerifyGroupRef(raw)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Group not found", requestID, "", nil)
+		return
+	}
+	release, ok := h.acquire(w, r, requestID)
+	if !ok {
+		return
+	}
+	defer release()
+	items, err := h.client.Policies().ListEffectiveForGroup(r.Context(), gref)
+	if err != nil {
+		h.writeOperationError(w, requestID, err)
+		return
+	}
+	h.writeJSONResult(w, requestID, http.StatusOK, map[string]any{"items": items})
 }

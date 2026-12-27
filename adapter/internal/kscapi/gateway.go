@@ -41,42 +41,6 @@ func (s HybridGatewaySession) String() string {
 
 func (s HybridGatewaySession) GoString() string { return s.String() }
 
-func BuildPrepareGatewayConnection(locations []map[string]any) (map[string]any, error) {
-	if len(locations) == 0 {
-		return nil, fmt.Errorf("%w: pLocations must be non-empty", errInvalidArg)
-	}
-	return map[string]any{"pLocations": locations}, nil
-}
-
-func BuildPrepareGatewayToSecondaryServer(srvInstanceID string) (map[string]any, error) {
-	if strings.TrimSpace(srvInstanceID) == "" {
-		return nil, fmt.Errorf("%w: srvInstanceId is required", errInvalidArg)
-	}
-	return map[string]any{"srvInstanceId": srvInstanceID}, nil
-}
-
-func BuildPrepareHybridGateway(slaveInstanceID, targetHostID, targetCertPubB64 string, targetPort int) (map[string]any, error) {
-	if strings.TrimSpace(slaveInstanceID) == "" || strings.TrimSpace(targetHostID) == "" {
-		return nil, fmt.Errorf("%w: server instance ID and target host ID are required", errInvalidArg)
-	}
-	if targetPort <= 0 || targetPort > 65535 {
-		return nil, fmt.Errorf("%w: nTargetPort must be 1..65535", errInvalidArg)
-	}
-	return map[string]any{
-		"wstrTargetSlaveServerInstanceId": slaveInstanceID,
-		"wstrTargetHostId":                targetHostID,
-		"pTargetCertPub":                  targetCertPubB64,
-		"nTargetPort":                     targetPort,
-	}, nil
-}
-
-func BuildCloseHybridGateway(session HybridGatewaySession) (map[string]any, error) {
-	if strings.TrimSpace(session.TSessionID) == "" {
-		return nil, fmt.Errorf("%w: szwTSessionId is required", errInvalidArg)
-	}
-	return map[string]any{"szwTSessionId": session.TSessionID}, nil
-}
-
 func DecodeGatewayAuthTicket(body []byte) (GatewayAuthTicket, error) {
 	var wire struct {
 		AuthKey string `json:"wstrAuthKey"`

@@ -891,7 +891,7 @@ func (s *Server) OAuth2DeclineResServersRegistrationGeneric(ctx context.Context,
 
 func (s *Server) RetrFilesGetInfoGeneric(ctx context.Context, params map[string]any) (jsontext.Value, error) {
 	var out jsontext.Value
-	err := s.client.runExtOp(ctx, OpetrFilesGetInfo, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	err := s.client.runExtOp(ctx, OpRetrFilesGetInfo, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = s.client.native.RetrFilesGetInfo(ctx, b, params)
 		return rerr
@@ -904,7 +904,7 @@ func (s *Server) RetrFilesGetInfoGeneric(ctx context.Context, params map[string]
 
 func (s *Server) RetrFilesGetInfoAsyncGeneric(ctx context.Context, params map[string]any) (jsontext.Value, error) {
 	var out jsontext.Value
-	err := s.client.runExtOp(ctx, OpetrFilesGetInfoAsync, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	err := s.client.runExtOp(ctx, OpRetrFilesGetInfoAsync, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = s.client.native.RetrFilesGetInfoAsync(ctx, b, params)
 		return rerr
@@ -917,7 +917,7 @@ func (s *Server) RetrFilesGetInfoAsyncGeneric(ctx context.Context, params map[st
 
 func (s *Server) RetrFilesGetInfoAsync2Generic(ctx context.Context, params map[string]any) (jsontext.Value, error) {
 	var out jsontext.Value
-	err := s.client.runExtOp(ctx, OpetrFilesGetInfoAsync2, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	err := s.client.runExtOp(ctx, OpRetrFilesGetInfoAsync2, ImpactRead, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		var rerr error
 		out, rerr = s.client.native.RetrFilesGetInfoAsync2(ctx, b, params)
 		return rerr
@@ -929,7 +929,7 @@ func (s *Server) RetrFilesGetInfoAsync2Generic(ctx context.Context, params map[s
 }
 
 func (s *Server) RetrFilesAddConsoleRetrRequestGeneric(ctx context.Context, params map[string]any) error {
-	return s.client.runExtOp(ctx, OpetrFilesAddConsoleRetrRequest, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
+	return s.client.runExtOp(ctx, OpRetrFilesAddConsoleRetrRequest, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {
 		return s.client.native.RetrFilesAddConsoleRetrRequest(ctx, b, params)
 	})
 }

@@ -129,12 +129,7 @@ const (
 	AttrPolicyOutbreakList           = "KLPOL_POL_OUTBREAK"
 	AttrPolicyOutbreakMask           = "KLPOL_OUTBREAK_MASK"
 	AttrPolicyValue                  = "KLPRSS_Val"
-	AttrPolicyMandatory              = "KLPRSS_Mnd"
-	AttrPolicyValueLock              = "KLPRSS_ValLck"
-	AttrPolicyValueLockPolicy        = "KLPRSS_ValLckPolicy"
-	AttrPolicyValueLockGroup         = "KLPRSS_ValLckGroup"
 	OutbreakMaskFileSystem           = 1
-	OutbreakMaskEmail                = 2
 	OutbreakMaskPerimeter            = 4
 )
 

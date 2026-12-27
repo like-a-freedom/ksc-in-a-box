@@ -2,7 +2,7 @@ package kscapi
 
 import "testing"
 
-func TestMethodRegistryCoversBaseAndW1Ext(t *testing.T) {
+func TestMethodRegistryCoversBaseAndExtended(t *testing.T) {
 	cases := []struct {
 		method       string
 		replayUnsafe bool

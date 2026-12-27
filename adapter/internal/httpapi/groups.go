@@ -21,23 +21,39 @@ func (h *Handler) effectivePolicy() *adapter.CapabilityPolicy {
 	return p
 }
 
+func pathParam(pattern, actual, name string) (string, bool) {
+	pSegs := strings.Split(pattern, "/")
+	aSegs := strings.Split(actual, "/")
+	if len(pSegs) != len(aSegs) {
+		return "", false
+	}
+	target := "{" + name + "}"
+	found := ""
+	matched := false
+	for i, ps := range pSegs {
+		as := aSegs[i]
+		if len(ps) >= 3 && ps[0] == '{' && ps[len(ps)-1] == '}' {
+			if as == "" {
+				return "", false
+			}
+			if ps == target {
+				found = as
+				matched = true
+			}
+			continue
+		}
+		if ps != as {
+			return "", false
+		}
+	}
+	return found, matched
+}
+
 func pathRef(pattern, actual string) (string, bool) {
-	prefix, rest, ok := strings.Cut(pattern, "{ref}")
-	if !ok {
-		prefix, rest, ok = strings.Cut(pattern, "{id}")
+	if v, ok := pathParam(pattern, actual, "ref"); ok {
+		return v, true
 	}
-	if !ok {
-		return "", false
-	}
-	after, ok := strings.CutPrefix(actual, prefix)
-	if !ok {
-		return "", false
-	}
-	ref, ok := strings.CutSuffix(after, rest)
-	if !ok || ref == "" || strings.Contains(ref, "/") {
-		return "", false
-	}
-	return ref, true
+	return pathParam(pattern, actual, "id")
 }
 
 func (h *Handler) decodeStrictBody(w http.ResponseWriter, r *http.Request, requestID string, dst any) bool {
@@ -45,7 +61,13 @@ func (h *Handler) decodeStrictBody(w http.ResponseWriter, r *http.Request, reque
 		WriteProblem(w, http.StatusUnsupportedMediaType, "unsupported_media_type", "Expected application/json body", requestID, "", nil)
 		return false
 	}
-	if err := strictjson.Decode(r.Context(), r.Body, h.maxBodyBytes, dst); err != nil {
+	var err error
+	if mp, ok := dst.(*map[string]any); ok {
+		err = strictjson.DecodeMap(r.Context(), r.Body, h.maxBodyBytes, mp)
+	} else {
+		err = strictjson.Decode(r.Context(), r.Body, h.maxBodyBytes, dst)
+	}
+	if err != nil {
 		if errors.Is(err, strictjson.ErrBodyTooLarge) {
 			WriteProblem(w, http.StatusRequestEntityTooLarge, "payload_too_large", "Request body exceeds limit", requestID, "", nil)
 			return false
@@ -149,7 +171,10 @@ type createGroupBody struct {
 }
 
 func (h *Handler) serveGroupCreate(w *responseWriter, r *http.Request, requestID string) {
-	desc, _ := adapter.W1DescriptorByOpenAPIID("createGroup")
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("createGroup")
+	if !h.precheckWrite(w, r, requestID, desc, false) {
+		return
+	}
 	var body createGroupBody
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
@@ -193,7 +218,7 @@ func (h *Handler) serveGroupCreate(w *responseWriter, r *http.Request, requestID
 }
 
 func (h *Handler) serveGroupCreatePreview(w *responseWriter, r *http.Request, requestID string) {
-	desc, _ := adapter.W1DescriptorByOpenAPIID("createGroup")
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("createGroup")
 	var body createGroupBody
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
@@ -220,18 +245,17 @@ func (h *Handler) serveGroupCreatePreview(w *responseWriter, r *http.Request, re
 	h.writePreview(w, requestID, desc, view.ETag, view, map[string]any{"parent_ref": body.ParentRef, "name": body.Name}, nil, nil, []string{"duplicate_name_returns_existing_group_id"})
 }
 
-type updateGroupBody struct {
-	Name string `json:"name"`
-}
-
 func (h *Handler) serveGroupUpdate(w *responseWriter, r *http.Request, requestID string) {
-	desc, _ := adapter.W1DescriptorByOpenAPIID("updateGroup")
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("updateGroup")
+	if !h.precheckWrite(w, r, requestID, desc, false) {
+		return
+	}
 	rawRef, ok := pathRef("/v1/groups/{ref}", r.URL.Path)
 	if !ok {
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
 		return
 	}
-	var body updateGroupBody
+	var body nameBody
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
 	}
@@ -271,13 +295,13 @@ func (h *Handler) serveGroupUpdate(w *responseWriter, r *http.Request, requestID
 }
 
 func (h *Handler) serveGroupUpdatePreview(w *responseWriter, r *http.Request, requestID string) {
-	desc, _ := adapter.W1DescriptorByOpenAPIID("updateGroup")
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("updateGroup")
 	rawRef, ok := pathRef("/v1/groups/{ref}/preview", r.URL.Path)
 	if !ok {
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
 		return
 	}
-	var body updateGroupBody
+	var body nameBody
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
 	}
@@ -301,7 +325,7 @@ func (h *Handler) serveGroupUpdatePreview(w *responseWriter, r *http.Request, re
 }
 
 func (h *Handler) serveGroupDelete(w *responseWriter, r *http.Request, requestID string) {
-	desc, _ := adapter.W1DescriptorByOpenAPIID("deleteGroup")
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("deleteGroup")
 	rawRef, ok := pathRef("/v1/groups/{ref}", r.URL.Path)
 	if !ok {
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
@@ -355,7 +379,7 @@ func (h *Handler) serveGroupDelete(w *responseWriter, r *http.Request, requestID
 }
 
 func (h *Handler) serveGroupDeletePreview(w *responseWriter, r *http.Request, requestID string) {
-	desc, _ := adapter.W1DescriptorByOpenAPIID("deleteGroup")
+	desc, _ := adapter.LookupDescriptorByOpenAPIID("deleteGroup")
 	rawRef, ok := pathRef("/v1/groups/{ref}/preview", r.URL.Path)
 	if !ok {
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)

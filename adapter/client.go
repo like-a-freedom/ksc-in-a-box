@@ -208,6 +208,22 @@ func (c *Client) VerifyDeviceRef(raw string) (DeviceRef, bool) {
 	return ref, true
 }
 
+// ResolveDeviceID verifies a device reference and returns its native KSC host name.
+func (c *Client) ResolveDeviceID(raw string) (string, bool) {
+	if c == nil {
+		return "", false
+	}
+	ref, err := ParseDeviceRef(raw)
+	if err != nil {
+		return "", false
+	}
+	host, _, err := decodeDeviceRef(c.key, c.generation, ref)
+	if err != nil {
+		return "", false
+	}
+	return host, true
+}
+
 // AuditSink returns the configured optional write audit callback.
 func (c *Client) AuditSink() AuditSink {
 	if c == nil {

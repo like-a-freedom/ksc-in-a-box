@@ -2,8 +2,9 @@ package httpapi
 
 import (
 	"context"
-	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 	"net/http"
+
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func (h *Handler) serveNotificationSettingsGet(w *responseWriter, r *http.Request, requestID string) {
@@ -208,7 +209,7 @@ func (h *Handler) serveIncidentsFind(w *responseWriter, r *http.Request, request
 }
 
 func (h *Handler) serveIncidentCreate(w *responseWriter, r *http.Request, requestID string) {
-	var body incidentBody
+	var body dataBody
 	h.serveWriteBody(w, r, requestID, "createIncident", func() bool {
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, func(ctx context.Context) (any, int, error) {
@@ -231,7 +232,7 @@ func (h *Handler) serveIncidentUpdate(w *responseWriter, r *http.Request, reques
 		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
 		return
 	}
-	var body incidentBody
+	var body dataBody
 	h.serveWriteBody(w, r, requestID, "updateIncident", func() bool {
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, func(ctx context.Context) (any, int, error) {
@@ -243,18 +244,6 @@ func (h *Handler) serveIncidentUpdate(w *responseWriter, r *http.Request, reques
 }
 
 // --- Queries ---
-
-func (h *Handler) serveMdmCertCtrlCheckMailNotificationSettingsGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().MdmCertCtrlCheckMailNotificationSettingsGeneric(ctx, body)
-	})
-}
 
 func eventRoutes() []route {
 	return []route{
@@ -287,7 +276,7 @@ func eventRoutes() []route {
 		{method: http.MethodPost, path: "/v1/reports", operationID: "createReport", serve: (*Handler).serveReportCreate},
 		{method: http.MethodPatch, path: "/v1/reports/{ref}", operationID: "updateReport", serve: (*Handler).serveReportUpdate},
 		{method: http.MethodPost, path: "/v1/reports/{ref}/execute", operationID: "executeReportAsync", serve: (*Handler).serveReportExecuteAsync},
-		{method: http.MethodGet, path: "/v1/reports/execute/{ref}/data", operationID: "getReportAsyncData", serve: (*Handler).serveReportAsyncDataGet},
+		{method: http.MethodGet, path: "/v1/reports/execute/{ref}/data", operationID: "getReportAsyncData", acceptsQuery: true, serve: (*Handler).serveReportAsyncDataGet},
 		{method: http.MethodPost, path: "/v1/reports/execute/cancel", operationID: "cancelReportAsync", serve: (*Handler).serveReportAsyncCancel},
 		{method: http.MethodPost, path: "/v1/reports/chart", operationID: "createReportChartPng", serve: (*Handler).serveReportChartPNG},
 		{method: http.MethodGet, path: "/v1/reports/ids", operationID: "listReportIds", serve: (*Handler).serveReportIDsList},
@@ -301,7 +290,7 @@ func eventRoutes() []route {
 		{method: http.MethodPost, path: "/v1/reports/statistics/collect/data", operationID: "collectStatisticsAsyncGetData", serve: (*Handler).serveReportStatsCollectGetData},
 		{method: http.MethodGet, path: "/v1/reports/{ref}/filter-settings", operationID: "getReportFilterSettings", serve: (*Handler).serveReportFilterSettingsGet},
 		{method: http.MethodPost, path: "/v1/reports/execute/cancel-waiting", operationID: "cancelReportWaitingForSlaves", serve: (*Handler).serveReportCancelWaiting},
-		{method: http.MethodPost, path: "/v1/reports/statistics/reset", operationID: "resetReportStatisticsData", serve: (*Handler).serveReportStatsReset},
+		{method: http.MethodPost, path: "/v1/reports/statistics/reset", operationID: "resetReportStatisticsData", acceptsQuery: true, serve: (*Handler).serveReportStatsReset},
 	}
 }
 
@@ -330,10 +319,6 @@ type eventProcessingBody struct {
 	Filter      map[string]any            `json:"filter,omitempty"`
 }
 
-type incidentBody struct {
-	Data map[string]any `json:"data"`
-}
-
 type eventProcessingForHostBody struct {
 	HostName    string                    `json:"host_name"`
 	Product     string                    `json:"product"`
@@ -342,4 +327,30 @@ type eventProcessingForHostBody struct {
 	Fields      []string                  `json:"fields"`
 	Order       []adapter.EventOrderField `json:"order,omitempty"`
 	LifetimeSec int                       `json:"lifetime_sec"`
+}
+
+func (h *Handler) serveEventProcessingForHost(w *responseWriter, r *http.Request, requestID string) {
+	var body eventProcessingForHostBody
+	h.serveWriteBody(w, r, requestID, "createEventProcessingForHost", func() bool {
+		return h.decodeStrictBody(w, r, requestID, &body)
+	}, func(ctx context.Context) (any, int, error) {
+		id, err := h.client.Events().CreateProcessingForHost(ctx, body.HostName, body.Product, body.Version, body.Fields, body.Order, body.LifetimeSec)
+		if err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"iterator": id}, http.StatusCreated, nil
+	})
+}
+
+func (h *Handler) serveEventProcessingForHost2(w *responseWriter, r *http.Request, requestID string) {
+	var body eventProcessingForHostBody
+	h.serveWriteBody(w, r, requestID, "createEventProcessingForHost2", func() bool {
+		return h.decodeStrictBody(w, r, requestID, &body)
+	}, func(ctx context.Context) (any, int, error) {
+		id, err := h.client.Events().CreateProcessingForHost2(ctx, body.HostName, body.Product, body.Version, body.Filter, body.Fields, body.Order, body.LifetimeSec)
+		if err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"iterator": id}, http.StatusCreated, nil
+	})
 }

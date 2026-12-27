@@ -54,13 +54,6 @@ func BuildFindSlaveServers(filter string, fieldsToReturn, fieldsToOrder []string
 	}, nil
 }
 
-func BuildGetNagentLocation(hostName string) (map[string]any, error) {
-	if strings.TrimSpace(hostName) == "" {
-		return nil, fmt.Errorf("%w: wsHostName is required", errInvalidArg)
-	}
-	return map[string]any{"wsHostName": hostName}, nil
-}
-
 func BuildGetServerInfo(serverID int, fields []string) (map[string]any, error) {
 	if serverID <= 0 {
 		return nil, fmt.Errorf("%w: lServer must be positive", errInvalidArg)
@@ -69,26 +62,6 @@ func BuildGetServerInfo(serverID int, fields []string) (map[string]any, error) {
 		return nil, err
 	}
 	return map[string]any{"lServer": serverID, "pFields": accessCopyStrings(fields)}, nil
-}
-
-func BuildGetSlaveServerLocation(slaveServerID int) (map[string]any, error) {
-	if slaveServerID <= 0 {
-		return nil, fmt.Errorf("%w: nSlaveServerId must be positive", errInvalidArg)
-	}
-	return map[string]any{"nSlaveServerId": slaveServerID}, nil
-}
-
-func BuildGetSlaveServerVsLocation(slaveServerID int, vsDisplayName string) (map[string]any, error) {
-	if slaveServerID <= 0 {
-		return nil, fmt.Errorf("%w: nSlaveServerId must be positive", errInvalidArg)
-	}
-	if strings.TrimSpace(vsDisplayName) == "" {
-		return nil, fmt.Errorf("%w: wsVirtualServerDisplayName is required", errInvalidArg)
-	}
-	return map[string]any{
-		"nSlaveServerId":             slaveServerID,
-		"wsVirtualServerDisplayName": vsDisplayName,
-	}, nil
 }
 
 func BuildRegisterServer(req ServerRegistration) (map[string]any, error) {

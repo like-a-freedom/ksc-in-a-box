@@ -2,8 +2,9 @@ package httpapi
 
 import (
 	"context"
-	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 	"net/http"
+
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func (h *Handler) serveRoleGet(w *responseWriter, r *http.Request, requestID string) {
@@ -145,10 +146,10 @@ func (h *Handler) serveGetScVServerAcl(w *responseWriter, r *http.Request, reque
 	var body struct {
 		VserverID int `json:"vserver_id"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Access().GetScVServerAcl(ctx, body.VserverID)
 	})
 }
@@ -186,11 +187,13 @@ func (h *Handler) serveAddRole(w *responseWriter, r *http.Request, requestID str
 	var body struct {
 		RoleData map[string]any `json:"role_data"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
-		return
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Access().AddRole(ctx, body.RoleData)
+	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
+	h.serveWriteBody(w, r, requestID, "addRole", decode, func(ctx context.Context) (any, int, error) {
+		out, err := h.client.Access().AddRole(ctx, body.RoleData)
+		if err != nil {
+			return nil, 0, err
+		}
+		return out, http.StatusCreated, nil
 	})
 }
 
@@ -224,7 +227,7 @@ func (h *Handler) serveFindRoles(w *responseWriter, r *http.Request, requestID s
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Access().FindRoles(ctx, body.Filter, body.FieldsToReturn, body.FieldsToOrder, body.MaxLifeTime)
 	})
 }
@@ -239,10 +242,10 @@ func (h *Handler) serveGetTrustee(w *responseWriter, r *http.Request, requestID 
 	var body struct {
 		Fields []string `json:"fields"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Access().GetTrustee(ctx, refID, body.Fields)
 	})
 }
@@ -257,7 +260,7 @@ func (h *Handler) serveFindTrustees(w *responseWriter, r *http.Request, requestI
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Access().FindTrustees(ctx, body.Filter, body.FieldsToReturn, body.FieldsToOrder, body.MaxLifeTime)
 	})
 }
@@ -299,10 +302,10 @@ func (h *Handler) serveGetMappingFuncAreaToSettings(w *responseWriter, r *http.R
 		Product string `json:"product"`
 		Version string `json:"version"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Access().GetFuncAreaMappingToSettings(ctx, body.Product, body.Version)
 	})
 }
@@ -313,19 +316,19 @@ func accessRoutes() []route {
 		{method: http.MethodPatch, path: "/v1/access/acl/vserver", operationID: "modifyScVServerAcl", serve: (*Handler).serveModifyScVServerAcl},
 		{method: http.MethodPut, path: "/v1/access/acl/object", operationID: "setScObjectAcl", serve: (*Handler).serveSetScObjectAcl},
 		{method: http.MethodPut, path: "/v1/access/acl/vserver", operationID: "setScVServerAcl", serve: (*Handler).serveSetScVServerAcl},
-		{method: http.MethodGet, path: "/v1/access/acl/vserver", operationID: "getScVServerAcl", serve: (*Handler).serveGetScVServerAcl},
+		{method: http.MethodGet, path: "/v1/access/acl/vserver", operationID: "getScVServerAcl", acceptsQuery: true, serve: (*Handler).serveGetScVServerAcl},
 		{method: http.MethodDelete, path: "/v1/access/acl/object", operationID: "deleteScObjectAcl", serve: (*Handler).serveDeleteScObjectAcl},
 		{method: http.MethodDelete, path: "/v1/access/acl/vserver", operationID: "deleteScVServerAcl", serve: (*Handler).serveDeleteScVServerAcl},
-		{method: http.MethodGet, path: "/v1/access/visual-view", operationID: "getVisualViewForAccessRights", serve: (*Handler).serveGetVisualViewForAccessRights},
+		{method: http.MethodGet, path: "/v1/access/visual-view", operationID: "getVisualViewForAccessRights", acceptsQuery: true, serve: (*Handler).serveGetVisualViewForAccessRights},
 		{method: http.MethodPost, path: "/v1/access/check-adm-group", operationID: "accessCheckToAdmGroup", serve: (*Handler).serveAccessCheckToAdmGroup},
-		{method: http.MethodGet, path: "/v1/access/func-areas/policies", operationID: "getMappingFuncAreaToPolicies", serve: (*Handler).serveGetMappingFuncAreaToPolicies},
-		{method: http.MethodGet, path: "/v1/access/func-areas/settings", operationID: "getMappingFuncAreaToSettings", serve: (*Handler).serveGetMappingFuncAreaToSettings},
-		{method: http.MethodGet, path: "/v1/access/func-areas/tasks", operationID: "getMappingFuncAreaToTasks", serve: (*Handler).serveGetMappingFuncAreaToTasks},
-		{method: http.MethodGet, path: "/v1/access/func-areas/reports", operationID: "getMappingFuncAreaToReports", serve: (*Handler).serveGetMappingFuncAreaToReports},
+		{method: http.MethodGet, path: "/v1/access/func-areas/policies", operationID: "getMappingFuncAreaToPolicies", acceptsQuery: true, serve: (*Handler).serveGetMappingFuncAreaToPolicies},
+		{method: http.MethodGet, path: "/v1/access/func-areas/settings", operationID: "getMappingFuncAreaToSettings", acceptsQuery: true, serve: (*Handler).serveGetMappingFuncAreaToSettings},
+		{method: http.MethodGet, path: "/v1/access/func-areas/tasks", operationID: "getMappingFuncAreaToTasks", acceptsQuery: true, serve: (*Handler).serveGetMappingFuncAreaToTasks},
+		{method: http.MethodGet, path: "/v1/access/func-areas/reports", operationID: "getMappingFuncAreaToReports", acceptsQuery: true, serve: (*Handler).serveGetMappingFuncAreaToReports},
 		{method: http.MethodPost, path: "/v1/access/roles", operationID: "addRole", serve: (*Handler).serveAddRole},
 		{method: http.MethodPatch, path: "/v1/access/roles/{ref}", operationID: "updateRole", serve: (*Handler).serveUpdateRole},
 		{method: http.MethodPost, path: "/v1/access/roles/find", operationID: "findRoles", serve: (*Handler).serveFindRoles},
-		{method: http.MethodGet, path: "/v1/access/trustees/{ref}", operationID: "getTrustee", serve: (*Handler).serveGetTrustee},
+		{method: http.MethodGet, path: "/v1/access/trustees/{ref}", operationID: "getTrustee", acceptsQuery: true, serve: (*Handler).serveGetTrustee},
 		{method: http.MethodPost, path: "/v1/access/trustees/find", operationID: "findTrustees", serve: (*Handler).serveFindTrustees},
 		{method: http.MethodPost, path: "/v1/access/readonly/policy-nodes", operationID: "getPolicyReadonlyNodes", serve: (*Handler).serveGetPolicyReadonlyNodes},
 		{method: http.MethodPost, path: "/v1/access/readonly/settings-nodes", operationID: "getSettingsReadonlyNodes", serve: (*Handler).serveGetSettingsReadonlyNodes},
@@ -338,7 +341,7 @@ func accessRoutes() []route {
 		{method: http.MethodPatch, path: "/v1/access/users/me/data", operationID: "savePerUserData", serve: (*Handler).serveSavePerUserData},
 		{method: http.MethodGet, path: "/v1/access/users/me/data", operationID: "loadPerUserData", serve: (*Handler).serveLoadPerUserData},
 		{method: http.MethodPatch, path: "/v1/access/users/{ref}/data", operationID: "savePerUserData2", serve: (*Handler).serveSavePerUserData2},
-		{method: http.MethodGet, path: "/v1/access/users/{ref}/data", operationID: "loadPerUserData2", serve: (*Handler).serveLoadPerUserData2},
+		{method: http.MethodGet, path: "/v1/access/users/{ref}/data", operationID: "loadPerUserData2", acceptsQuery: true, serve: (*Handler).serveLoadPerUserData2},
 		{method: http.MethodPost, path: "/v1/access/security-groups", operationID: "addSecurityGroup", serve: (*Handler).serveAddSecurityGroup},
 		{method: http.MethodPatch, path: "/v1/access/security-groups/{ref}", operationID: "updateSecurityGroup", serve: (*Handler).serveUpdateSecurityGroup},
 		{method: http.MethodPost, path: "/v1/access/security-groups/{ref}/users/{id}", operationID: "addUserIntoSecurityGroup", serve: (*Handler).serveAddUserIntoSecurityGroup},
@@ -357,10 +360,10 @@ func accessRoutes() []route {
 		{method: http.MethodPost, path: "/v1/access/totp/check", operationID: "check2FaForUser", serve: (*Handler).serveCheck2FaForUser},
 		{method: http.MethodPost, path: "/v1/access/totp/users/{ref}/setup-allowed", operationID: "addUserToSetupAllowedList", serve: (*Handler).serveAddUserToSetupAllowedList},
 		{method: http.MethodPost, path: "/v1/access/totp/users/{ref}/clear-secret2", operationID: "clearUserSecret2", serve: (*Handler).serveClearUserSecret2},
-		{method: http.MethodGet, path: "/v1/topology/group-sync/{ref}", operationID: "getSyncInfo", serve: (*Handler).serveGetGroupSyncInfo},
+		{method: http.MethodGet, path: "/v1/topology/group-sync/{ref}", operationID: "getSyncInfo", acceptsQuery: true, serve: (*Handler).serveGetGroupSyncInfo},
 		{method: http.MethodPost, path: "/v1/topology/group-sync/{ref}/hosts/find", operationID: "getSyncHostsInfo", serve: (*Handler).serveGetGroupSyncHostsInfo},
-		{method: http.MethodGet, path: "/v1/topology/group-sync/{ref}/delivery-time", operationID: "getSyncDeliveryTime", serve: (*Handler).serveGetGroupSyncDeliveryTime},
-		{method: http.MethodPost, path: "/v1/topology/servers/register", operationID: "registerServer", serve: (*Handler).serveegisterServer},
+		{method: http.MethodGet, path: "/v1/topology/group-sync/{ref}/delivery-time", operationID: "getSyncDeliveryTime", acceptsQuery: true, serve: (*Handler).serveGetGroupSyncDeliveryTime},
+		{method: http.MethodPost, path: "/v1/topology/servers/register", operationID: "registerServer", serve: (*Handler).serveRegisterServer},
 		{method: http.MethodPatch, path: "/v1/topology/servers/{ref}", operationID: "updateServer", serve: (*Handler).serveUpdateServer},
 		{method: http.MethodPost, path: "/v1/topology/servers/find-slaves", operationID: "findSlaveServers", serve: (*Handler).serveFindSlaveServers},
 		{method: http.MethodPost, path: "/v1/topology/vservers", operationID: "addVServerInfo", serve: (*Handler).serveAddVServerInfo},
@@ -379,10 +382,10 @@ func (h *Handler) serveGetVisualViewForAccessRights(w *responseWriter, r *http.R
 		ObjID    int    `json:"obj_id"`
 		ObjType  int    `json:"obj_type"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Access().GetVisualViewForAccessRights(ctx, body.LangCode, body.ObjID, body.ObjType)
 	})
 }
@@ -398,7 +401,7 @@ func (h *Handler) serveGetSettingsReadonlyNodes(w *responseWriter, r *http.Reque
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Access().GetSettingsReadonlyNodes(ctx, body.GroupID, body.Product, body.Version, body.SectionName, body.SettingsSection)
 	})
 }
@@ -414,7 +417,7 @@ func (h *Handler) serveCheckEffectiveRights(w *responseWriter, r *http.Request, 
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Access().CheckEffectiveRights(ctx, body.VserverID, body.TrusteeID, body.Product, body.Version, body.AccessRights)
 	})
 }
@@ -430,7 +433,7 @@ func (h *Handler) serveGetPolicyReadonlyNodes(w *responseWriter, r *http.Request
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Access().GetPolicyReadonlyNodes(ctx, body.GroupID, body.Product, body.Version, body.SectionName, body.PolicySection)
 	})
 }
@@ -445,36 +448,46 @@ func (h *Handler) serveIsTaskTypeReadonly(w *responseWriter, r *http.Request, re
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Access().IsTaskTypeReadonly(ctx, body.GroupID, body.Product, body.Version, body.TaskTypeName)
 	})
 }
 
-func (h *Handler) serveSet2FaRequiredForAll(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveGetMappingFuncAreaToPolicies(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
-		Required bool `json:"required"`
+		Product string `json:"product"`
+		Version string `json:"version"`
 	}
-	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
-	h.serveWriteBody(w, r, requestID, "set2FaRequiredForAll", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Access().Set2FaRequiredForAll(ctx, body.Required); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
+	if !h.decodeReadInput(w, r, requestID, &body) {
+		return
+	}
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Access().GetFuncAreaMappingToPolicies(ctx, body.Product, body.Version)
 	})
 }
 
-func (h *Handler) serveRecallCertAndCloseConnections(w *responseWriter, r *http.Request, requestID string) {
-	raw, _ := pathRef("/v1/topology/vservers/{ref}/recall-cert", r.URL.Path)
-	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindVServer)
-	if !ok {
-		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+func (h *Handler) serveGetMappingFuncAreaToReports(w *responseWriter, r *http.Request, requestID string) {
+	var body struct {
+		Product string `json:"product"`
+		Version string `json:"version"`
+	}
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	decode := func() bool { return true }
-	h.serveWriteBody(w, r, requestID, "recallCertAndCloseConnections", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Topology().RecallCertAndCloseConnections(ctx, refID); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Access().GetFuncAreaMappingToReports(ctx, body.Product, body.Version)
+	})
+}
+
+func (h *Handler) serveGetMappingFuncAreaToTasks(w *responseWriter, r *http.Request, requestID string) {
+	var body struct {
+		Product string `json:"product"`
+		Version string `json:"version"`
+	}
+	if !h.decodeReadInput(w, r, requestID, &body) {
+		return
+	}
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Access().GetFuncAreaMappingToTasks(ctx, body.Product, body.Version)
 	})
 }

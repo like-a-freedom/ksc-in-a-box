@@ -36,10 +36,3 @@ func DecodeInitiateFileUploadResponse(body []byte) (InitiateFileUploadResponse, 
 	}
 	return InitiateFileUploadResponse{FileID: fileID, UploadURL: url}, nil
 }
-
-func BuildCancelFileUploadRequest(fileID string) (map[string]any, error) {
-	if err := deliveryRequireNonEmpty("wstrFileId", fileID); err != nil {
-		return nil, err
-	}
-	return map[string]any{"wstrFileId": fileID}, nil
-}

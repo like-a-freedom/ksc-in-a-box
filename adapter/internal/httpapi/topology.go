@@ -2,8 +2,9 @@ package httpapi
 
 import (
 	"context"
-	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 	"net/http"
+
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func (h *Handler) serveChildServersList(w *responseWriter, r *http.Request, requestID string) {
@@ -77,53 +78,17 @@ func (h *Handler) serveVServerDeletePreview(w *responseWriter, r *http.Request, 
 	h.serveDeleteByIntRefPreviewWithResolve(w, r, requestID, "/v1/topology/vservers/{ref}/preview", "deleteVServer", adapter.RefKindVServer, h.resolveVServerETag, []adapter.RiskItem{{Code: "topology_impact", Message: "Removes virtual Administration Server and its scoped context"}})
 }
 
-func (h *Handler) serveetranslateToVServerAsync(w *responseWriter, r *http.Request, requestID string) {
-	raw, _ := pathRef("/v1/packages/{ref}/retranslate-async", r.URL.Path)
-	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPackage)
-	if !ok {
-		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
-		return
-	}
-
-	var body struct {
-		VServerID int64 `json:"v_server_id"`
-	}
-	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
-	h.serveWriteBody(w, r, requestID, "retranslateToVServerAsync", decode, func(ctx context.Context) (any, int, error) {
-		out, err := h.client.Delivery().RetranslateToVServerAsync(ctx, int64(refID), body.VServerID)
-		if err != nil {
-			return nil, 0, err
-		}
-		return out, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveesetDefaultServerSpecificSettings(w *responseWriter, r *http.Request, requestID string) {
-	raw, _ := pathRef("/v1/packages/{ref}/reset-server-settings", r.URL.Path)
-	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPackage)
-	if !ok {
-		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
-		return
-	}
-
-	decode := func() bool { return true }
-	h.serveWriteBody(w, r, requestID, "resetDefaultServerSpecificSettings", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Delivery().ResetDefaultServerSpecificSettings(ctx, int64(refID)); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveegisterServer(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveRegisterServer(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
 		Req adapter.ServerRegistration `json:"req"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
-		return
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Topology().RegisterServer(ctx, body.Req)
+	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
+	h.serveWriteBody(w, r, requestID, "registerServer", decode, func(ctx context.Context) (any, int, error) {
+		out, err := h.client.Topology().RegisterServer(ctx, body.Req)
+		if err != nil {
+			return nil, 0, err
+		}
+		return out, http.StatusCreated, nil
 	})
 }
 
@@ -157,7 +122,7 @@ func (h *Handler) serveFindSlaveServers(w *responseWriter, r *http.Request, requ
 	if !h.decodeStrictBody(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Topology().FindSlaveServers(ctx, body.Filter, body.FieldsToReturn, body.FieldsToOrder, body.Params, body.MaxLifeTime)
 	})
 }
@@ -167,11 +132,13 @@ func (h *Handler) serveAddVServerInfo(w *responseWriter, r *http.Request, reques
 		DisplayName string `json:"display_name"`
 		ParentGroup int    `json:"parent_group"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
-		return
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Topology().AddVServerInfo(ctx, body.DisplayName, body.ParentGroup)
+	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
+	h.serveWriteBody(w, r, requestID, "addVServerInfo", decode, func(ctx context.Context) (any, int, error) {
+		out, err := h.client.Topology().AddVServerInfo(ctx, body.DisplayName, body.ParentGroup)
+		if err != nil {
+			return nil, 0, err
+		}
+		return out, http.StatusCreated, nil
 	})
 }
 
@@ -257,513 +224,74 @@ func (h *Handler) serveGetVServerStatistic(w *responseWriter, r *http.Request, r
 	})
 }
 
-func (h *Handler) serveOAuth2ResServersList(w *responseWriter, r *http.Request, requestID string) {
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().OAuth2ResourceServers(ctx)
-	})
-}
-
-func (h *Handler) serveAdmServerSettingsChangeSharedFolderGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
+func (h *Handler) serveRecallCertAndCloseConnections(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/topology/vservers/{ref}/recall-cert", r.URL.Path)
+	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindVServer)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().AdmServerSettingsChangeSharedFolderGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveGcmGetGcmServerSettingsExGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().GcmGetGcmServerSettingsExGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveGcmUpdateGcmServerSettingsGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().GcmUpdateGcmServerSettingsGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveGcmUpdateGcmServerSettingsExGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().GcmUpdateGcmServerSettingsExGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveGcmDeleteGcmServerSettingsGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "deleteGcmServerSettings", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().GcmDeleteGcmServerSettingsGeneric(ctx, body); err != nil {
+	decode := func() bool { return true }
+	h.serveWriteBody(w, r, requestID, "recallCertAndCloseConnections", decode, func(ctx context.Context) (any, int, error) {
+		if err := h.client.Topology().RecallCertAndCloseConnections(ctx, refID); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
 	})
 }
 
-func (h *Handler) serveGcmCheckIfGcmServerSettingsShouldBeSetGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
+func (h *Handler) serveGetGroupSyncInfo(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/topology/group-sync/{ref}", r.URL.Path)
+	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindServer)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().GcmCheckIfGcmServerSettingsShouldBeSetGeneric(ctx, body)
+	var body struct {
+		Fields []string `json:"fields"`
+	}
+	if !h.decodeReadInput(w, r, requestID, &body) {
+		return
+	}
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Topology().GetGroupSyncInfo(ctx, refID, body.Fields)
 	})
 }
 
-func (h *Handler) serveOAuth2UpdateResServersGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
+func (h *Handler) serveGetGroupSyncHostsInfo(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/topology/group-sync/{ref}/hosts/find", r.URL.Path)
+	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindServer)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
 	}
-	h.serveWriteBody(w, r, requestID, "updateResServers", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().OAuth2UpdateResServersGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
+	var body struct {
+		FieldsToReturn []string `json:"fields_to_return"`
+		FieldsToOrder  []string `json:"fields_to_order"`
+		LifeTime       int      `json:"life_time"`
+	}
+	if !h.decodeStrictBody(w, r, requestID, &body) {
+		return
+	}
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Topology().GetGroupSyncHostsInfo(ctx, refID, body.FieldsToReturn, body.FieldsToOrder, body.LifeTime)
 	})
 }
 
-func (h *Handler) serveOAuth2DeleteResServersGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
+func (h *Handler) serveGetGroupSyncDeliveryTime(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/topology/group-sync/{ref}/delivery-time", r.URL.Path)
+	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindServer)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
 	}
-	h.serveWriteBody(w, r, requestID, "deleteResServers", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().OAuth2DeleteResServersGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveOAuth2GetNewResServersGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
+	var body struct {
+		HostID string `json:"host_id"`
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().OAuth2GetNewResServersGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveOAuth2ApproveNewResServersGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
+	if !h.decodeReadInput(w, r, requestID, &body) {
+		return
 	}
-	h.serveWriteBody(w, r, requestID, "approveNewResServers", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().OAuth2ApproveNewResServersGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveOAuth2DeclineNewResServersGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "declineNewResServers", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().OAuth2DeclineNewResServersGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveOAuth2GetResServersToRegistrationGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().OAuth2GetResServersToRegistrationGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveOAuth2ConfirmResServersRegistrationGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "confirmResServersRegistration", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().OAuth2ConfirmResServersRegistrationGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveOAuth2DeclineResServersRegistrationGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "declineResServersRegistration", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().OAuth2DeclineResServersRegistrationGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsIsFeatureActiveGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().ServerTransportSettingsIsFeatureActiveGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsIsFeatureActiveExGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().ServerTransportSettingsIsFeatureActiveExGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsSetFeatureActiveGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "setFeatureActive", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().ServerTransportSettingsSetFeatureActiveGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsSetFeatureActiveExGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "setFeatureActiveEx", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().ServerTransportSettingsSetFeatureActiveExGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsSetFeatureSettingsGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "setFeatureSettings", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().ServerTransportSettingsSetFeatureSettingsGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsSetFeatureSettingsExGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "setFeatureSettingsEx", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().ServerTransportSettingsSetFeatureSettingsExGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsGetFeatureSettingsGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().ServerTransportSettingsGetFeatureSettingsGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsGetFeatureSettingsExGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().ServerTransportSettingsGetFeatureSettingsExGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsGetCustomSrvCertificateInfoGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().ServerTransportSettingsGetCustomSrvCertificateInfoGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsGetCustomSrvCertificateInfoExGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().ServerTransportSettingsGetCustomSrvCertificateInfoExGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsSetCustomSrvCertificateGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "setCustomSrvCertificate", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().ServerTransportSettingsSetCustomSrvCertificateGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsSetCustomSrvCertificateExGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "setCustomSrvCertificateEx", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().ServerTransportSettingsSetCustomSrvCertificateExGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsCheckDefaultCertificateExistsGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().ServerTransportSettingsCheckDefaultCertificateExistsGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsSetOrCreateDefaultCertificateGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "setOrCreateDefaultCertificate", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().ServerTransportSettingsSetOrCreateDefaultCertificateGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsGetDefaultConnectionSettingsGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().ServerTransportSettingsGetDefaultConnectionSettingsGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsGetCurrentConnectionSettingsGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().ServerTransportSettingsGetCurrentConnectionSettingsGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsGetCurrentConnectionSettingsExGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().ServerTransportSettingsGetCurrentConnectionSettingsExGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsResetDefaultReserveCertificateGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "resetDefaultReserveCertificate", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().ServerTransportSettingsResetDefaultReserveCertificateGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsResetCstmReserveCertificateGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "resetCstmReserveCertificate", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().ServerTransportSettingsResetCstmReserveCertificateGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveServerTransportSettingsResetCstmReserveCertificateExGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "resetCstmReserveCertificateEx", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().ServerTransportSettingsResetCstmReserveCertificateExGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveIOsMdmCertOpenGenerateReserveServerCertificateGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().IOsMdmCertOpenGenerateReserveServerCertificateGeneric(ctx, body)
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Topology().GetGroupSyncDeliveryTime(ctx, refID, body.HostID)
 	})
 }

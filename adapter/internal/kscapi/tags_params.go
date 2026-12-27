@@ -50,7 +50,6 @@ const (
 	AttrTagValue       = "KLTAGS_VALUE"
 	AttrTagSet         = "KLTAGS_SET"
 
-	AttrTagRuleList    = "KLHST_HTR_Rules"
 	AttrTagRuleDN      = "KLHST_HTR_DN"
 	AttrTagRuleEnabled = "KLHST_HTR_Enabled"
 	AttrTagRuleValue   = "KLHST_HTR_TagValue"
@@ -256,19 +255,10 @@ type CustomParamValue struct {
 	SelectOptionID int
 }
 
-// DefaultTagRuleFields lists all documented and live-verified HostTagsRulesApi attributes.
-var DefaultTagRuleFields = []string{
-	AttrTagRuleDN,
-	AttrTagRuleEnabled,
-	AttrTagRuleValue,
-	AttrTagRuleQuery,
-	AttrTagRuleCustom,
-}
-
 // --- Request builders ---
 
 // BuildGetHostTagsRequest builds the payload for HostTagsApi.GetHostTags.
-// Callers must verify hostID exists before calling KSC (see w1-4a-tags-params.md).
+// Callers must verify hostID exists before calling KSC.
 func BuildGetHostTagsRequest(hostID string) (map[string]any, error) {
 	if strings.TrimSpace(hostID) == "" {
 		return nil, fmt.Errorf("kscapi: hostID is required")

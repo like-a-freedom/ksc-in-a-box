@@ -2,8 +2,9 @@ package httpapi
 
 import (
 	"context"
-	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 	"net/http"
+
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func (h *Handler) serveLicenseProductsList(w *responseWriter, r *http.Request, requestID string) {
@@ -234,29 +235,184 @@ func (h *Handler) serveDownloadLicenseKeyFiles(w *responseWriter, r *http.Reques
 	})
 }
 
-func (h *Handler) serveKeyService2ExportDpeKeysGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
+func (h *Handler) serveAcquireKeysForProductOnHost(w *responseWriter, r *http.Request, requestID string) {
+	var body struct {
+		HostName string `json:"host_name"`
+		Product  string `json:"product"`
+		Version  string `json:"version"`
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().KeyService2ExportDpeKeysGeneric(ctx, body)
+	if !h.decodeReadInput(w, r, requestID, &body) {
+		return
+	}
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Licensing().AcquireKeysForProductOnHost(ctx, body.HostName, body.Product, body.Version)
 	})
 }
 
-func (h *Handler) serveKeyService2ImportDpeKeysGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
+func (h *Handler) serveAcquireKeysForProductOnHost2(w *responseWriter, r *http.Request, requestID string) {
+	var body struct {
+		HostName string `json:"host_name"`
+		Product  string `json:"product"`
+		Version  string `json:"version"`
 	}
-	h.serveWriteBody(w, r, requestID, "importDpeKeys", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().KeyService2ImportDpeKeysGeneric(ctx, body); err != nil {
+	if !h.decodeReadInput(w, r, requestID, &body) {
+		return
+	}
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Licensing().AcquireKeysForProductOnHost2(ctx, body.HostName, body.Product, body.Version)
+	})
+}
+
+func (h *Handler) serveGetKeyDataForHost(w *responseWriter, r *http.Request, requestID string) {
+	var body struct {
+		Serial   string `json:"serial"`
+		HostName string `json:"host_name"`
+		Product  string `json:"product"`
+		Version  string `json:"version"`
+	}
+	if !h.decodeReadInput(w, r, requestID, &body) {
+		return
+	}
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Licensing().GetKeyDataForHost(ctx, body.Serial, body.HostName, body.Product, body.Version)
+	})
+}
+
+func (h *Handler) serveAcquireKeyHosts(w *responseWriter, r *http.Request, requestID string) {
+	var body struct {
+		InData     map[string]any `json:"in_data"`
+		Fields     []string       `json:"fields"`
+		Order      []string       `json:"order"`
+		Options    map[string]any `json:"options"`
+		TimeoutSec int            `json:"timeout_sec"`
+	}
+	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
+	h.serveWriteBody(w, r, requestID, "acquireKeyHosts", decode, func(ctx context.Context) (any, int, error) {
+		out, err := h.client.Licensing().AcquireKeyHosts(ctx, body.InData, body.Fields, body.Order, body.Options, body.TimeoutSec)
+		if err != nil {
+			return nil, 0, err
+		}
+		return out, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveAddInvLicenseProduct(w *responseWriter, r *http.Request, requestID string) {
+	var body struct {
+		Data map[string]any `json:"data"`
+	}
+	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
+	h.serveWriteBody(w, r, requestID, "addLicenseProduct", decode, func(ctx context.Context) (any, int, error) {
+		out, err := h.client.Licensing().AddInvLicenseProduct(ctx, body.Data)
+		if err != nil {
+			return nil, 0, err
+		}
+		return out, http.StatusCreated, nil
+	})
+}
+
+func (h *Handler) serveUpdateInvLicenseProduct(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/licenses/inventory/products/{ref}", r.URL.Path)
+	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindKey)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+
+	var body struct {
+		Data map[string]any `json:"data"`
+	}
+	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
+	h.serveWriteBody(w, r, requestID, "updateLicenseProduct", decode, func(ctx context.Context) (any, int, error) {
+		if err := h.client.Licensing().UpdateInvLicenseProduct(ctx, int64(refID), body.Data); err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"ok": true}, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveAddInvLicenseKey(w *responseWriter, r *http.Request, requestID string) {
+	var body struct {
+		Data map[string]any `json:"data"`
+	}
+	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
+	h.serveWriteBody(w, r, requestID, "addLicenseKey", decode, func(ctx context.Context) (any, int, error) {
+		out, err := h.client.Licensing().AddInvLicenseKey(ctx, body.Data)
+		if err != nil {
+			return nil, 0, err
+		}
+		return out, http.StatusCreated, nil
+	})
+}
+
+func (h *Handler) serveUpdateInvLicenseKey(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/licenses/inventory/keys/{ref}", r.URL.Path)
+	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindKey)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+
+	var body struct {
+		Data map[string]any `json:"data"`
+	}
+	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
+	h.serveWriteBody(w, r, requestID, "updateLicenseKey", decode, func(ctx context.Context) (any, int, error) {
+		if err := h.client.Licensing().UpdateInvLicenseKey(ctx, int64(refID), body.Data); err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"ok": true}, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveDeleteInvLicenseKey(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/licenses/inventory/keys/{ref}", r.URL.Path)
+	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindKey)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+
+	decode := func() bool { return true }
+	h.serveWriteBody(w, r, requestID, "deleteLicenseKey", decode, func(ctx context.Context) (any, int, error) {
+		if err := h.client.Licensing().DeleteInvLicenseKey(ctx, int64(refID)); err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"ok": true}, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveIsLicForSaasValid2(w *responseWriter, r *http.Request, requestID string) {
+	var body struct {
+		KeyInfo map[string]any `json:"key_info"`
+	}
+	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
+	h.serveWriteBody(w, r, requestID, "isLicForSaasValid2", decode, func(ctx context.Context) (any, int, error) {
+		out, err := h.client.Licensing().IsLicForSaasValid2(ctx, body.KeyInfo)
+		if err != nil {
+			return nil, 0, err
+		}
+		return out, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveSynchronizeLicInfo2(w *responseWriter, r *http.Request, requestID string) {
+	decode := func() bool { return true }
+	h.serveWriteBody(w, r, requestID, "synchronizeLicInfo2", decode, func(ctx context.Context) (any, int, error) {
+		if err := h.client.Licensing().SynchronizeLicInfo2(ctx); err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"ok": true}, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveTryToInstallLicForSaas2(w *responseWriter, r *http.Request, requestID string) {
+	var body struct {
+		KeyInfo   map[string]any `json:"key_info"`
+		AsCurrent bool           `json:"as_current"`
+	}
+	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
+	h.serveWriteBody(w, r, requestID, "tryToInstallLicForSaas2", decode, func(ctx context.Context) (any, int, error) {
+		if err := h.client.Licensing().TryToInstallLicForSaas2(ctx, body.KeyInfo, body.AsCurrent); err != nil {
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil

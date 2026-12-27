@@ -1,10 +1,7 @@
 package kscapi
 
 import (
-	jsontext "encoding/json/jsontext"
-	json "encoding/json/v2"
 	"fmt"
-	"strings"
 )
 
 const (
@@ -48,18 +45,6 @@ func (s SsoNonceState) String() string {
 }
 
 func (s SsoNonceState) GoString() string { return s.String() }
-
-// JwksPayload holds raw JWKS JSON returned by AdfsSso.GetJwks / EntraIdSso.GetJwks.
-type JwksPayload struct {
-	Present bool         `json:"present"`
-	Raw     SecretString `json:"-"`
-}
-
-func (p JwksPayload) String() string {
-	return fmt.Sprintf("JwksPayload{Present:%t Raw:%s}", p.Present, redacted)
-}
-
-func (p JwksPayload) GoString() string { return p.String() }
 
 // DecodeEntraIdSettings decodes EntraIdSso.GetSettings PxgRetVal with ClientSecret redacted.
 func DecodeEntraIdSettings(env Envelope) (EntraIdSettings, error) {
@@ -119,37 +104,6 @@ func DecodeEntraIdSettings(env Envelope) (EntraIdSettings, error) {
 	return out, nil
 }
 
-// DecodeSsoNonceStateRaw decodes raw out-parameters wstrNonce and wstrState.
-func DecodeSsoNonceStateRaw(body []byte) (SsoNonceState, error) {
-	var m map[string]jsontext.Value
-	if err := json.Unmarshal(body, &m); err != nil {
-		return SsoNonceState{}, ErrMalformedResponse
-	}
-	nonce, err := serverDecodeStringField(m["wstrNonce"])
-	if err != nil {
-		return SsoNonceState{}, err
-	}
-	state, err := serverDecodeStringField(m["wstrState"])
-	if err != nil {
-		return SsoNonceState{}, err
-	}
-	if nonce == "" || state == "" {
-		return SsoNonceState{}, ErrMalformedResponse
-	}
-	return SsoNonceState{
-		Nonce: NewSecretString(nonce),
-		State: NewSecretString(state),
-	}, nil
-}
-
-// DecodeJwks decodes nullable JWKS responses into a redacted struct.
-func DecodeJwks(env Envelope) (JwksPayload, error) {
-	if len(env.PxgRetVal) == 0 || env.PxgRetVal.Kind() == 'n' {
-		return JwksPayload{Present: false}, nil
-	}
-	return JwksPayload{Present: true, Raw: NewSecretString(string(env.PxgRetVal))}, nil
-}
-
 // SsoExtendedSettings holds non-secret OpenID Connect discovery endpoints.
 type SsoExtendedSettings struct {
 	AccessTokenIssuer  string `json:"access_token_issuer"`
@@ -159,15 +113,6 @@ type SsoExtendedSettings struct {
 	JwksURI            string `json:"jwks_uri"`
 	TokenEndpoint      string `json:"token_endpoint"`
 	UserInfoEndpoint   string `json:"user_info_endpoint"`
-}
-
-// EntraIdSettings represents EntraIdSso.GetSettings output with ClientSecret redacted.
-
-func BuildSsoCreateNonceAndState(userSessionID string) (map[string]any, error) {
-	if strings.TrimSpace(userSessionID) == "" {
-		return nil, fmt.Errorf("%w: wstrUserSessionId is required", errInvalidArg)
-	}
-	return map[string]any{"wstrUserSessionId": userSessionID}, nil
 }
 
 // BuildSsoGetSettings preserves Kaspersky's wire typo "bExtenedSettings".

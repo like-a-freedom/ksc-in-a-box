@@ -2,9 +2,10 @@ package httpapi
 
 import (
 	"context"
-	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 	"net/http"
 	"strconv"
+
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func (h *Handler) servePackagesList(w *responseWriter, r *http.Request, requestID string) {
@@ -218,7 +219,7 @@ func (h *Handler) serveCancelRecordNewPackage(w *responseWriter, r *http.Request
 	})
 }
 
-func (h *Handler) serveesolvePackageLcid(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveResolvePackageLcid(w *responseWriter, r *http.Request, requestID string) {
 	raw, _ := pathRef("/v1/packages/{ref}/resolve-lcid", r.URL.Path)
 	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPackage)
 	if !ok {
@@ -238,7 +239,7 @@ func (h *Handler) serveesolvePackageLcid(w *responseWriter, r *http.Request, req
 	})
 }
 
-func (h *Handler) serveecordVapmPackageAsync(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveRecordVapmPackageAsync(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
 		FileID  string         `json:"file_id"`
 		Options map[string]any `json:"options"`
@@ -281,7 +282,7 @@ func (h *Handler) serveGetIntranetFolderForPackage(w *responseWriter, r *http.Re
 	})
 }
 
-func (h *Handler) serveecordNewPackage(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveRecordNewPackage(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
 		PkgName  string `json:"pkg_name"`
 		FileID   string `json:"file_id"`
@@ -301,7 +302,7 @@ func (h *Handler) serveecordNewPackage(w *responseWriter, r *http.Request, reque
 	})
 }
 
-func (h *Handler) serveecordNewPackage2(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveRecordNewPackage2(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
 		PkgName  string `json:"pkg_name"`
 		FileID   string `json:"file_id"`
@@ -321,7 +322,7 @@ func (h *Handler) serveecordNewPackage2(w *responseWriter, r *http.Request, requ
 	})
 }
 
-func (h *Handler) serveecordNewPackageAsync(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveRecordNewPackageAsync(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
 		PkgName  string `json:"pkg_name"`
 		FileID   string `json:"file_id"`
@@ -341,7 +342,7 @@ func (h *Handler) serveecordNewPackageAsync(w *responseWriter, r *http.Request, 
 	})
 }
 
-func (h *Handler) serveecordNewPackage3(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveRecordNewPackage3(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
 		FileID  string         `json:"file_id"`
 		Options map[string]any `json:"options"`
@@ -356,7 +357,7 @@ func (h *Handler) serveecordNewPackage3(w *responseWriter, r *http.Request, requ
 	})
 }
 
-func (h *Handler) serveecordNewPackage3Async(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveRecordNewPackage3Async(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
 		FileID  string         `json:"file_id"`
 		Options map[string]any `json:"options"`
@@ -371,7 +372,7 @@ func (h *Handler) serveecordNewPackage3Async(w *responseWriter, r *http.Request,
 	})
 }
 
-func (h *Handler) serveemovePackage2(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveRemovePackage2(w *responseWriter, r *http.Request, requestID string) {
 	raw, _ := pathRef("/v1/packages/{ref}/remove2", r.URL.Path)
 	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPackage)
 	if !ok {
@@ -504,14 +505,17 @@ func (h *Handler) serveAcceptPackageEulas(w *responseWriter, r *http.Request, re
 }
 
 func (h *Handler) serveGetPackageInfoFromArchive(w *responseWriter, r *http.Request, requestID string) {
-	_, _ = pathRef("/v1/packages/from-archive/{ref}", r.URL.Path)
+	ref, _ := pathRef("/v1/packages/from-archive/{ref}", r.URL.Path)
 	var body struct {
 		FileID string `json:"file_id"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	if body.FileID == "" {
+		body.FileID = ref
+	}
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Delivery().GetPackageInfoFromArchive(ctx, body.FileID)
 	})
 }
@@ -541,7 +545,7 @@ func (h *Handler) serveGetPackageInfo2(w *responseWriter, r *http.Request, reque
 	})
 }
 
-func (h *Handler) serveenamePackage(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveRenamePackage(w *responseWriter, r *http.Request, requestID string) {
 	raw, _ := pathRef("/v1/packages/{ref}/rename", r.URL.Path)
 	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPackage)
 	if !ok {
@@ -561,7 +565,7 @@ func (h *Handler) serveenamePackage(w *responseWriter, r *http.Request, requestI
 	})
 }
 
-func (h *Handler) serveenamePackagePreview(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveRenamePackagePreview(w *responseWriter, r *http.Request, requestID string) {
 	raw, _ := pathRef("/v1/packages/{ref}/rename/preview", r.URL.Path)
 	var body struct {
 		NewName string `json:"new_name"`
@@ -585,6 +589,7 @@ func (h *Handler) serveGetPackageInfo3(w *responseWriter, r *http.Request, reque
 }
 
 func (h *Handler) servePackageSSRead(w *responseWriter, r *http.Request, requestID string) {
+	section, _ := pathParam("/v1/packages/{ref}/settings/{section}", r.URL.Path, "section")
 	var body struct {
 		StorageDescr string `json:"storage_descr"`
 		Name         string `json:"name"`
@@ -592,15 +597,19 @@ func (h *Handler) servePackageSSRead(w *responseWriter, r *http.Request, request
 		Section      string `json:"section"`
 		TimeoutMsec  int    `json:"timeout_msec"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	if body.Section == "" {
+		body.Section = section
+	}
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Delivery().PackageSSRead(ctx, body.StorageDescr, body.Name, body.Version, body.Section, body.TimeoutMsec)
 	})
 }
 
 func (h *Handler) servePackageSSWrite(w *responseWriter, r *http.Request, requestID string) {
+	section, _ := pathParam("/v1/packages/{ref}/settings/{section}", r.URL.Path, "section")
 	var body struct {
 		StorageDescr string         `json:"storage_descr"`
 		Name         string         `json:"name"`
@@ -610,7 +619,15 @@ func (h *Handler) servePackageSSWrite(w *responseWriter, r *http.Request, reques
 		TimeoutMsec  int            `json:"timeout_msec"`
 		OpType       int            `json:"op_type"`
 	}
-	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
+	decode := func() bool {
+		if !h.decodeStrictBody(w, r, requestID, &body) {
+			return false
+		}
+		if body.Section == "" {
+			body.Section = section
+		}
+		return true
+	}
 	h.serveWriteBody(w, r, requestID, "sS_Write", decode, func(ctx context.Context) (any, int, error) {
 		if err := h.client.Delivery().PackageSSWrite(ctx, body.StorageDescr, body.Name, body.Version, body.Section, body.Data, body.TimeoutMsec, body.OpType); err != nil {
 			return nil, 0, err
@@ -620,6 +637,7 @@ func (h *Handler) servePackageSSWrite(w *responseWriter, r *http.Request, reques
 }
 
 func (h *Handler) servePackageSSSectionOperation(w *responseWriter, r *http.Request, requestID string) {
+	section, _ := pathParam("/v1/packages/{ref}/settings/{section}/operation", r.URL.Path, "section")
 	var body struct {
 		StorageDescr string `json:"storage_descr"`
 		Name         string `json:"name"`
@@ -628,7 +646,15 @@ func (h *Handler) servePackageSSSectionOperation(w *responseWriter, r *http.Requ
 		TimeoutMsec  int    `json:"timeout_msec"`
 		OpType       int    `json:"op_type"`
 	}
-	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
+	decode := func() bool {
+		if !h.decodeStrictBody(w, r, requestID, &body) {
+			return false
+		}
+		if body.Section == "" {
+			body.Section = section
+		}
+		return true
+	}
 	h.serveWriteBody(w, r, requestID, "sS_SectionOperation", decode, func(ctx context.Context) (any, int, error) {
 		if err := h.client.Delivery().PackageSSSectionOperation(ctx, body.StorageDescr, body.Name, body.Version, body.Section, body.TimeoutMsec, body.OpType); err != nil {
 			return nil, 0, err
@@ -644,10 +670,10 @@ func (h *Handler) servePackageSSGetNames(w *responseWriter, r *http.Request, req
 		Version      string `json:"version"`
 		TimeoutMsec  int    `json:"timeout_msec"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Delivery().PackageSSGetNames(ctx, body.StorageDescr, body.Name, body.Version, body.TimeoutMsec)
 	})
 }
@@ -687,13 +713,15 @@ func (h *Handler) serveCancelDownloadDistributive(w *responseWriter, r *http.Req
 }
 
 func (h *Handler) serveGetDownloadDistributiveResult(w *responseWriter, r *http.Request, requestID string) {
-	var body struct {
-		RequestID string `json:"request_id"`
-	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	ref, _ := pathRef("/v1/distributives/{ref}/download-result", r.URL.Path)
+	var body requestIDBody
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	if body.RequestID == "" {
+		body.RequestID = ref
+	}
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Delivery().GetDownloadDistributiveResult(ctx, body.RequestID)
 	})
 }
@@ -724,10 +752,10 @@ func (h *Handler) serveGetEulasIDsForPatchPrerequisites(w *responseWriter, r *ht
 	var body struct {
 		PatchGlobalID int64 `json:"patch_global_id"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Delivery().GetEulasIDsForPatchPrerequisites(ctx, body.PatchGlobalID, refID)
 	})
 }
@@ -737,10 +765,10 @@ func (h *Handler) serveGetEulasIDsForUpdates(w *responseWriter, r *http.Request,
 		Updates []any `json:"updates"`
 		Lcid    int   `json:"lcid"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Delivery().GetEulasIDsForUpdates(ctx, body.Updates, body.Lcid)
 	})
 }
@@ -818,10 +846,10 @@ func (h *Handler) serveGetEulasIDsForVulnerabilitiesPatches(w *responseWriter, r
 		Vulns []any `json:"vulns"`
 		Lcid  int   `json:"lcid"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Delivery().GetEulasIDsForVulnerabilitiesPatches(ctx, body.Vulns, body.Lcid)
 	})
 }
@@ -832,82 +860,11 @@ func (h *Handler) serveGetEulasIDsForVulnerabilitiesPatches2(w *responseWriter, 
 		Lcid   int            `json:"lcid"`
 		Params map[string]any `json:"params"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Delivery().GetEulasIDsForVulnerabilitiesPatches2(ctx, body.Vulns, body.Lcid, body.Params)
-	})
-}
-
-func (h *Handler) serveMobileUnacceptedEulasList(w *responseWriter, r *http.Request, requestID string) {
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().UnacceptedEulaIDs(ctx)
-	})
-}
-
-func (h *Handler) serveKsnInternalGetNKsnEulaGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().KsnInternalGetNKsnEulaGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveKsnInternalGetNKsnEulasGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().KsnInternalGetNKsnEulasGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveMdmCertCtrlGeneratePackageAsync2Generic(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().MdmCertCtrlGeneratePackageAsync2Generic(ctx, body)
-	})
-}
-
-func (h *Handler) serveMdmCertCtrlCancelGeneratePackage2Generic(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "cancelGeneratePackage2", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Mobile().MdmCertCtrlCancelGeneratePackage2Generic(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveMdmCertCtrlGetPackagesByPackageProductGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().MdmCertCtrlGetPackagesByPackageProductGeneric(ctx, body)
 	})
 }
 
@@ -932,7 +889,7 @@ func deliveryAccessRoutes() []route {
 		{method: http.MethodPatch, path: "/v1/update-agents/auto-assign", operationID: "setUpdateAgentsAutoAssign", serve: (*Handler).serveUpdateAgentsAutoAssignSet},
 		{method: http.MethodPatch, path: "/v1/update-agents/auto-assign/preview", operationID: "previewSetUpdateAgentsAutoAssign", serve: (*Handler).serveUpdateAgentsAutoAssignPreview},
 		{method: http.MethodGet, path: "/v1/updates", operationID: "getUpdatesInfo", serve: (*Handler).serveUpdatesInfoGet},
-		{method: http.MethodGet, path: "/v1/updates/available", operationID: "getAvailableUpdatesInfo", serve: (*Handler).serveAvailableUpdatesGet},
+		{method: http.MethodGet, path: "/v1/updates/available", operationID: "getAvailableUpdatesInfo", acceptsQuery: true, serve: (*Handler).serveAvailableUpdatesGet},
 		{method: http.MethodGet, path: "/v1/vapm/base-ready", operationID: "getVapmBaseReady", serve: (*Handler).serveVapmBaseReadyGet},
 		{method: http.MethodGet, path: "/v1/vapm/attributes-version", operationID: "getVapmAttributesVersion", serve: (*Handler).serveVapmAttrsVersionGet},
 
@@ -943,7 +900,7 @@ func deliveryAccessRoutes() []route {
 		{method: http.MethodGet, path: "/v1/licenses/limited-mode", operationID: "getLicenseLimitedMode", serve: (*Handler).serveLicenseLimitedModeGet},
 		{method: http.MethodGet, path: "/v1/licenses/total-count", operationID: "getTotalLicenseCount", serve: (*Handler).serveLicenseTotalCountGet},
 		{method: http.MethodGet, path: "/v1/licenses/free-count", operationID: "getFreeLicenseCount", serve: (*Handler).serveLicenseFreeCountGet},
-		{method: http.MethodGet, path: "/v1/licenses/usage", operationID: "getLicenseUsage", serve: (*Handler).serveLicenseUsageGet},
+		{method: http.MethodGet, path: "/v1/licenses/usage", operationID: "getLicenseUsage", acceptsQuery: true, serve: (*Handler).serveLicenseUsageGet},
 
 		// Access Control & TOTP
 		{method: http.MethodGet, path: "/v1/access/users", operationID: "listUsers", serve: (*Handler).serveUsersList},
@@ -959,7 +916,7 @@ func deliveryAccessRoutes() []route {
 		{method: http.MethodDelete, path: "/v1/access/roles/{ref}", operationID: "deleteRole", serve: (*Handler).serveRoleDelete},
 		{method: http.MethodDelete, path: "/v1/access/roles/{ref}/preview", operationID: "previewDeleteRole", serve: (*Handler).serveRoleDeletePreview},
 		{method: http.MethodGet, path: "/v1/access/acl", operationID: "getObjectAcl", serve: (*Handler).serveObjectAclGet},
-		{method: http.MethodGet, path: "/v1/access/func-areas", operationID: "listAccessibleFuncAreas", serve: (*Handler).serveFuncAreasList},
+		{method: http.MethodGet, path: "/v1/access/func-areas", operationID: "listAccessibleFuncAreas", acceptsQuery: true, serve: (*Handler).serveFuncAreasList},
 		{method: http.MethodGet, path: "/v1/access/totp/required-all", operationID: "getTotpRequiredForAll", serve: (*Handler).serveTotpRequiredAllGet},
 		{method: http.MethodGet, path: "/v1/access/totp/settings", operationID: "getTotpGlobalSettings", serve: (*Handler).serveTotpGlobalSettingsGet},
 		{method: http.MethodGet, path: "/v1/access/totp/can-configure", operationID: "getCanConfigure2Fa", serve: (*Handler).serveTotpCanConfigureGet},
@@ -990,24 +947,24 @@ func packageRoutes() []route {
 		{method: http.MethodPost, path: "/v1/packages/executables/{ref}/publish-ios", operationID: "publishStandaloneIosPackage", serve: (*Handler).servePublishStandaloneIosPackage},
 		{method: http.MethodPost, path: "/v1/packages/record/cancel", operationID: "cancelRecordNewPackage", serve: (*Handler).serveCancelRecordNewPackage},
 		{method: http.MethodPost, path: "/v1/packages/{ref}/allow-shared-prerequisites", operationID: "allowSharedPrerequisitesInstallation", serve: (*Handler).serveAllowSharedPrerequisitesInstallation},
-		{method: http.MethodPost, path: "/v1/packages/{ref}/resolve-lcid", operationID: "resolvePackageLcid", serve: (*Handler).serveesolvePackageLcid},
+		{method: http.MethodPost, path: "/v1/packages/{ref}/resolve-lcid", operationID: "resolvePackageLcid", serve: (*Handler).serveResolvePackageLcid},
 		{method: http.MethodGet, path: "/v1/packages/user-agreements", operationID: "getUserAgreements", serve: (*Handler).serveGetUserAgreements},
-		{method: http.MethodPost, path: "/v1/packages/record-vapm-async", operationID: "recordVapmPackageAsync", serve: (*Handler).serveecordVapmPackageAsync},
+		{method: http.MethodPost, path: "/v1/packages/record-vapm-async", operationID: "recordVapmPackageAsync", serve: (*Handler).serveRecordVapmPackageAsync},
 		{method: http.MethodPost, path: "/v1/packages/intranet-folder/new", operationID: "getIntranetFolderForNewPackage", serve: (*Handler).serveGetIntranetFolderForNewPackage},
 		{method: http.MethodGet, path: "/v1/packages/{ref}/intranet-folder", operationID: "getIntranetFolderForPackage", serve: (*Handler).serveGetIntranetFolderForPackage},
-		{method: http.MethodPost, path: "/v1/packages/record", operationID: "recordNewPackage", serve: (*Handler).serveecordNewPackage},
-		{method: http.MethodPost, path: "/v1/packages/record2", operationID: "recordNewPackage2", serve: (*Handler).serveecordNewPackage2},
-		{method: http.MethodPost, path: "/v1/packages/record-async", operationID: "recordNewPackageAsync", serve: (*Handler).serveecordNewPackageAsync},
-		{method: http.MethodPost, path: "/v1/packages/record3", operationID: "recordNewPackage3", serve: (*Handler).serveecordNewPackage3},
-		{method: http.MethodPost, path: "/v1/packages/record3-async", operationID: "recordNewPackage3Async", serve: (*Handler).serveecordNewPackage3Async},
-		{method: http.MethodDelete, path: "/v1/packages/{ref}/remove2", operationID: "removePackage2", serve: (*Handler).serveemovePackage2},
+		{method: http.MethodPost, path: "/v1/packages/record", operationID: "recordNewPackage", serve: (*Handler).serveRecordNewPackage},
+		{method: http.MethodPost, path: "/v1/packages/record2", operationID: "recordNewPackage2", serve: (*Handler).serveRecordNewPackage2},
+		{method: http.MethodPost, path: "/v1/packages/record-async", operationID: "recordNewPackageAsync", serve: (*Handler).serveRecordNewPackageAsync},
+		{method: http.MethodPost, path: "/v1/packages/record3", operationID: "recordNewPackage3", serve: (*Handler).serveRecordNewPackage3},
+		{method: http.MethodPost, path: "/v1/packages/record3-async", operationID: "recordNewPackage3Async", serve: (*Handler).serveRecordNewPackage3Async},
+		{method: http.MethodDelete, path: "/v1/packages/{ref}/remove2", operationID: "removePackage2", serve: (*Handler).serveRemovePackage2},
 		{method: http.MethodGet, path: "/v1/packages/{ref}/login-script", operationID: "getLoginScript", serve: (*Handler).serveGetPackageLoginScript},
 		{method: http.MethodGet, path: "/v1/packages/{ref}/license-key", operationID: "getLicenseKey", serve: (*Handler).serveGetPackageLicenseKey},
 		{method: http.MethodPatch, path: "/v1/packages/{ref}/license-key", operationID: "setLicenseKey", serve: (*Handler).serveSetPackageLicenseKey},
-		{method: http.MethodGet, path: "/v1/packages/{ref}/cfg-file", operationID: "readPkgCfgFile", serve: (*Handler).serveeadPkgCfgFile},
+		{method: http.MethodGet, path: "/v1/packages/{ref}/cfg-file", operationID: "readPkgCfgFile", acceptsQuery: true, serve: (*Handler).serveReadPkgCfgFile},
 		{method: http.MethodPatch, path: "/v1/packages/{ref}/cfg-file", operationID: "writePkgCfgFile", serve: (*Handler).serveWritePkgCfgFile},
-		{method: http.MethodGet, path: "/v1/packages/{ref}/kpd-file", operationID: "readKpdFile", serve: (*Handler).serveeadKpdFile},
-		{method: http.MethodGet, path: "/v1/packages/{ref}/kpd/profile-string", operationID: "getKpdProfileString", serve: (*Handler).serveGetKpdProfileString},
+		{method: http.MethodGet, path: "/v1/packages/{ref}/kpd-file", operationID: "readKpdFile", serve: (*Handler).serveReadKpdFile},
+		{method: http.MethodGet, path: "/v1/packages/{ref}/kpd/profile-string", operationID: "getKpdProfileString", acceptsQuery: true, serve: (*Handler).serveGetKpdProfileString},
 		{method: http.MethodPatch, path: "/v1/packages/{ref}/kpd/profile-string", operationID: "writeKpdProfileString", serve: (*Handler).serveWriteKpdProfileString},
 		{method: http.MethodGet, path: "/v1/packages/{ref}/reboot-options", operationID: "getRebootOptionsEx", serve: (*Handler).serveGetPackageRebootOptions},
 		{method: http.MethodGet, path: "/v1/packages/{ref}/incompatible-apps", operationID: "getIncompatibleAppsInfo", serve: (*Handler).serveGetIncompatibleAppsInfo},
@@ -1016,30 +973,30 @@ func packageRoutes() []route {
 		{method: http.MethodPost, path: "/v1/packages/executables/cancel-create", operationID: "cancelCreateExecutablePkg", serve: (*Handler).serveCancelCreateExecutablePkg},
 		{method: http.MethodPost, path: "/v1/packages/update-bases-async", operationID: "updateBasesInPackagesAsync", serve: (*Handler).serveUpdateBasesInPackagesAsync},
 		{method: http.MethodPost, path: "/v1/packages/update-bases/cancel", operationID: "cancelUpdateBasesInPackages", serve: (*Handler).serveCancelUpdateBasesInPackages},
-		{method: http.MethodPost, path: "/v1/packages/{ref}/retranslate-async", operationID: "retranslateToVServerAsync", serve: (*Handler).serveetranslateToVServerAsync},
+		{method: http.MethodPost, path: "/v1/packages/{ref}/retranslate-async", operationID: "retranslateToVServerAsync", serve: (*Handler).serveRetranslateToVServerAsync},
 		{method: http.MethodGet, path: "/v1/packages/move-rules/{ref}", operationID: "getMoveRuleInfo", serve: (*Handler).serveGetPackageMoveRuleInfo},
 		{method: http.MethodPost, path: "/v1/packages/executables/{ref}/file-async", operationID: "getExecutablePkgFileAsync", serve: (*Handler).serveGetExecutablePkgFileAsync},
 		{method: http.MethodPost, path: "/v1/packages/executables/cancel-file", operationID: "cancelGetExecutablePkgFile", serve: (*Handler).serveCancelGetExecutablePkgFile},
 		{method: http.MethodGet, path: "/v1/packages/eulas/{ref}", operationID: "getEulaText", serve: (*Handler).serveGetEulaText},
 		{method: http.MethodPost, path: "/v1/packages/eulas/accept", operationID: "acceptEulas", serve: (*Handler).serveAcceptPackageEulas},
-		{method: http.MethodPost, path: "/v1/packages/{ref}/reset-server-settings", operationID: "resetDefaultServerSpecificSettings", serve: (*Handler).serveesetDefaultServerSpecificSettings},
+		{method: http.MethodPost, path: "/v1/packages/{ref}/reset-server-settings", operationID: "resetDefaultServerSpecificSettings", serve: (*Handler).serveResetDefaultServerSpecificSettings},
 		{method: http.MethodPost, path: "/v1/packages/{ref}/extended-sign", operationID: "addExtendedSign", serve: (*Handler).serveAddExtendedSign},
 		{method: http.MethodPost, path: "/v1/packages/{ref}/extended-sign-async", operationID: "addExtendedSignAsync", serve: (*Handler).serveAddExtendedSignAsync},
-		{method: http.MethodGet, path: "/v1/packages/from-archive/{ref}", operationID: "getPackageInfoFromArchive", serve: (*Handler).serveGetPackageInfoFromArchive},
+		{method: http.MethodGet, path: "/v1/packages/from-archive/{ref}", operationID: "getPackageInfoFromArchive", acceptsQuery: true, serve: (*Handler).serveGetPackageInfoFromArchive},
 		{method: http.MethodGet, path: "/v1/packages/{ref}/plugin", operationID: "getPackagePlugin", serve: (*Handler).serveGetPackagePlugin},
 		{method: http.MethodPost, path: "/v1/packages/{ref}/cleaner/update-async", operationID: "updateCleanerFileAsync2", serve: (*Handler).serveUpdateCleanerFileAsync2},
 		{method: http.MethodPost, path: "/v1/packages/cleaner/cancel", operationID: "cancelUpdateCleanerFileAsync", serve: (*Handler).serveCancelUpdateCleanerFileAsync},
 		{method: http.MethodGet, path: "/v1/packages/{ref}/info2", operationID: "getPackageInfo2", serve: (*Handler).serveGetPackageInfo2},
-		{method: http.MethodPatch, path: "/v1/packages/{ref}/rename", operationID: "renamePackage", serve: (*Handler).serveenamePackage},
-		{method: http.MethodPatch, path: "/v1/packages/{ref}/rename/preview", operationID: "previewRenamePackage", serve: (*Handler).serveenamePackagePreview},
+		{method: http.MethodPatch, path: "/v1/packages/{ref}/rename", operationID: "renamePackage", serve: (*Handler).serveRenamePackage},
+		{method: http.MethodPatch, path: "/v1/packages/{ref}/rename/preview", operationID: "previewRenamePackage", serve: (*Handler).serveRenamePackagePreview},
 		{method: http.MethodGet, path: "/v1/packages/{ref}/info3", operationID: "getPackageInfo3", serve: (*Handler).serveGetPackageInfo3},
-		{method: http.MethodGet, path: "/v1/packages/{ref}/settings/{section}", operationID: "sS_Read", serve: (*Handler).servePackageSSRead},
+		{method: http.MethodGet, path: "/v1/packages/{ref}/settings/{section}", operationID: "sS_Read", acceptsQuery: true, serve: (*Handler).servePackageSSRead},
 		{method: http.MethodPatch, path: "/v1/packages/{ref}/settings/{section}", operationID: "sS_Write", serve: (*Handler).servePackageSSWrite},
 		{method: http.MethodPost, path: "/v1/packages/{ref}/settings/{section}/operation", operationID: "sS_SectionOperation", serve: (*Handler).servePackageSSSectionOperation},
-		{method: http.MethodGet, path: "/v1/packages/{ref}/settings", operationID: "sS_GetNames", serve: (*Handler).servePackageSSGetNames},
-		{method: http.MethodGet, path: "/v1/patches/{ref}/template", operationID: "getTemplate", serve: (*Handler).serveGetPatchTemplate},
+		{method: http.MethodGet, path: "/v1/packages/{ref}/settings", operationID: "sS_GetNames", acceptsQuery: true, serve: (*Handler).servePackageSSGetNames},
+		{method: http.MethodGet, path: "/v1/patches/{ref}/template", operationID: "getTemplate", acceptsQuery: true, serve: (*Handler).serveGetPatchTemplate},
 		{method: http.MethodPatch, path: "/v1/patches/{ref}/values", operationID: "setValues", serve: (*Handler).serveSetPatchParameterValues},
-		{method: http.MethodGet, path: "/v1/patches/{ref}/values", operationID: "getValues", serve: (*Handler).serveGetPatchParameterValues},
+		{method: http.MethodGet, path: "/v1/patches/{ref}/values", operationID: "getValues", acceptsQuery: true, serve: (*Handler).serveGetPatchParameterValues},
 		{method: http.MethodPatch, path: "/v1/packages/{ref}/patch-values", operationID: "setValuesByPkg", serve: (*Handler).serveSetPatchParameterValuesByPkg},
 		{method: http.MethodGet, path: "/v1/packages/{ref}/patch-values", operationID: "getValuesByPkg", serve: (*Handler).serveGetPatchParameterValuesByPkg},
 		{method: http.MethodPost, path: "/v1/patches/approve", operationID: "approvePatch", serve: (*Handler).serveApprovePatch},
@@ -1048,26 +1005,26 @@ func packageRoutes() []route {
 		{method: http.MethodPost, path: "/v1/traffic/restrictions", operationID: "addRestriction", serve: (*Handler).serveAddTrafficRestriction},
 		{method: http.MethodPatch, path: "/v1/traffic/restrictions/{ref}", operationID: "updateRestriction", serve: (*Handler).serveUpdateTrafficRestriction},
 		{method: http.MethodGet, path: "/v1/update-agents/default-registration", operationID: "getDefaultUpdateAgentRegistrationInfo", serve: (*Handler).serveGetDefaultUpdateAgentRegistrationInfo},
-		{method: http.MethodPost, path: "/v1/update-agents", operationID: "registerUpdateAgent", serve: (*Handler).serveegisterUpdateAgent},
+		{method: http.MethodPost, path: "/v1/update-agents", operationID: "registerUpdateAgent", serve: (*Handler).serveRegisterUpdateAgent},
 		{method: http.MethodPatch, path: "/v1/update-agents/{ref}", operationID: "modifyUpdateAgent", serve: (*Handler).serveModifyUpdateAgent},
 		{method: http.MethodDelete, path: "/v1/update-agents/{ref}", operationID: "unregisterUpdateAgent", serve: (*Handler).serveUnregisterUpdateAgent},
-		{method: http.MethodGet, path: "/v1/update-agents/{ref}/info", operationID: "getUpdateAgentInfo", serve: (*Handler).serveGetUpdateAgentInfoNative},
-		{method: http.MethodGet, path: "/v1/update-agents/host/{ref}/display-info", operationID: "getUpdateAgentsDisplayInfoForHost", serve: (*Handler).serveGetUpdateAgentsDisplayInfoForHost},
-		{method: http.MethodPost, path: "/v1/update-agents/dmz-gateways", operationID: "registerDmzGateway", serve: (*Handler).serveegisterDmzGateway},
-		{method: http.MethodPost, path: "/v1/updates/remove", operationID: "removeUpdates", serve: (*Handler).serveemoveUpdates},
+		{method: http.MethodGet, path: "/v1/update-agents/{ref}/info", operationID: "getUpdateAgentInfo", acceptsQuery: true, serve: (*Handler).serveGetUpdateAgentInfoNative},
+		{method: http.MethodGet, path: "/v1/update-agents/host/{ref}/display-info", operationID: "getUpdateAgentsDisplayInfoForHost", acceptsQuery: true, serve: (*Handler).serveGetUpdateAgentsDisplayInfoForHost},
+		{method: http.MethodPost, path: "/v1/update-agents/dmz-gateways", operationID: "registerDmzGateway", serve: (*Handler).serveRegisterDmzGateway},
+		{method: http.MethodPost, path: "/v1/updates/remove", operationID: "removeUpdates", serve: (*Handler).serveRemoveUpdates},
 		{method: http.MethodPost, path: "/v1/updates/remove/cancel", operationID: "removeUpdatesCancel", serve: (*Handler).serveCancelRemoveUpdates},
 		{method: http.MethodPost, path: "/v1/component-updates/update-async", operationID: "updateAsync", serve: (*Handler).serveUpdateComponentsAsync},
 		{method: http.MethodPost, path: "/v1/component-updates/async-update", operationID: "asyncUpdate", serve: (*Handler).serveAsyncUpdateComponents},
 		{method: http.MethodPost, path: "/v1/component-updates/stop", operationID: "stop", serve: (*Handler).serveStopComponentUpdates},
 		{method: http.MethodPost, path: "/v1/distributives/{ref}/download-async", operationID: "downloadDistributiveAsync", serve: (*Handler).serveDownloadDistributiveAsync},
 		{method: http.MethodPost, path: "/v1/distributives/cancel-download", operationID: "cancelDownloadDistributive", serve: (*Handler).serveCancelDownloadDistributive},
-		{method: http.MethodGet, path: "/v1/distributives/{ref}/download-result", operationID: "getDownloadDistributiveResult", serve: (*Handler).serveGetDownloadDistributiveResult},
+		{method: http.MethodGet, path: "/v1/distributives/{ref}/download-result", operationID: "getDownloadDistributiveResult", acceptsQuery: true, serve: (*Handler).serveGetDownloadDistributiveResult},
 		{method: http.MethodPost, path: "/v1/distributives/change-create", operationID: "changeCreatePackage", serve: (*Handler).serveChangeCreatePackage},
-		{method: http.MethodGet, path: "/v1/vapm/patches/{ref}/eula-ids", operationID: "getEulasIdsForPatchPrerequisites", serve: (*Handler).serveGetEulasIDsForPatchPrerequisites},
-		{method: http.MethodGet, path: "/v1/vapm/patches/{ref}/supported-lcids", operationID: "getSupportedLcidsForPatchPrerequisites", serve: (*Handler).serveGetSupportedLcidsForPatchPrerequisites},
+		{method: http.MethodGet, path: "/v1/vapm/patches/{ref}/eula-ids", operationID: "getEulasIdsForPatchPrerequisites", acceptsQuery: true, serve: (*Handler).serveGetEulasIDsForPatchPrerequisites},
+		{method: http.MethodGet, path: "/v1/vapm/patches/{ref}/supported-lcids", operationID: "getSupportedLcidsForPatchPrerequisites", acceptsQuery: true, serve: (*Handler).serveGetSupportedLcidsForPatchPrerequisites},
 		{method: http.MethodPost, path: "/v1/vapm/patches/download-async", operationID: "downloadPatchAsync", serve: (*Handler).serveDownloadPatchAsync},
 		{method: http.MethodPost, path: "/v1/vapm/patches/cancel-download", operationID: "cancelDownloadPatch", serve: (*Handler).serveCancelDownloadPatch},
-		{method: http.MethodGet, path: "/v1/vapm/patches/{ref}/download-result", operationID: "getDownloadPatchResult", serve: (*Handler).serveGetDownloadPatchResult},
+		{method: http.MethodGet, path: "/v1/vapm/patches/{ref}/download-result", operationID: "getDownloadPatchResult", acceptsQuery: true, serve: (*Handler).serveGetDownloadPatchResult},
 		{method: http.MethodPost, path: "/v1/vapm/patches/download-chunk", operationID: "getDownloadPatchDataChunk", serve: (*Handler).serveGetDownloadPatchDataChunk},
 		{method: http.MethodPost, path: "/v1/vapm/files/delete", operationID: "deleteFilesForUpdates", serve: (*Handler).serveDeleteFilesForUpdates},
 		{method: http.MethodPost, path: "/v1/vapm/files/delete-microsoft", operationID: "deleteFilesForAllMicrosoftUpdates", serve: (*Handler).serveDeleteFilesForAllMicrosoftUpdates},
@@ -1075,18 +1032,18 @@ func packageRoutes() []route {
 		{method: http.MethodPost, path: "/v1/vapm/files/delete-all", operationID: "deleteFilesForAllUpdates", serve: (*Handler).serveDeleteFilesForAllUpdates},
 		{method: http.MethodPost, path: "/v1/vapm/files/cancel-delete", operationID: "cancelDeleteFilesForUpdates", serve: (*Handler).serveCancelDeleteFilesForUpdates},
 		{method: http.MethodPost, path: "/v1/vapm/download/initiate", operationID: "initiateDownload", serve: (*Handler).serveInitiateVapmDownload},
-		{method: http.MethodGet, path: "/v1/vapm/languages", operationID: "getUpdateSupportedLanguagesFilter", serve: (*Handler).serveGetUpdateSupportedLanguagesFilter},
+		{method: http.MethodGet, path: "/v1/vapm/languages", operationID: "getUpdateSupportedLanguagesFilter", acceptsQuery: true, serve: (*Handler).serveGetUpdateSupportedLanguagesFilter},
 		{method: http.MethodGet, path: "/v1/vapm/pending-tasks", operationID: "getPendingRulesTasks", serve: (*Handler).serveGetPendingRulesTasks},
 		{method: http.MethodPost, path: "/v1/vapm/patches/approval", operationID: "changeApproval", serve: (*Handler).serveChangePatchApproval},
-		{method: http.MethodGet, path: "/v1/vapm/eulas/ids-for-updates", operationID: "getEulasIdsForUpdates", serve: (*Handler).serveGetEulasIDsForUpdates},
+		{method: http.MethodGet, path: "/v1/vapm/eulas/ids-for-updates", operationID: "getEulasIdsForUpdates", acceptsQuery: true, serve: (*Handler).serveGetEulasIDsForUpdates},
 		{method: http.MethodGet, path: "/v1/vapm/eulas/{ref}", operationID: "getEulaParams", serve: (*Handler).serveGetVapmEulaParams},
 		{method: http.MethodPost, path: "/v1/vapm/eulas/info", operationID: "getEulasInfo", serve: (*Handler).serveGetVapmEulasInfo},
 		{method: http.MethodPost, path: "/v1/vapm/eulas/accept", operationID: "acceptVapmEulas", serve: (*Handler).serveAcceptVapmEulas},
 		{method: http.MethodPost, path: "/v1/vapm/eulas/decline", operationID: "declineEulas", serve: (*Handler).serveDeclineVapmEulas},
 		{method: http.MethodPost, path: "/v1/vapm/vulnerabilities/ignorance", operationID: "changeVulnerabilityIgnorance", serve: (*Handler).serveChangeVulnerabilityIgnorance},
 		{method: http.MethodPost, path: "/v1/vapm/vulnerabilities/fix-packages", operationID: "setPackagesToFixVulnerability", serve: (*Handler).serveSetPackagesToFixVulnerability},
-		{method: http.MethodGet, path: "/v1/vapm/vulnerabilities/eula-ids", operationID: "getEulasIdsForVulnerabilitiesPatches", serve: (*Handler).serveGetEulasIDsForVulnerabilitiesPatches},
-		{method: http.MethodGet, path: "/v1/vapm/vulnerabilities/eula-ids2", operationID: "getEulasIdsForVulnerabilitiesPatches2", serve: (*Handler).serveGetEulasIDsForVulnerabilitiesPatches2},
+		{method: http.MethodGet, path: "/v1/vapm/vulnerabilities/eula-ids", operationID: "getEulasIdsForVulnerabilitiesPatches", acceptsQuery: true, serve: (*Handler).serveGetEulasIDsForVulnerabilitiesPatches},
+		{method: http.MethodGet, path: "/v1/vapm/vulnerabilities/eula-ids2", operationID: "getEulasIdsForVulnerabilitiesPatches2", acceptsQuery: true, serve: (*Handler).serveGetEulasIDsForVulnerabilitiesPatches2},
 		{method: http.MethodPost, path: "/v1/licenses/inventory/products", operationID: "addLicenseProduct", serve: (*Handler).serveAddInvLicenseProduct},
 		{method: http.MethodPatch, path: "/v1/licenses/inventory/products/{ref}", operationID: "updateLicenseProduct", serve: (*Handler).serveUpdateInvLicenseProduct},
 		{method: http.MethodPost, path: "/v1/licenses/inventory/keys", operationID: "addLicenseKey", serve: (*Handler).serveAddInvLicenseKey},
@@ -1098,9 +1055,9 @@ func packageRoutes() []route {
 		{method: http.MethodPost, path: "/v1/licenses/saas/install", operationID: "tryToInstallLicForSaas2", serve: (*Handler).serveTryToInstallLicForSaas2},
 		{method: http.MethodGet, path: "/v1/licenses/pcloud/{ref}", operationID: "isPCloudKey", serve: (*Handler).serveIsPCloudKey},
 		{method: http.MethodPost, path: "/v1/licenses/pcloud/check", operationID: "isPCloudKey2", serve: (*Handler).serveIsPCloudKey2},
-		{method: http.MethodGet, path: "/v1/licenses/host-keys", operationID: "acquireKeysForProductOnHost", serve: (*Handler).serveAcquireKeysForProductOnHost},
-		{method: http.MethodGet, path: "/v1/licenses/host-keys2", operationID: "acquireKeysForProductOnHost2", serve: (*Handler).serveAcquireKeysForProductOnHost2},
-		{method: http.MethodGet, path: "/v1/licenses/host-key-data", operationID: "getKeyDataForHost", serve: (*Handler).serveGetKeyDataForHost},
+		{method: http.MethodGet, path: "/v1/licenses/host-keys", operationID: "acquireKeysForProductOnHost", acceptsQuery: true, serve: (*Handler).serveAcquireKeysForProductOnHost},
+		{method: http.MethodGet, path: "/v1/licenses/host-keys2", operationID: "acquireKeysForProductOnHost2", acceptsQuery: true, serve: (*Handler).serveAcquireKeysForProductOnHost2},
+		{method: http.MethodGet, path: "/v1/licenses/host-key-data", operationID: "getKeyDataForHost", acceptsQuery: true, serve: (*Handler).serveGetKeyDataForHost},
 		{method: http.MethodPost, path: "/v1/licenses/keys/install", operationID: "installKey", serve: (*Handler).serveInstallLicenseKey},
 		{method: http.MethodPost, path: "/v1/licenses/keys/uninstall", operationID: "uninstallKey", serve: (*Handler).serveUninstallLicenseKey},
 		{method: http.MethodPost, path: "/v1/licenses/keys/data", operationID: "getKeyData", serve: (*Handler).serveGetLicenseKeyData},
@@ -1196,7 +1153,7 @@ func (h *Handler) serveAllowSharedPrerequisitesInstallation(w *responseWriter, r
 	})
 }
 
-func (h *Handler) serveeadPkgCfgFile(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveReadPkgCfgFile(w *responseWriter, r *http.Request, requestID string) {
 	raw, _ := pathRef("/v1/packages/{ref}/cfg-file", r.URL.Path)
 	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPackage)
 	if !ok {
@@ -1207,10 +1164,10 @@ func (h *Handler) serveeadPkgCfgFile(w *responseWriter, r *http.Request, request
 	var body struct {
 		FileName string `json:"file_name"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Delivery().ReadPkgCfgFile(ctx, int64(refID), body.FileName)
 	})
 }
@@ -1236,7 +1193,7 @@ func (h *Handler) serveWritePkgCfgFile(w *responseWriter, r *http.Request, reque
 	})
 }
 
-func (h *Handler) serveeadKpdFile(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveReadKpdFile(w *responseWriter, r *http.Request, requestID string) {
 	raw, _ := pathRef("/v1/packages/{ref}/kpd-file", r.URL.Path)
 	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPackage)
 	if !ok {
@@ -1261,10 +1218,10 @@ func (h *Handler) serveGetKpdProfileString(w *responseWriter, r *http.Request, r
 		Profile string `json:"profile"`
 		Key     string `json:"key"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Delivery().GetKpdProfileString(ctx, int64(refID), body.Profile, body.Key)
 	})
 }
@@ -1432,76 +1389,6 @@ func (h *Handler) serveAddExtendedSignAsync(w *responseWriter, r *http.Request, 
 	})
 }
 
-func (h *Handler) serveAdfsSsoGetAdfsEnabledGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().AdfsSsoGetAdfsEnabledGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveAdfsSsoGetJwksGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().AdfsSsoGetJwksGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveAdfsSsoGetSettingsGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().AdfsSsoGetSettingsGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveAdfsSsoSetAdfsEnabledGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "setAdfsEnabled", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().AdfsSsoSetAdfsEnabledGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveAdfsSsoSetSettingsGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "setAdfsSettings", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().AdfsSsoSetSettingsGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
 func (h *Handler) serveCancelGetExecutablePkgFile(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {
 		RequestID string `json:"request_id"`
@@ -1546,130 +1433,6 @@ func (h *Handler) serveGetExecutablePkgFileAsync(w *responseWriter, r *http.Requ
 	})
 }
 
-func (h *Handler) serveIsCloudSQLGet(w *responseWriter, r *http.Request, requestID string) {
-	ct, ok := parseQueryInt(r, "cloud_type", 0)
-	if !ok {
-		WriteProblem(w, http.StatusUnprocessableEntity, string(adapter.ErrInvalidRequest), "invalid cloud_type", requestID, "", nil)
-		return
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		v, err := h.client.Server().IsCloudSQL(ctx, ct)
-		return map[string]any{"cloud_type": ct, "is_cloud_sql": v}, err
-	})
-}
-
-func (h *Handler) serveIsLicForSaasValid2(w *responseWriter, r *http.Request, requestID string) {
-	var body struct {
-		KeyInfo map[string]any `json:"key_info"`
-	}
-	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
-	h.serveWriteBody(w, r, requestID, "isLicForSaasValid2", decode, func(ctx context.Context) (any, int, error) {
-		out, err := h.client.Licensing().IsLicForSaasValid2(ctx, body.KeyInfo)
-		if err != nil {
-			return nil, 0, err
-		}
-		return out, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveIsLinuxSQLGet(w *responseWriter, r *http.Request, requestID string) {
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		v, err := h.client.Server().IsLinuxSQL(ctx)
-		return map[string]any{"is_linux_sql": v}, err
-	})
-}
-
-func (h *Handler) serveManagedAgentlessGet(w *responseWriter, r *http.Request, requestID string) {
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		v, err := h.client.Server().ManagedDevicesAgentless(ctx)
-		return map[string]any{"count": v}, err
-	})
-}
-
-func (h *Handler) serveManagedKSMGet(w *responseWriter, r *http.Request, requestID string) {
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		v, err := h.client.Server().ManagedDevicesKSM(ctx)
-		return map[string]any{"count": v}, err
-	})
-}
-
-func (h *Handler) serveRetrFilesAddConsoleRetrRequestGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	decode := func() bool {
-		if r.ContentLength == 0 {
-			body = map[string]any{}
-			return true
-		}
-		return h.decodeStrictBody(w, r, requestID, &body)
-	}
-	h.serveWriteBody(w, r, requestID, "addConsoleRetrRequest", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Server().RetrFilesAddConsoleRetrRequestGeneric(ctx, body); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveRetrFilesGetInfoAsync2Generic(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().RetrFilesGetInfoAsync2Generic(ctx, body)
-	})
-}
-
-func (h *Handler) serveRetrFilesGetInfoAsyncGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().RetrFilesGetInfoAsyncGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveRetrFilesGetInfoGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Server().RetrFilesGetInfoGeneric(ctx, body)
-	})
-}
-
-func (h *Handler) serveSynchronizeLicInfo2(w *responseWriter, r *http.Request, requestID string) {
-	decode := func() bool { return true }
-	h.serveWriteBody(w, r, requestID, "synchronizeLicInfo2", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Licensing().SynchronizeLicInfo2(ctx); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
-func (h *Handler) serveTryToInstallLicForSaas2(w *responseWriter, r *http.Request, requestID string) {
-	var body struct {
-		KeyInfo   map[string]any `json:"key_info"`
-		AsCurrent bool           `json:"as_current"`
-	}
-	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
-	h.serveWriteBody(w, r, requestID, "tryToInstallLicForSaas2", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Licensing().TryToInstallLicForSaas2(ctx, body.KeyInfo, body.AsCurrent); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
-
 func (h *Handler) serveUpdateCleanerFileAsync2(w *responseWriter, r *http.Request, requestID string) {
 	raw, _ := pathRef("/v1/packages/{ref}/cleaner/update-async", r.URL.Path)
 	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPackage)
@@ -1688,9 +1451,82 @@ func (h *Handler) serveUpdateCleanerFileAsync2(w *responseWriter, r *http.Reques
 	})
 }
 
-func (h *Handler) serveWebCustomPkgFqdnGet(w *responseWriter, r *http.Request, requestID string) {
+func (h *Handler) serveGetUserAgreements(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		v, err := h.client.Server().WebSrvCustomPkgHttpFqdn(ctx)
-		return map[string]any{"fqdn": v}, err
+		return h.client.Delivery().GetUserAgreements(ctx)
+	})
+}
+
+func (h *Handler) servePublishMobileManifest(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/packages/{ref}/publish-mobile-manifest", r.URL.Path)
+	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPackage)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+
+	decode := func() bool { return true }
+	h.serveWriteBody(w, r, requestID, "publishMobileManifest", decode, func(ctx context.Context) (any, int, error) {
+		if err := h.client.Delivery().PublishMobileManifest(ctx, int64(refID)); err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"ok": true}, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveGetPackageMoveRuleInfo(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/packages/move-rules/{ref}", r.URL.Path)
+	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPackage)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+
+	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Delivery().GetPackageMoveRuleInfo(ctx, int64(refID))
+	})
+}
+
+func (h *Handler) serveGetPendingRulesTasks(w *responseWriter, r *http.Request, requestID string) {
+	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Delivery().GetPendingRulesTasks(ctx)
+	})
+}
+
+func (h *Handler) serveRetranslateToVServerAsync(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/packages/{ref}/retranslate-async", r.URL.Path)
+	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPackage)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+
+	var body struct {
+		VServerID int64 `json:"v_server_id"`
+	}
+	decode := func() bool { return h.decodeStrictBody(w, r, requestID, &body) }
+	h.serveWriteBody(w, r, requestID, "retranslateToVServerAsync", decode, func(ctx context.Context) (any, int, error) {
+		out, err := h.client.Delivery().RetranslateToVServerAsync(ctx, int64(refID), body.VServerID)
+		if err != nil {
+			return nil, 0, err
+		}
+		return out, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveResetDefaultServerSpecificSettings(w *responseWriter, r *http.Request, requestID string) {
+	raw, _ := pathRef("/v1/packages/{ref}/reset-server-settings", r.URL.Path)
+	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPackage)
+	if !ok {
+		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
+		return
+	}
+
+	decode := func() bool { return true }
+	h.serveWriteBody(w, r, requestID, "resetDefaultServerSpecificSettings", decode, func(ctx context.Context) (any, int, error) {
+		if err := h.client.Delivery().ResetDefaultServerSpecificSettings(ctx, int64(refID)); err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"ok": true}, http.StatusOK, nil
 	})
 }

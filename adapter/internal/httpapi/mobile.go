@@ -2,26 +2,8 @@ package httpapi
 
 import (
 	"context"
-	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 	"net/http"
 )
-
-func (h *Handler) servePublishMobileManifest(w *responseWriter, r *http.Request, requestID string) {
-	raw, _ := pathRef("/v1/packages/{ref}/publish-mobile-manifest", r.URL.Path)
-	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPackage)
-	if !ok {
-		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
-		return
-	}
-
-	decode := func() bool { return true }
-	h.serveWriteBody(w, r, requestID, "publishMobileManifest", decode, func(ctx context.Context) (any, int, error) {
-		if err := h.client.Delivery().PublishMobileManifest(ctx, int64(refID)); err != nil {
-			return nil, 0, err
-		}
-		return map[string]any{"ok": true}, http.StatusOK, nil
-	})
-}
 
 func (h *Handler) serveMdmPkiEnabledGet(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
@@ -52,14 +34,8 @@ func (h *Handler) serveMobileSafeBrowserGet(w *responseWriter, r *http.Request, 
 }
 
 func (h *Handler) serveCertPoolCtrlGetCertificateInfoGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().CertPoolCtrlGetCertificateInfoGeneric(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.Mobile().CertPoolCtrlGetCertificateInfoGeneric(ctx, params)
 	})
 }
 
@@ -81,38 +57,20 @@ func (h *Handler) serveCertPoolCtrlSetCertificateGeneric(w *responseWriter, r *h
 }
 
 func (h *Handler) serveCertPoolCtrl2GetCertificateInfoDetailsGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().CertPoolCtrl2GetCertificateInfoDetailsGeneric(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.Mobile().CertPoolCtrl2GetCertificateInfoDetailsGeneric(ctx, params)
 	})
 }
 
 func (h *Handler) serveIOsMdmCertOpenCanInstallCertificateGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().IOsMdmCertOpenCanInstallCertificateGeneric(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.Mobile().IOsMdmCertOpenCanInstallCertificateGeneric(ctx, params)
 	})
 }
 
 func (h *Handler) serveMdmCertCtrlSetCertificateAsync2Generic(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().MdmCertCtrlSetCertificateAsync2Generic(ctx, body)
+	h.serveGenericWrite(w, r, requestID, "setCertificateAsync2", func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.Mobile().MdmCertCtrlSetCertificateAsync2Generic(ctx, params)
 	})
 }
 
@@ -151,14 +109,8 @@ func (h *Handler) serveMdmCertCtrlRenewCertificateGeneric(w *responseWriter, r *
 }
 
 func (h *Handler) serveMdmCertCtrlGetRestoreDataGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().MdmCertCtrlGetRestoreDataGeneric(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.Mobile().MdmCertCtrlGetRestoreDataGeneric(ctx, params)
 	})
 }
 
@@ -180,50 +132,26 @@ func (h *Handler) serveMdmCertCtrlDeleteCertificatesGeneric(w *responseWriter, r
 }
 
 func (h *Handler) serveMdmCertCtrlGetCertificatePublicGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().MdmCertCtrlGetCertificatePublicGeneric(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.Mobile().MdmCertCtrlGetCertificatePublicGeneric(ctx, params)
 	})
 }
 
 func (h *Handler) serveMdmCertCtrlCheckPkiAccountGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().MdmCertCtrlCheckPkiAccountGeneric(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.Mobile().MdmCertCtrlCheckPkiAccountGeneric(ctx, params)
 	})
 }
 
 func (h *Handler) serveMdmCertCtrlGetPkiTemplatesGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().MdmCertCtrlGetPkiTemplatesGeneric(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.Mobile().MdmCertCtrlGetPkiTemplatesGeneric(ctx, params)
 	})
 }
 
 func (h *Handler) serveMdmCertCtrlGetPkiTemplatesByEKUGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().MdmCertCtrlGetPkiTemplatesByEKUGeneric(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.Mobile().MdmCertCtrlGetPkiTemplatesByEKUGeneric(ctx, params)
 	})
 }
 
@@ -245,26 +173,14 @@ func (h *Handler) serveMdmCertCtrlUpdateIssuanceSettingsGeneric(w *responseWrite
 }
 
 func (h *Handler) serveMdmCertCtrlGetIssuanceSettingsByTypeGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().MdmCertCtrlGetIssuanceSettingsByTypeGeneric(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.Mobile().MdmCertCtrlGetIssuanceSettingsByTypeGeneric(ctx, params)
 	})
 }
 
 func (h *Handler) serveMdmCertCtrlGetPkiAgentSettingsGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().MdmCertCtrlGetPkiAgentSettingsGeneric(ctx, body)
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.Mobile().MdmCertCtrlGetPkiAgentSettingsGeneric(ctx, params)
 	})
 }
 
@@ -282,5 +198,58 @@ func (h *Handler) serveMdmCertCtrlSetPkiAgentSettingsGeneric(w *responseWriter, 
 			return nil, 0, err
 		}
 		return map[string]any{"ok": true}, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveMdmCertCtrlCheckMailNotificationSettingsGeneric(w *responseWriter, r *http.Request, requestID string) {
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.Mobile().MdmCertCtrlCheckMailNotificationSettingsGeneric(ctx, params)
+	})
+}
+
+func (h *Handler) serveMobileUnacceptedEulasList(w *responseWriter, r *http.Request, requestID string) {
+	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+		return h.client.Mobile().UnacceptedEulaIDs(ctx)
+	})
+}
+
+func (h *Handler) serveMdmCertCtrlGeneratePackageAsync2Generic(w *responseWriter, r *http.Request, requestID string) {
+	h.serveGenericWrite(w, r, requestID, "generatePackageAsync2", func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.Mobile().MdmCertCtrlGeneratePackageAsync2Generic(ctx, params)
+	})
+}
+
+func (h *Handler) serveMdmCertCtrlCancelGeneratePackage2Generic(w *responseWriter, r *http.Request, requestID string) {
+	var body map[string]any
+	decode := func() bool {
+		if r.ContentLength == 0 {
+			body = map[string]any{}
+			return true
+		}
+		return h.decodeStrictBody(w, r, requestID, &body)
+	}
+	h.serveWriteBody(w, r, requestID, "cancelGeneratePackage2", decode, func(ctx context.Context) (any, int, error) {
+		if err := h.client.Mobile().MdmCertCtrlCancelGeneratePackage2Generic(ctx, body); err != nil {
+			return nil, 0, err
+		}
+		return map[string]any{"ok": true}, http.StatusOK, nil
+	})
+}
+
+func (h *Handler) serveMdmCertCtrlGetPackagesByPackageProductGeneric(w *responseWriter, r *http.Request, requestID string) {
+	h.serveGenericRead(w, r, requestID, func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.Mobile().MdmCertCtrlGetPackagesByPackageProductGeneric(ctx, params)
+	})
+}
+
+func (h *Handler) serveMdmCertCtrlSetCertificateTagGeneric(w *responseWriter, r *http.Request, requestID string) {
+	h.serveGenericWrite(w, r, requestID, "setCertificateTag", func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.Mobile().MdmCertCtrlSetCertificateTagGeneric(ctx, params)
+	})
+}
+
+func (h *Handler) serveIOsMdmCertOpenGenerateReserveServerCertificateGeneric(w *responseWriter, r *http.Request, requestID string) {
+	h.serveGenericWrite(w, r, requestID, "generateReserveServerCertificate", func(ctx context.Context, params map[string]any) (any, error) {
+		return h.client.Mobile().IOsMdmCertOpenGenerateReserveServerCertificateGeneric(ctx, params)
 	})
 }

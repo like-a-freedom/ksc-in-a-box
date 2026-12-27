@@ -3,9 +3,13 @@ package httpapi
 import (
 	"context"
 	"encoding/json"
-	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 	"net/http"
+	"reflect"
+	"strconv"
+	"strings"
 	"time"
+
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func (h *Handler) writeJSONResult(w *responseWriter, requestID string, status int, payload any) {
@@ -21,6 +25,10 @@ func (h *Handler) serveReadNoBody(w *responseWriter, r *http.Request, requestID 
 		WriteProblem(w, http.StatusUnprocessableEntity, "invalid_request", "Read request does not accept a body", requestID, "", nil)
 		return
 	}
+	h.serveReadResult(w, r, requestID, fn)
+}
+
+func (h *Handler) serveReadResult(w *responseWriter, r *http.Request, requestID string, fn func(context.Context) (any, error)) {
 	release, ok := h.acquire(w, r, requestID)
 	if !ok {
 		return
@@ -32,6 +40,145 @@ func (h *Handler) serveReadNoBody(w *responseWriter, r *http.Request, requestID 
 		return
 	}
 	h.writeJSONResult(w, requestID, http.StatusOK, map[string]any{"items": out})
+}
+
+// decodeOptionalParams reads optional JSON params when a body is present, or
+// builds a params map from URL query parameters for body-less GET requests.
+func (h *Handler) decodeOptionalParams(w *responseWriter, r *http.Request, requestID string) (map[string]any, bool) {
+	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
+		var body map[string]any
+		if !h.decodeStrictBody(w, r, requestID, &body) {
+			return nil, false
+		}
+		return body, true
+	}
+	q := r.URL.Query()
+	if len(q) == 0 {
+		return nil, true
+	}
+	params := make(map[string]any, len(q))
+	for k, vals := range q {
+		if len(vals) == 1 {
+			params[k] = vals[0]
+		} else {
+			params[k] = vals
+		}
+	}
+	return params, true
+}
+
+func (h *Handler) serveGenericRead(w *responseWriter, r *http.Request, requestID string, fn func(context.Context, map[string]any) (any, error)) {
+	params, ok := h.decodeOptionalParams(w, r, requestID)
+	if !ok {
+		return
+	}
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
+		return fn(ctx, params)
+	})
+}
+
+// decodeReadInput populates dst from a strict JSON body if present, otherwise
+// from URL query parameters matching struct json tags.
+func (h *Handler) decodeReadInput(w *responseWriter, r *http.Request, requestID string, dst any) bool {
+	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
+		return h.decodeStrictBody(w, r, requestID, dst)
+	}
+	q := r.URL.Query()
+	if len(q) == 0 {
+		return true
+	}
+	rv := reflect.ValueOf(dst)
+	if rv.Kind() != reflect.Pointer || rv.IsNil() || rv.Elem().Kind() != reflect.Struct {
+		return true
+	}
+	sv := rv.Elem()
+	st := sv.Type()
+	for i := 0; i < st.NumField(); i++ {
+		sf := st.Field(i)
+		fv := sv.Field(i)
+		if !fv.CanSet() {
+			continue
+		}
+		tag := strings.Split(sf.Tag.Get("json"), ",")[0]
+		if tag == "" || tag == "-" {
+			continue
+		}
+		vals, exists := q[tag]
+		if !exists {
+			if fv.Kind() == reflect.Map && tag == "params" && len(q) > 0 {
+				m := make(map[string]any, len(q))
+				for k, vs := range q {
+					if len(vs) == 1 {
+						m[k] = vs[0]
+					} else {
+						m[k] = vs
+					}
+				}
+				fv.Set(reflect.ValueOf(m))
+			}
+			continue
+		}
+		raw := ""
+		if len(vals) > 0 {
+			raw = vals[0]
+		}
+		switch fv.Kind() {
+		case reflect.String:
+			fv.SetString(raw)
+		case reflect.Int, reflect.Int64:
+			if raw == "" {
+				continue
+			}
+			n, err := strconv.ParseInt(raw, 10, 64)
+			if err != nil {
+				WriteProblem(w, http.StatusUnprocessableEntity, "invalid_query", "Query parameter must be an integer", requestID, tag, nil)
+				return false
+			}
+			fv.SetInt(n)
+		case reflect.Bool:
+			if raw == "" {
+				continue
+			}
+			b, err := strconv.ParseBool(raw)
+			if err != nil {
+				WriteProblem(w, http.StatusUnprocessableEntity, "invalid_query", "Query parameter must be a boolean", requestID, tag, nil)
+				return false
+			}
+			fv.SetBool(b)
+		case reflect.Slice:
+			if fv.Type().Elem().Kind() == reflect.String {
+				var items []string
+				for _, v := range vals {
+					if v == "" {
+						continue
+					}
+					for _, part := range strings.Split(v, ",") {
+						if part != "" {
+							items = append(items, part)
+						}
+					}
+				}
+				fv.Set(reflect.ValueOf(items))
+			} else if raw != "" {
+				target := reflect.New(fv.Type())
+				if err := json.Unmarshal([]byte(raw), target.Interface()); err != nil {
+					WriteProblem(w, http.StatusUnprocessableEntity, "invalid_query", "Query parameter must be valid JSON", requestID, tag, nil)
+					return false
+				}
+				fv.Set(target.Elem())
+			}
+		case reflect.Map:
+			if raw != "" {
+				target := reflect.New(fv.Type())
+				if err := json.Unmarshal([]byte(raw), target.Interface()); err != nil {
+					WriteProblem(w, http.StatusUnprocessableEntity, "invalid_query", "Query parameter must be a JSON object", requestID, tag, nil)
+					return false
+				}
+				fv.Set(target.Elem())
+			}
+		}
+	}
+	return true
 }
 
 func (h *Handler) serveReadByIntRef(w *responseWriter, r *http.Request, requestID, pattern string, kind adapter.RefKind, fn func(context.Context, int) (any, error)) {

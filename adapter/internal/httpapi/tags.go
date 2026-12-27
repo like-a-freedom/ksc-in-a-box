@@ -2,10 +2,11 @@ package httpapi
 
 import (
 	"context"
-	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 	"net/http"
 	"strings"
 	"time"
+
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func (h *Handler) serveTagRuleGet(w *responseWriter, r *http.Request, requestID string) {
@@ -99,7 +100,7 @@ func (h *Handler) serveHostsTags(w *responseWriter, r *http.Request, requestID s
 		}
 		refs = append(refs, ref)
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Tags().GetDevicesTags(ctx, refs)
 	})
 }
@@ -429,18 +430,6 @@ func (h *Handler) serveSetTagsPreview(w *responseWriter, r *http.Request, reques
 	h.serveWritePreview(w, r, requestID, "setTags", func() bool {
 		return h.decodeStrictBody(w, r, requestID, &body)
 	}, body)
-}
-
-func (h *Handler) serveMdmCertCtrlSetCertificateTagGeneric(w *responseWriter, r *http.Request, requestID string) {
-	var body map[string]any
-	if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {
-		if !h.decodeStrictBody(w, r, requestID, &body) {
-			return
-		}
-	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Mobile().MdmCertCtrlSetCertificateTagGeneric(ctx, body)
-	})
 }
 
 func tagsRoutes() []route {

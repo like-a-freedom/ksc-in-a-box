@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestTransportErrorUnsupportedMethodAndW1ResourceUnavailable(t *testing.T) {
+func TestTransportErrorUnsupportedMethodAndResourceUnavailable(t *testing.T) {
 	unimpl := &TransportError{
 		Method:     "/api/v1.0/NoSuchClass.NoSuchMethod",
 		HTTPStatus: http.StatusOK,

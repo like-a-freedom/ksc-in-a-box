@@ -68,10 +68,6 @@ const (
 	CompetitorIniDetectOnly CompetitorIniFilter = "detect-only"
 )
 
-// ErrHWInvExportUnsupported indicates that CheckActionState finalized an
-// ExportHWInvStorage2 call with KLSTD 1194 ("Function is not implemented").
-var ErrHWInvExportUnsupported = errors.New("kscapi: hardware inventory export is not implemented on this server")
-
 // IsHWInvExportUnsupportedState reports whether finalized CheckActionState
 // pStateData carries KLSTD 1194 ("Function is not implemented").
 func IsHWInvExportUnsupportedState(raw jsontext.Value) bool {

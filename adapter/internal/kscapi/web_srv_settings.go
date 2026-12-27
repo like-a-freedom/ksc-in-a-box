@@ -1,10 +1,5 @@
 package kscapi
 
-import (
-	"fmt"
-	"strings"
-)
-
 const (
 	MethodWebSrvRemoteGetCertificateInfo      = "/api/v1.0/IWebSrvRemoteSettings.GetCertificateInfo"
 	MethodWebSrvRemoteSetCustomCertificate    = "/api/v1.0/IWebSrvRemoteSettings.SetCustomCertificate"
@@ -20,10 +15,3 @@ const (
 	MethodWebSrvGetCustomPkgHttpFqdn          = "/api/v1.0/IWebSrvSettings.GetCustomPkgHttpFqdn"
 	MethodWebSrvSetCustomPkgHttpFqdn          = "/api/v1.0/IWebSrvSettings.SetCustomPkgHttpFqdn"
 )
-
-func BuildWebSrvRemoteHost(hostID string) (map[string]any, error) {
-	if strings.TrimSpace(hostID) == "" {
-		return nil, fmt.Errorf("%w: wstrHostId is required", errInvalidArg)
-	}
-	return map[string]any{"wstrHostId": hostID}, nil
-}

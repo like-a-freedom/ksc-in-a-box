@@ -33,10 +33,10 @@ func (h *Handler) serveGetPatchTemplate(w *responseWriter, r *http.Request, requ
 	var body struct {
 		LocID int `json:"loc_id"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Delivery().GetPatchTemplate(ctx, int64(refID), body.LocID)
 	})
 }
@@ -73,10 +73,10 @@ func (h *Handler) serveGetPatchParameterValues(w *responseWriter, r *http.Reques
 	var body struct {
 		LocID int `json:"loc_id"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Delivery().GetPatchParameterValues(ctx, int64(refID), body.LocID)
 	})
 }
@@ -147,10 +147,10 @@ func (h *Handler) serveGetSupportedLcidsForPatchPrerequisites(w *responseWriter,
 		PatchGlobalID int64 `json:"patch_global_id"`
 		OriginalLcid  int   `json:"original_lcid"`
 	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Delivery().GetSupportedLcidsForPatchPrerequisites(ctx, body.PatchGlobalID, body.OriginalLcid)
 	})
 }
@@ -184,13 +184,15 @@ func (h *Handler) serveCancelDownloadPatch(w *responseWriter, r *http.Request, r
 }
 
 func (h *Handler) serveGetDownloadPatchResult(w *responseWriter, r *http.Request, requestID string) {
-	var body struct {
-		RequestID string `json:"request_id"`
-	}
-	if !h.decodeStrictBody(w, r, requestID, &body) {
+	ref, _ := pathRef("/v1/vapm/patches/{ref}/download-result", r.URL.Path)
+	var body requestIDBody
+	if !h.decodeReadInput(w, r, requestID, &body) {
 		return
 	}
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
+	if body.RequestID == "" {
+		body.RequestID = ref
+	}
+	h.serveReadResult(w, r, requestID, func(ctx context.Context) (any, error) {
 		return h.client.Delivery().GetDownloadPatchResult(ctx, body.RequestID)
 	})
 }

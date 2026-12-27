@@ -11,9 +11,6 @@ import (
 	"time"
 )
 
-func w3BoolPtr(v bool) *bool    { return &v }
-func w3StrPtr(v string) *string { return &v }
-
 func TestPolicyMethodPoliciesCompleteness(t *testing.T) {
 	policies := policyMethodPolicies()
 
@@ -272,11 +269,11 @@ func TestPolicyBuilders(t *testing.T) {
 			Product:       "KESL",
 			Version:       "12.0.0.0",
 			GroupID:       0,
-			Active:        w3BoolPtr(true),
-			Roaming:       w3BoolPtr(false),
-			AcceptParent:  w3BoolPtr(true),
-			ForceChildren: w3BoolPtr(false),
-			HideOnSlaves:  w3BoolPtr(false),
+			Active:        boolPtr(true),
+			Roaming:       boolPtr(false),
+			AcceptParent:  boolPtr(true),
+			ForceChildren: boolPtr(false),
+			HideOnSlaves:  boolPtr(false),
 		})
 		if err != nil {
 			t.Fatalf("unexpected err: %v", err)
@@ -298,22 +295,22 @@ func TestPolicyBuilders(t *testing.T) {
 	})
 
 	t.Run("UpdatePolicyData", func(t *testing.T) {
-		if _, err := BuildPolicyUpdateDataRequest(0, PolicyUpdateInput{Active: w3BoolPtr(true)}); err == nil {
+		if _, err := BuildPolicyUpdateDataRequest(0, PolicyUpdateInput{Active: boolPtr(true)}); err == nil {
 			t.Fatal("expected error for policyID 0")
 		}
 		if _, err := BuildPolicyUpdateDataRequest(1, PolicyUpdateInput{}); err == nil {
 			t.Fatal("expected error for empty update")
 		}
-		if _, err := BuildPolicyUpdateDataRequest(1, PolicyUpdateInput{DisplayName: w3StrPtr("  ")}); err == nil {
+		if _, err := BuildPolicyUpdateDataRequest(1, PolicyUpdateInput{DisplayName: strPtr("  ")}); err == nil {
 			t.Fatal("expected error for blank display name")
 		}
 		req, err := BuildPolicyUpdateDataRequest(7, PolicyUpdateInput{
-			DisplayName:   w3StrPtr("Renamed"),
-			Active:        w3BoolPtr(false),
-			Roaming:       w3BoolPtr(true),
-			AcceptParent:  w3BoolPtr(false),
-			ForceChildren: w3BoolPtr(true),
-			HideOnSlaves:  w3BoolPtr(true),
+			DisplayName:   strPtr("Renamed"),
+			Active:        boolPtr(false),
+			Roaming:       boolPtr(true),
+			AcceptParent:  boolPtr(false),
+			ForceChildren: boolPtr(true),
+			HideOnSlaves:  boolPtr(true),
 		})
 		if err != nil {
 			t.Fatalf("unexpected err: %v", err)
@@ -369,10 +366,10 @@ func TestPolicyBuilders(t *testing.T) {
 		if _, err := BuildPolicyCopyOrMoveRequest(1, -1, false, PolicyCopyOptions{}); err == nil {
 			t.Fatal("expected error for groupID -1")
 		}
-		if _, err := BuildPolicyCopyOrMoveRequest(1, 2, false, PolicyCopyOptions{DisplayName: w3StrPtr("")}); err == nil {
+		if _, err := BuildPolicyCopyOrMoveRequest(1, 2, false, PolicyCopyOptions{DisplayName: strPtr("")}); err == nil {
 			t.Fatal("expected error for empty DisplayName")
 		}
-		req, err := BuildPolicyCopyOrMoveRequest(5, 2, true, PolicyCopyOptions{DisplayName: w3StrPtr("Copy"), Active: w3BoolPtr(false)})
+		req, err := BuildPolicyCopyOrMoveRequest(5, 2, true, PolicyCopyOptions{DisplayName: strPtr("Copy"), Active: boolPtr(false)})
 		if err != nil {
 			t.Fatalf("unexpected err: %v", err)
 		}

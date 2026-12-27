@@ -2,9 +2,10 @@ package httpapi
 
 import (
 	"context"
-	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 	"net/http"
 	"time"
+
+	adapter "github.com/like-a-freedom/ksc-in-a-box/adapter"
 )
 
 func (h *Handler) serveMoveRuleCreate(w *responseWriter, r *http.Request, requestID string) {
@@ -155,19 +156,6 @@ func (h *Handler) serveMoveRuleDelete(w *responseWriter, r *http.Request, reques
 
 func (h *Handler) serveMoveRuleDeletePreview(w *responseWriter, r *http.Request, requestID string) {
 	h.serveDeleteByIntRefPreview(w, r, requestID, "/v1/move-rules/{ref}/preview", "deleteMoveRule", adapter.RefKindMoveRule)
-}
-
-func (h *Handler) serveGetPackageMoveRuleInfo(w *responseWriter, r *http.Request, requestID string) {
-	raw, _ := pathRef("/v1/packages/move-rules/{ref}", r.URL.Path)
-	refID, ok := h.client.VerifyIntResourceRef(raw, adapter.RefKindPackage)
-	if !ok {
-		WriteProblem(w, http.StatusNotFound, string(adapter.ErrNotFound), "Resource not found", requestID, "", nil)
-		return
-	}
-
-	h.serveReadNoBody(w, r, requestID, func(ctx context.Context) (any, error) {
-		return h.client.Delivery().GetPackageMoveRuleInfo(ctx, int64(refID))
-	})
 }
 
 func discoveryRoutes() []route {

@@ -1,11 +1,8 @@
 package kscapi
 
 import (
-	"encoding/base64"
 	jsontext "encoding/json/jsontext"
 	json "encoding/json/v2"
-	"fmt"
-	"strings"
 )
 
 const (
@@ -31,41 +28,7 @@ const (
 	MethodMdmCertCheckMailNotificationSettings = "/api/v1.0/MdmCertCtrlApi.CheckMailNotificationSettings"
 	MethodMdmCertGetPkiAgentSettings           = "/api/v1.0/MdmCertCtrlApi.GetPkiAgentSettings"
 	MethodMdmCertSetPkiAgentSettings           = "/api/v1.0/MdmCertCtrlApi.SetPkiAgentSettings"
-	MdmCertTypeUnknown                         = 0
-	MdmCertTypeUser                            = 1
-	MdmCertTypeEmail                           = 2
-	MdmCertTypeVPN                             = 3
 )
-
-func BuildMdmCertGetCertificatePublic(certID int) (map[string]any, error) {
-	if certID <= 0 {
-		return nil, fmt.Errorf("%w: nCertId must be positive", errInvalidArg)
-	}
-	return map[string]any{"nCertId": certID}, nil
-}
-
-func BuildMdmCertCheckPkiAccount(accountName string, password SecretString, hostName string) (map[string]any, error) {
-	if strings.TrimSpace(accountName) == "" {
-		return nil, fmt.Errorf("%w: wsAccountName is required", errInvalidArg)
-	}
-	return map[string]any{
-		"wsAccountName": accountName,
-		"pAccountPwd":   base64.StdEncoding.EncodeToString([]byte(password.Value())),
-		"wsHostName":    hostName,
-	}, nil
-}
-
-func BuildMdmCertGetIssuanceByType(certType int) (map[string]any, error) {
-	if certType <= 0 {
-		return nil, fmt.Errorf("%w: nCertType must be positive", errInvalidArg)
-	}
-	return map[string]any{"nCertType": certType}, nil
-}
-
-// MdmRestoreData holds sensitive mobile restore data from MdmCertCtrlApi.GetRestoreData.
-type MdmRestoreData struct {
-	Data SecretBytes `json:"-"`
-}
 
 // MdmIssuanceSettings holds observed MdmCertCtrlApi.GetIssuanceSettings items.
 type MdmIssuanceSettings struct {
@@ -83,31 +46,6 @@ type MdmIssuanceSettings struct {
 	AutoIssuanceIosTag   string `json:"auto_issuance_ios_tag"`
 	AutoIssuanceKesTag   string `json:"auto_issuance_kes_tag"`
 	PkiCertTemplateName  string `json:"pki_cert_template_name"`
-}
-
-// PkiAgentSettings holds MdmCertCtrlApi.GetPkiAgentSettings output.
-
-// PkiAgentSettings holds MdmCertCtrlApi.GetPkiAgentSettings output.
-type PkiAgentSettings struct {
-	Enabled          bool   `json:"enabled"`
-	HostName         string `json:"host_name"`
-	PkiUserLogonName string `json:"pki_user_logon_name"`
-	TemplateName     string `json:"template_name"`
-}
-
-// MobileCommandDef holds an entry from UserDevicesApi.GetCommandsLibrary.
-
-func (d MdmRestoreData) String() string {
-	return fmt.Sprintf("MdmRestoreData{Data:%s}", redacted)
-}
-
-func (d MdmRestoreData) GoString() string { return d.String() }
-
-// CertificatePayload wraps outbound certificate data (e.g. PFX/PEM + password)
-// with full secret redaction.
-type CertificatePayload struct {
-	Data     SecretBytes  `json:"-"`
-	Password SecretString `json:"-"`
 }
 
 // DecodeMdmIssuanceSettings decodes MdmCertCtrlApi.GetIssuanceSettings PxgRetVal.
@@ -130,50 +68,6 @@ func DecodeMdmIssuanceSettings(env Envelope) ([]MdmIssuanceSettings, error) {
 			return nil, err
 		}
 		out = append(out, entry)
-	}
-	return out, nil
-}
-
-// DecodeMdmIssuanceSettingsByType decodes MdmCertCtrlApi.GetIssuanceSettingsByType.
-func DecodeMdmIssuanceSettingsByType(env Envelope) (MdmIssuanceSettings, error) {
-	m, err := serverUnwrapParams(env.PxgRetVal)
-	if err != nil || m == nil {
-		return MdmIssuanceSettings{}, ErrMalformedResponse
-	}
-	return serverDecodeIssuanceEntry(m)
-}
-
-// DecodeMdmRestoreDataRaw decodes MdmCertCtrlApi.GetRestoreData raw response.
-func DecodeMdmRestoreDataRaw(body []byte) (MdmRestoreData, error) {
-	var m map[string]jsontext.Value
-	if err := json.Unmarshal(body, &m); err != nil {
-		return MdmRestoreData{}, ErrMalformedResponse
-	}
-	raw, err := serverDecodeBytesField(m["pRestoreData"])
-	if err != nil {
-		return MdmRestoreData{}, err
-	}
-	return MdmRestoreData{Data: NewSecretBytes(raw)}, nil
-}
-
-// DecodePkiAgentSettings decodes MdmCertCtrlApi.GetPkiAgentSettings.
-func DecodePkiAgentSettings(env Envelope) (PkiAgentSettings, error) {
-	m, err := serverUnwrapParams(env.PxgRetVal)
-	if err != nil || m == nil {
-		return PkiAgentSettings{}, ErrMalformedResponse
-	}
-	var out PkiAgentSettings
-	if out.Enabled, err = serverDecodeBoolField(m["Enabled"]); err != nil {
-		return PkiAgentSettings{}, err
-	}
-	if out.HostName, err = serverDecodeStringField(m["HostName"]); err != nil {
-		return PkiAgentSettings{}, err
-	}
-	if out.PkiUserLogonName, err = serverDecodeStringField(m["PkiUserLogonName"]); err != nil {
-		return PkiAgentSettings{}, err
-	}
-	if out.TemplateName, err = serverDecodeStringField(m["TemplateName"]); err != nil {
-		return PkiAgentSettings{}, err
 	}
 	return out, nil
 }

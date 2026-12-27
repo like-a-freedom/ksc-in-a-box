@@ -54,6 +54,44 @@ func Decode(ctx context.Context, r io.Reader, maxBytes int64, dst any) error {
 	return Unmarshal(raw, dst)
 }
 
+// DecodeMap reads a bounded single JSON object into *dst, rejecting oversized
+// payloads, duplicate keys, trailing data, and non-object JSON values.
+func DecodeMap(ctx context.Context, r io.Reader, maxBytes int64, dst *map[string]any) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if r == nil || maxBytes < 0 || dst == nil {
+		return &ValidationError{Code: "invalid_input"}
+	}
+	limit := maxBytes
+	if limit < math.MaxInt64 {
+		limit++
+	}
+	raw, err := io.ReadAll(io.LimitReader(r, limit))
+	if err != nil {
+		return err
+	}
+	if int64(len(raw)) > maxBytes {
+		return ErrBodyTooLarge
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	val := jsontext.Value(raw)
+	if val.Kind() != '{' {
+		return &ValidationError{Code: "invalid_json"}
+	}
+	var out map[string]any
+	if err := json.Unmarshal(raw, &out); err != nil {
+		if errors.Is(err, jsontext.ErrDuplicateName) {
+			return &ValidationError{Code: "duplicate_key"}
+		}
+		return &ValidationError{Code: "invalid_json"}
+	}
+	*dst = out
+	return nil
+}
+
 // Unmarshal accepts a single validated object from a previously bounded input.
 // Decode into a fresh value so failed and repeated calls cannot merge fields.
 func Unmarshal(raw []byte, dst any) error {

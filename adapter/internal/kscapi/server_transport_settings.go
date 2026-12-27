@@ -1,10 +1,5 @@
 package kscapi
 
-import (
-	"fmt"
-	"strings"
-)
-
 const (
 	MethodSrvTrspIsFeatureActive                = "/api/v1.0/ServerTransportSettings.IsFeatureActive"
 	MethodSrvTrspIsFeatureActiveEx              = "/api/v1.0/ServerTransportSettings.IsFeatureActiveEx"
@@ -29,22 +24,3 @@ const (
 	MethodSrvTrspGetManagedDevicesKSM           = "/api/v1.0/ServerTransportSettings.GetNumberOfManagedDevicesKSM"
 	MethodSrvTrspGetManagedDevicesAgentless     = "/api/v1.0/ServerTransportSettings.GetNumberOfManagedDevicesAgentless"
 )
-
-// BuildSrvTrspCertType uses live parameter name "wstrCertType" (docs say szwCertType).
-func BuildSrvTrspCertType(certType string) (map[string]any, error) {
-	if strings.TrimSpace(certType) == "" {
-		return nil, fmt.Errorf("%w: wstrCertType is required", errInvalidArg)
-	}
-	return map[string]any{"wstrCertType": certType}, nil
-}
-
-// BuildSrvTrspCertTypeEx uses live parameter name "wstrCertType" plus pSettings.
-func BuildSrvTrspCertTypeEx(certType string, settings map[string]any) (map[string]any, error) {
-	if strings.TrimSpace(certType) == "" {
-		return nil, fmt.Errorf("%w: wstrCertType is required", errInvalidArg)
-	}
-	if settings == nil {
-		settings = map[string]any{}
-	}
-	return map[string]any{"wstrCertType": certType, "pSettings": settings}, nil
-}

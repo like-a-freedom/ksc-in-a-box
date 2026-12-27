@@ -8,9 +8,6 @@ const (
 	MethodCertPoolGetCertificateInfo         = "/api/v1.0/CertPoolCtrl.GetCertificateInfo"
 	MethodCertPoolSetCertificate             = "/api/v1.0/CertPoolCtrl.SetCertificate"
 	MethodCertPool2GetCertificateInfoDetails = "/api/v1.0/CertPoolCtrl2.GetCertificateInfoDetails"
-	CertTypeEmbedded                         = "CERT_TYPE_EMBEDDED"
-	CertTypeWebSrv                           = "CERT_TYPE_WEBSRV"
-	CertTypeMobile                           = "CERT_TYPE_MOBILE"
 )
 
 func BuildCertPoolGetCertificateInfo(vserverID, function int) (map[string]any, error) {

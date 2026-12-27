@@ -179,7 +179,7 @@ func servePolicyActionPreview(pattern, openAPIID, action string) func(*Handler, 
 			}
 			proposed["active"] = body.Active
 		} else if act == "delete_profile" && r.ContentLength > 0 {
-			var body policyProfileDeleteBody
+			var body nameBody
 			if !h.decodeStrictBody(w, r, requestID, &body) {
 				return nil, false
 			}
