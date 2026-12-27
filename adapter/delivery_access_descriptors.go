@@ -1,10 +1,9 @@
 package kscapiadapter
 
-// DeliveryAccessDescriptors returns OperationDescriptors for W5 Delivery/Licensing and
-// W6 Access Control/Topology operations.
+// DeliveryAccessDescriptors returns OperationDescriptors for Delivery/Licensing and Access Control/Topology operations.
 func DeliveryAccessDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
-		// W5 Packages
+		// Packages
 		readDesc(OpListPackages, "listPackages", "PackagesApi.GetPackages"),
 		readDesc(OpListPackages2, "listPackages2", "PackagesApi.GetPackages2"),
 		readDesc(OpGetPackageInfo, "getPackageInfo", "PackagesApi.GetPackageInfo"),
@@ -12,7 +11,7 @@ func DeliveryAccessDescriptors() []OperationDescriptor {
 		withPrecondition(deleteDesc(OpDeletePackage, "deletePackage", EvidenceDocumented, "PackagesApi.RemovePackage"), PreconditionFingerprint),
 		deleteDesc(OpDeleteExecutablePackage, "deleteExecutablePackage", EvidenceDocumented, "PackagesApi.DeleteExecutablePkg"),
 
-		// W5 Traffic / Update Agents / Updates / VAPM
+		// Traffic / Update Agents / Updates / VAPM
 		readDesc(OpGetTrafficRestrictions, "listTrafficRestrictions", "TrafficManager.GetRestrictions"),
 		deleteDesc(OpDeleteTrafficRestriction, "deleteTrafficRestriction", EvidenceDocumented, "TrafficManager.DeleteRestriction"),
 		readDesc(OpGetAssignUasAutomatically, "getUpdateAgentsAutoAssign", "UaControl.GetAssignUasAutomatically"),
@@ -23,7 +22,7 @@ func DeliveryAccessDescriptors() []OperationDescriptor {
 		readDesc(OpIsVapmBaseReady, "getVapmBaseReady", "VapmControlApi.IsVapmBaseReady"),
 		readDesc(OpGetVapmAttributesVersion, "getVapmAttributesVersion", "VapmControlApi.GetAttributesSetVersionNum"),
 
-		// W5 Licensing
+		// Licensing
 		readDesc(OpListLicenseProducts, "listLicenseProducts", "InvLicenseProducts.GetLicenseProducts"),
 		deleteDesc(OpDeleteLicenseProduct, "deleteLicenseProduct", EvidenceDocumented, "InvLicenseProducts.DeleteLicenseProduct"),
 		readDesc(OpGetLicenseLimitedMode, "getLicenseLimitedMode", "LicensePolicy.IsLimitedMode"),
@@ -31,7 +30,7 @@ func DeliveryAccessDescriptors() []OperationDescriptor {
 		readDesc(OpGetFreeLicenseCount, "getFreeLicenseCount", "LicensePolicy.GetFreeLicenseCount"),
 		readDesc(OpGetLicenseUsageBySerial, "getLicenseUsage", "LicenseKeys.AcquireKeyUsageStatistics"),
 
-		// W6 Access Control & TOTP
+		// Access Control & TOTP
 		readDesc(OpListUsers, "listUsers", "SecurityPolicy.GetUsers"),
 		readDesc(OpGetCurrentUser, "getCurrentUser", "SecurityPolicy.GetCurrentUserId"),
 		readDesc(OpGetCurrentUserDetails, "getCurrentUserDetails", "SecurityPolicy.GetCurrentUserId2"),
@@ -47,7 +46,7 @@ func DeliveryAccessDescriptors() []OperationDescriptor {
 		readDesc(OpGetTotpGlobalSettings, "getTotpGlobalSettings", "TotpGlobalSettings.GetTotpGlobalSettings"),
 		readDesc(OpCanConfigure2Fa, "getCanConfigure2Fa", "TotpGlobalSettings.IfCanConfigure2FaSettings"),
 
-		// W6 Server Topology & Virtual Servers
+		// Server Topology & Virtual Servers
 		readDesc(OpGetChildServers, "listChildServers", "ServerHierarchy.GetChildServers"),
 		readDesc(OpGetServerInfo, "getServerInfo", "ServerHierarchy.GetServerInfo"),
 		withPrecondition(deleteDesc(OpDeleteServer, "deleteServer", EvidenceDocumented, "ServerHierarchy.DelServer"), PreconditionFingerprint),

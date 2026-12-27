@@ -1,6 +1,6 @@
 package kscapiadapter
 
-// PolicyClosureDescriptors returns descriptors for W3 closure methods.
+// PolicyClosureDescriptors returns descriptors for policy closure methods.
 const (
 	OpCopyOrMovePolicy           Operation = "policies.copy_move"
 	OpCreatePolicy               Operation = "policies.create"

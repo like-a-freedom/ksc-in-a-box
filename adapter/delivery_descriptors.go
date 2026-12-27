@@ -2,9 +2,9 @@ package kscapiadapter
 
 import "time"
 
-// W5 (Packages, Updates, Licensing) and W6 (Access Control, Topology) Operation IDs.
+// Delivery (Packages, Updates, Licensing) and Access/Topology Operation IDs.
 const (
-	// W5 Packages & Deployment
+	// Packages & Deployment
 	OpListPackages            Operation = "packages.list"
 	OpListPackages2           Operation = "packages.v2.list"
 	OpGetPackageInfo          Operation = "packages.get"
@@ -12,7 +12,7 @@ const (
 	OpDeletePackage           Operation = "packages.delete"
 	OpDeleteExecutablePackage Operation = "packages.executables.delete"
 
-	// W5 Updates, Update Agents, Traffic & VAPM
+	// Updates, Update Agents, Traffic & VAPM
 	OpGetTrafficRestrictions    Operation = "traffic.restrictions.list"
 	OpDeleteTrafficRestriction  Operation = "traffic.restrictions.delete"
 	OpGetAssignUasAutomatically Operation = "update_agents.auto_assign.get"
@@ -23,7 +23,7 @@ const (
 	OpIsVapmBaseReady           Operation = "vapm.base_ready.get"
 	OpGetVapmAttributesVersion  Operation = "vapm.attributes_version.get"
 
-	// W5 Licensing
+	// Licensing
 	OpListLicenseProducts     Operation = "licenses.products.list"
 	OpDeleteLicenseProduct    Operation = "licenses.products.delete"
 	OpGetLicenseLimitedMode   Operation = "licenses.limited_mode.get"
@@ -31,7 +31,7 @@ const (
 	OpGetFreeLicenseCount     Operation = "licenses.free_count.get"
 	OpGetLicenseUsageBySerial Operation = "licenses.usage.get"
 
-	// W6 Access Control & TOTP
+	// Access Control & TOTP
 	OpListUsers               Operation = "access.users.list"
 	OpGetCurrentUser          Operation = "access.current_user.get"
 	OpGetCurrentUserDetails   Operation = "access.current_user.details.get"
@@ -47,7 +47,7 @@ const (
 	OpGetTotpGlobalSettings   Operation = "access.totp.settings.get"
 	OpCanConfigure2Fa         Operation = "access.totp.can_configure.get"
 
-	// W6 Server Topology & Virtual Servers
+	// Server Topology & Virtual Servers
 	OpGetChildServers      Operation = "topology.servers.list"
 	OpGetServerInfo        Operation = "topology.servers.get"
 	OpDeleteServer         Operation = "topology.servers.delete"
@@ -57,7 +57,7 @@ const (
 	OpDeleteVServer        Operation = "topology.vservers.delete"
 )
 
-// DeliveryClosureDescriptors returns descriptors for W5 closure methods.
+// DeliveryClosureDescriptors returns descriptors for Delivery closure methods.
 const (
 	OpLicenseKeysAcquireKeyHosts                        Operation = "license_keys.acquire_key_hosts"
 	OpLicenseKeysAdjustKey                              Operation = "license_keys.adjust_key"

@@ -90,7 +90,7 @@ func (t *Tasks) Export(ctx context.Context, taskID string) ([]byte, error) {
 	return out, nil
 }
 
-// --- W3 Policies ---
+// --- Policies ---
 
 func (t *Tasks) RequestStatistics(ctx context.Context, taskIDs []string) error {
 	return t.client.runExtOp(ctx, OpRequestTaskStatistics, ImpactExecute, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {

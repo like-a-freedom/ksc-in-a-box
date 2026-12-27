@@ -20,7 +20,7 @@ func (h *Handler) serveVapmAttrsVersionGet(w *responseWriter, r *http.Request, r
 	})
 }
 
-// --- W5 Licensing ---
+// --- Licensing ---
 
 func (h *Handler) serveGetPatchTemplate(w *responseWriter, r *http.Request, requestID string) {
 	raw, _ := pathRef("/v1/patches/{ref}/template", r.URL.Path)

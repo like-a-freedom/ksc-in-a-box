@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-func TestW2TaskMethodPoliciesCompleteness(t *testing.T) {
+func TestTaskMethodPoliciesCompleteness(t *testing.T) {
 	policies := taskMethodPolicies()
 
 	want := map[string]methodPolicy{
@@ -92,18 +92,18 @@ func TestW2TaskMethodPoliciesCompleteness(t *testing.T) {
 	if ackCount != 17 {
 		t.Errorf("ackOnly count = %d, want 17", ackCount)
 	}
-	// Ensure every W2 method is registered with its exact policy.
+	// Ensure every Tasks method is registered with its exact policy.
 	for m, want := range policies {
 		got, exists := lookupMethodPolicy(m)
 		if !exists {
-			t.Errorf("W2 method %s missing from registry", m)
+			t.Errorf("Tasks method %s missing from registry", m)
 		} else if got != want {
-			t.Errorf("W2 method %s policy = %+v, want %+v", m, got, want)
+			t.Errorf("Tasks method %s policy = %+v, want %+v", m, got, want)
 		}
 	}
 }
 
-func TestW2ErrorClassifiers(t *testing.T) {
+func TestErrorClassifiers(t *testing.T) {
 	tests := []struct {
 		name     string
 		err      error
@@ -131,7 +131,7 @@ func TestW2ErrorClassifiers(t *testing.T) {
 	}
 }
 
-func TestW2GroupTaskControlBuilders(t *testing.T) {
+func TestGroupTaskControlBuilders(t *testing.T) {
 	t.Run("ResetClusterIterator", func(t *testing.T) {
 		if _, err := BuildGroupTaskResetClusterIteratorRequest(ClusterTasksIteratorFilter{}); err == nil {
 			t.Fatal("expected error for empty ClusterID")
@@ -211,7 +211,7 @@ func TestW2GroupTaskControlBuilders(t *testing.T) {
 	})
 }
 
-func TestW2HostTasksBuilders(t *testing.T) {
+func TestHostTasksBuilders(t *testing.T) {
 	if _, err := BuildHostTasksResetIteratorRequest(HostTasksIteratorFilter{}); err == nil {
 		t.Fatal("expected error for missing strSrvObjId")
 	}
@@ -265,7 +265,7 @@ func TestW2HostTasksBuilders(t *testing.T) {
 	}
 }
 
-func TestW2TasksBuilders(t *testing.T) {
+func TestTasksBuilders(t *testing.T) {
 	// Simple strTask builders.
 	for _, tc := range []struct {
 		name string
@@ -427,7 +427,7 @@ func TestW2TasksBuilders(t *testing.T) {
 	}
 }
 
-func TestW2SecretRedaction(t *testing.T) {
+func TestTasksSecretRedaction(t *testing.T) {
 	const sentinel = "SUPER_SECRET_SENTINEL_VALUE"
 	for _, tc := range []struct {
 		name string
@@ -455,7 +455,7 @@ func TestW2SecretRedaction(t *testing.T) {
 	}
 }
 
-func TestW2ResponseDecoders(t *testing.T) {
+func TestResponseDecoders(t *testing.T) {
 	t.Run("GetTask live sample", func(t *testing.T) {
 		body := []byte(`{"PxgRetVal":{"DisplayName":"Download updates to the Administration Server repository","PRTS_TASK_CREATION_DATE":{"type":"datetime","value":"2026-12-18T07:39:29Z"},"TASKID_PRODUCT_NAME":"1093","TASKID_VERSION":"1.0.0.0","TASK_NAME":"DoUpdate","TASK_UNIQUE_ID":"100"}}`)
 		env, err := DecodeEnvelope(body)

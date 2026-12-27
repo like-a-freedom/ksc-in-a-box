@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-func TestW4EventMethodPoliciesCompleteness(t *testing.T) {
+func TestEventMethodPoliciesCompleteness(t *testing.T) {
 	allMethods := []struct {
 		method       string
 		replayUnsafe bool
@@ -108,7 +108,7 @@ func TestW4EventMethodPoliciesCompleteness(t *testing.T) {
 
 	policies := eventMethodPolicies()
 	if len(allMethods) != 67 {
-		t.Fatalf("expected 67 W4 methods, got %d", len(allMethods))
+		t.Fatalf("expected 67 event methods, got %d", len(allMethods))
 	}
 	if len(policies) != 67 {
 		t.Fatalf("eventMethodPolicies() has %d entries, want 67", len(policies))
@@ -154,7 +154,7 @@ func TestW4EventMethodPoliciesCompleteness(t *testing.T) {
 	}
 }
 
-func TestW4ErrorHelpers(t *testing.T) {
+func TestErrorHelpers(t *testing.T) {
 	tests := []struct {
 		name      string
 		err       error
@@ -186,7 +186,7 @@ func TestW4ErrorHelpers(t *testing.T) {
 	}
 }
 
-func TestW4Redaction(t *testing.T) {
+func TestRedaction(t *testing.T) {
 	ns := NotificationSettings{Raw: map[string]jsontext.Value{"secret": jsontext.Value(`"hunter2"`)}}
 	if s := fmt.Sprint(ns); strings.Contains(s, "hunter2") || !strings.Contains(s, "REDACTED") {
 		t.Errorf("NotificationSettings.String() leaked or failed to redact: %q", s)
@@ -201,7 +201,7 @@ func TestW4Redaction(t *testing.T) {
 	}
 }
 
-func TestW4RequestBuilders(t *testing.T) {
+func TestRequestBuilders(t *testing.T) {
 	t.Run("ConEvents", func(t *testing.T) {
 		req, err := BuildConEventsSubscribeRequest("GNRL_EV_VIRUS_FOUND", nil)
 		if err != nil || req["wstrEvent"] != "GNRL_EV_VIRUS_FOUND" {
@@ -352,7 +352,7 @@ func TestW4RequestBuilders(t *testing.T) {
 	})
 }
 
-func TestW4Decoders(t *testing.T) {
+func TestEventsDecoders(t *testing.T) {
 	t.Run("ConEventsSubscribe", func(t *testing.T) {
 		sub, err := DecodeConEventsSubscribeResponse([]byte(`{"nPeriod": 2979, "PxgRetVal": 446}`))
 		if err != nil || sub.SubscriptionID != 446 || sub.PeriodMillis != 2979 {

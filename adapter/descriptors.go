@@ -293,7 +293,7 @@ func BaselineDescriptors() []OperationDescriptor {
 	return out
 }
 
-// CoreDescriptors returns cloned descriptors for the core W1 Groups and Devices
+// CoreDescriptors returns cloned descriptors for the core Groups and Devices
 // operations. None are exposed on production HTTP routes until their route
 // binders, OpenAPI parity and live acceptance checks pass.
 func CoreDescriptors() []OperationDescriptor {
@@ -425,7 +425,7 @@ func CoreDescriptors() []OperationDescriptor {
 	return out
 }
 
-// W1DescriptorByOpenAPIID looks up a W1 descriptor by its OpenAPI operationId.
+// W1DescriptorByOpenAPIID looks up a core descriptor by its OpenAPI operationId.
 func W1DescriptorByOpenAPIID(openAPIID string) (OperationDescriptor, bool) {
 	for _, d := range CoreDescriptors() {
 		if d.OpenAPIOperationID == openAPIID {

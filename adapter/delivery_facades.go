@@ -193,7 +193,7 @@ func (d *Delivery) VapmAttributesVersion(ctx context.Context) (int64, error) {
 	return out, nil
 }
 
-// --- W5 Licensing ---
+// --- Licensing ---
 
 func (d *Delivery) IsPackagePublished(ctx context.Context, pkgExecID int64) (bool, error) {
 	var out bool

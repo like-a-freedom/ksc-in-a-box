@@ -1,8 +1,8 @@
 package kscapiadapter
 
-// W2 (Tasks), W3 (Policies), and W4 (Events/Incidents/Reports) Operation IDs.
+// Tasks, Policies, and Events/Incidents/Reports Operation IDs.
 const (
-	// W2 Tasks
+	// Tasks
 	OpGetTask      Operation = "tasks.get"
 	OpGetTaskStats Operation = "tasks.stats.get"
 	OpRunTask      Operation = "tasks.run"
@@ -13,7 +13,7 @@ const (
 	OpGetTaskGroup Operation = "tasks.group.get"
 	OpExportTask   Operation = "tasks.export"
 
-	// W3 Policies
+	// Policies
 	OpListGroupPolicies          Operation = "policies.group.list"
 	OpListEffectiveGroupPolicies Operation = "policies.group.effective.list"
 	OpGetPolicy                  Operation = "policies.get"
@@ -24,7 +24,7 @@ const (
 	OpListPolicyProfiles         Operation = "policies.profiles.list"
 	OpDeletePolicyProfile        Operation = "policies.profiles.delete"
 
-	// W4 Events, Incidents, Queries & Reports
+	// Events, Incidents, Queries & Reports
 	OpGetNotificationSettings Operation = "events.notifications.settings.get"
 	OpGetNotificationLimits   Operation = "events.notifications.limits.get"
 	OpGetSiemSettings         Operation = "events.siem.settings.get"
@@ -44,7 +44,7 @@ const (
 // Policies, and Events/Incidents/Reports.
 func TasksEventsPolicyDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
-		// W2 Tasks
+		// Tasks
 		readDesc(OpGetTask, "getTask", "Tasks.GetTask"),
 		readDesc(OpGetTaskStats, "getTaskStats", "Tasks.GetTaskStatistics"),
 		withPrecondition(execDesc(OpRunTask, "runTask", DurationKSCTask, "Tasks.RunTask"), PreconditionFingerprint),
@@ -55,7 +55,7 @@ func TasksEventsPolicyDescriptors() []OperationDescriptor {
 		readDesc(OpGetTaskGroup, "getTaskGroup", "Tasks.GetTaskGroup"),
 		readDesc(OpExportTask, "exportTask", "GroupTaskControlApi.ExportTask"),
 
-		// W3 Policies
+		// Policies
 		readDesc(OpListGroupPolicies, "listGroupPolicies", "Policy.GetPoliciesForGroup"),
 		readDesc(OpListEffectiveGroupPolicies, "listEffectiveGroupPolicies", "Policy.GetEffectivePoliciesForGroup"),
 		readDesc(OpGetPolicy, "getPolicy", "Policy.GetPolicyData"),
@@ -66,7 +66,7 @@ func TasksEventsPolicyDescriptors() []OperationDescriptor {
 		readDesc(OpListPolicyProfiles, "listPolicyProfiles", "PolicyProfiles.EnumProfiles"),
 		withPrecondition(deleteDesc(OpDeletePolicyProfile, "deletePolicyProfile", EvidenceDocumented, "PolicyProfiles.DeleteProfile"), PreconditionFingerprint),
 
-		// W4 Events, Incidents, Queries, Reports
+		// Events, Incidents, Queries, Reports
 		readDesc(OpGetNotificationSettings, "getNotificationSettings", "EventNotificationProperties.GetDefaultSettings"),
 		readDesc(OpGetNotificationLimits, "getNotificationLimits", "EventNotificationProperties.GetNotificationLimits"),
 		readDesc(OpGetSiemSettings, "getSiemSettings", "SiemExport.GetSiemSettings"),
@@ -88,7 +88,7 @@ func TasksEventsPolicyDescriptors() []OperationDescriptor {
 	return out
 }
 
-// W2 closure canonical dotted Operation IDs.
+// Tasks canonical dotted Operation IDs.
 const (
 	OpRequestTaskStatistics   Operation = "tasks.statistics.request"
 	OpGetTaskByRevision       Operation = "tasks.revision.get"
@@ -115,7 +115,7 @@ const (
 	OpCancelCredUpdate        Operation = "tasks.credentials.cancel"
 )
 
-// TaskClosureDescriptors returns descriptors for W2 closure methods.
+// TaskClosureDescriptors returns descriptors for task closure methods.
 func TaskClosureDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		execDesc(OpRequestTaskStatistics, "requestTaskStatistics", DurationBounded, "GroupTaskControlApi.RequestStatistics"),

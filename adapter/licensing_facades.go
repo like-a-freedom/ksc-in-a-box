@@ -78,7 +78,7 @@ func (l *Licensing) UsageStatistics(ctx context.Context, serial string) ([]kscap
 	return out, nil
 }
 
-// --- W6 Access Control & TOTP ---
+// --- Access Control & TOTP ---
 
 func (l *Licensing) AddInvLicenseProduct(ctx context.Context, data map[string]any) (int64, error) {
 	var out int64

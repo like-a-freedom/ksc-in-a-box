@@ -1,6 +1,6 @@
 package kscapiadapter
 
-// W7 (Server Settings, Application Control, Mobile Devices) Operation IDs.
+// Server-specialist Operation IDs.
 const (
 	// Server settings
 	OpGetAdmSharedFolder         Operation = "server.shared_folder.get"
@@ -43,7 +43,7 @@ const (
 	OpDeleteMobileDevice           Operation = "mobile.devices.delete"
 )
 
-// ServerDescriptors returns OperationDescriptors for W7 Server Settings,
+// ServerDescriptors returns OperationDescriptors for Server Settings,
 // Application Control, and Mobile Devices operations.
 const (
 	OpAKPatchesApprovePatch                       Operation = "patches.approve_patch"
@@ -130,7 +130,7 @@ func ServerDescriptors() []OperationDescriptor {
 	return out
 }
 
-// ServerClosureDescriptors returns descriptors for W7 closure methods.
+// ServerClosureDescriptors returns descriptors for server closure methods.
 const (
 	OpAdfsSsoGetSettings                                    Operation = "adfs_sso.get_settings"
 	OpAdfsSsoGetJwks                                        Operation = "adfs_sso.get_jwks"

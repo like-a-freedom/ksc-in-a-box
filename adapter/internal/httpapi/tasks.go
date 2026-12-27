@@ -50,7 +50,7 @@ func (h *Handler) serveTaskDelete(w *responseWriter, r *http.Request, requestID 
 	h.serveActionByStrRef(w, r, requestID, "/v1/tasks/{ref}", "deleteTask", adapter.RefKindTask, http.StatusOK, h.client.Tasks().Delete)
 }
 
-// --- W3 Policy handlers ---
+// --- Policy handlers ---
 
 func (h *Handler) serveTaskStats2(w *responseWriter, r *http.Request, requestID string) {
 	h.serveReadByStrRef(w, r, requestID, "/v1/tasks/{ref}/stats2", adapter.RefKindTask, func(ctx context.Context, id string) (any, error) {
@@ -304,7 +304,7 @@ func (h *Handler) serveGetMappingFuncAreaToTasks(w *responseWriter, r *http.Requ
 
 func tasksRoutes() []route {
 	return []route{
-		// W2 Tasks
+		// Tasks
 		{method: http.MethodGet, path: "/v1/tasks/{ref}", operationID: "getTask", serve: (*Handler).serveTaskGet},
 		{method: http.MethodGet, path: "/v1/tasks/{ref}/stats", operationID: "getTaskStats", serve: (*Handler).serveTaskStats},
 		{method: http.MethodGet, path: "/v1/tasks/{ref}/group", operationID: "getTaskGroup", serve: (*Handler).serveTaskGroup},
@@ -320,7 +320,7 @@ func tasksRoutes() []route {
 		{method: http.MethodDelete, path: "/v1/tasks/{ref}", operationID: "deleteTask", serve: (*Handler).serveTaskDelete},
 		{method: http.MethodDelete, path: "/v1/tasks/{ref}/preview", operationID: "previewDeleteTask", serve: serveTaskActionPreview("/v1/tasks/{ref}/preview", "deleteTask", "delete")},
 
-		// W3 Policies
+		// Policies
 		{method: http.MethodGet, path: "/v1/groups/{ref}/policies", operationID: "listGroupPolicies", serve: (*Handler).serveGroupPoliciesList},
 		{method: http.MethodGet, path: "/v1/groups/{ref}/policies/effective", operationID: "listEffectiveGroupPolicies", serve: (*Handler).serveGroupEffectivePoliciesList},
 		{method: http.MethodGet, path: "/v1/policies/outbreak", operationID: "getOutbreakPolicies", serve: (*Handler).serveOutbreakPoliciesGet},
@@ -335,7 +335,7 @@ func tasksRoutes() []route {
 		{method: http.MethodDelete, path: "/v1/policies/{ref}/profiles", operationID: "deletePolicyProfile", serve: (*Handler).servePolicyProfileDelete},
 		{method: http.MethodDelete, path: "/v1/policies/{ref}/profiles/preview", operationID: "previewDeletePolicyProfile", serve: servePolicyActionPreview("/v1/policies/{ref}/profiles/preview", "deletePolicyProfile", "delete_profile")},
 
-		// W4 Events, Incidents, Queries, Reports
+		// Events, Incidents, Queries, Reports
 		{method: http.MethodGet, path: "/v1/events/notifications/settings", operationID: "getNotificationSettings", serve: (*Handler).serveNotificationSettingsGet},
 		{method: http.MethodGet, path: "/v1/events/notifications/limits", operationID: "getNotificationLimits", serve: (*Handler).serveNotificationLimitsGet},
 		{method: http.MethodGet, path: "/v1/events/siem/settings", operationID: "getSiemSettings", serve: (*Handler).serveSiemSettingsGet},
@@ -355,7 +355,7 @@ func tasksRoutes() []route {
 	}
 }
 
-// --- W2 Task handlers ---
+// --- Task handlers ---
 
 func taskClosureRoutes() []route {
 	return []route{

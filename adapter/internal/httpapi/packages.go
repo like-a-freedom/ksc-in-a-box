@@ -58,7 +58,7 @@ func (h *Handler) serveExecPackageDelete(w *responseWriter, r *http.Request, req
 	})
 }
 
-// --- W5 Traffic, Update Agents, Updates, VAPM ---
+// --- Traffic, Update Agents, Updates, VAPM ---
 
 func (h *Handler) serveIsPackagePublished(w *responseWriter, r *http.Request, requestID string) {
 	raw, _ := pathRef("/v1/packages/{ref}/published", r.URL.Path)
@@ -913,7 +913,7 @@ func (h *Handler) serveMdmCertCtrlGetPackagesByPackageProductGeneric(w *response
 
 func deliveryAccessRoutes() []route {
 	return []route{
-		// W5 Packages & Deployment
+		// Packages & Deployment
 		{method: http.MethodGet, path: "/v1/packages", operationID: "listPackages", serve: (*Handler).servePackagesList},
 		{method: http.MethodGet, path: "/v1/packages/v2", operationID: "listPackages2", serve: (*Handler).servePackages2List},
 		{method: http.MethodGet, path: "/v1/packages/executables", operationID: "listExecutablePackages", serve: (*Handler).serveExecPackagesList},
@@ -923,7 +923,7 @@ func deliveryAccessRoutes() []route {
 		{method: http.MethodDelete, path: "/v1/packages/{ref}", operationID: "deletePackage", serve: (*Handler).servePackageDelete},
 		{method: http.MethodDelete, path: "/v1/packages/{ref}/preview", operationID: "previewDeletePackage", serve: (*Handler).servePackageDeletePreview},
 
-		// W5 Traffic, Update Agents, Updates, VAPM
+		// Traffic, Update Agents, Updates, VAPM
 		{method: http.MethodGet, path: "/v1/traffic/restrictions", operationID: "listTrafficRestrictions", serve: (*Handler).serveTrafficRestrictionsList},
 		{method: http.MethodDelete, path: "/v1/traffic/restrictions/{id}", operationID: "deleteTrafficRestriction", serve: (*Handler).serveTrafficRestrictionDelete},
 		{method: http.MethodDelete, path: "/v1/traffic/restrictions/{id}/preview", operationID: "previewDeleteTrafficRestriction", serve: (*Handler).serveTrafficRestrictionDeletePreview},
@@ -936,7 +936,7 @@ func deliveryAccessRoutes() []route {
 		{method: http.MethodGet, path: "/v1/vapm/base-ready", operationID: "getVapmBaseReady", serve: (*Handler).serveVapmBaseReadyGet},
 		{method: http.MethodGet, path: "/v1/vapm/attributes-version", operationID: "getVapmAttributesVersion", serve: (*Handler).serveVapmAttrsVersionGet},
 
-		// W5 Licensing
+		// Licensing
 		{method: http.MethodGet, path: "/v1/licenses/products", operationID: "listLicenseProducts", serve: (*Handler).serveLicenseProductsList},
 		{method: http.MethodDelete, path: "/v1/licenses/products/{ref}", operationID: "deleteLicenseProduct", serve: (*Handler).serveLicenseProductDelete},
 		{method: http.MethodDelete, path: "/v1/licenses/products/{ref}/preview", operationID: "previewDeleteLicenseProduct", serve: serveDeleteByIntRefPreviewFor("/v1/licenses/products/{ref}/preview", "deleteLicenseProduct", adapter.RefKindKey)},
@@ -945,7 +945,7 @@ func deliveryAccessRoutes() []route {
 		{method: http.MethodGet, path: "/v1/licenses/free-count", operationID: "getFreeLicenseCount", serve: (*Handler).serveLicenseFreeCountGet},
 		{method: http.MethodGet, path: "/v1/licenses/usage", operationID: "getLicenseUsage", serve: (*Handler).serveLicenseUsageGet},
 
-		// W6 Access Control & TOTP
+		// Access Control & TOTP
 		{method: http.MethodGet, path: "/v1/access/users", operationID: "listUsers", serve: (*Handler).serveUsersList},
 		{method: http.MethodDelete, path: "/v1/access/users/{ref}", operationID: "deleteUser", serve: (*Handler).serveUserDelete},
 		{method: http.MethodDelete, path: "/v1/access/users/{ref}/preview", operationID: "previewDeleteUser", serve: serveDeleteByIntRefPreviewFor("/v1/access/users/{ref}/preview", "deleteUser", adapter.RefKindUser)},
@@ -964,7 +964,7 @@ func deliveryAccessRoutes() []route {
 		{method: http.MethodGet, path: "/v1/access/totp/settings", operationID: "getTotpGlobalSettings", serve: (*Handler).serveTotpGlobalSettingsGet},
 		{method: http.MethodGet, path: "/v1/access/totp/can-configure", operationID: "getCanConfigure2Fa", serve: (*Handler).serveTotpCanConfigureGet},
 
-		// W6 Server Topology & Virtual Servers
+		// Server Topology & Virtual Servers
 		{method: http.MethodGet, path: "/v1/topology/servers", operationID: "listChildServers", serve: (*Handler).serveChildServersList},
 		{method: http.MethodGet, path: "/v1/topology/servers/{ref}", operationID: "getServerInfo", serve: (*Handler).serveServerInfoGet},
 		{method: http.MethodDelete, path: "/v1/topology/servers/{ref}", operationID: "deleteServer", serve: (*Handler).serveServerDelete},

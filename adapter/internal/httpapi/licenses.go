@@ -67,7 +67,7 @@ func (h *Handler) serveLicenseUsageGet(w *responseWriter, r *http.Request, reque
 	})
 }
 
-// --- W6 Access Control & TOTP ---
+// --- Access Control & TOTP ---
 
 func (h *Handler) serveTryToUninstallLicense(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {

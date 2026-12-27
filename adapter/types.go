@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-// Public aliases for W1 closure input types (httpapi must not import kscapi).
+// Public aliases for discovery input types (httpapi must not import kscapi).
 type (
 	MoveRuleInput        = kscapi.HostMoveRuleInput
 	ScanRangeInput       = kscapi.ScanDiapasonInput
@@ -43,7 +43,7 @@ const (
 	CustomParamTypeSelect    = kscapi.CustomParamTypeSelect
 )
 
-// GroupView represents one KSC group returned by W1 read/write operations.
+// GroupView represents one KSC group returned by groups read/write operations.
 // It carries a strong fp1: fingerprint ETag over canonical writable fields.
 type GroupView struct {
 	Ref             GroupRef   `json:"ref"`
@@ -93,14 +93,14 @@ type WOLResult struct {
 	Ref DeviceRef `json:"ref"`
 }
 
-// Public aliases for W2 closure types (httpapi must not import kscapi).
+// Public aliases for task types (httpapi must not import kscapi).
 type (
 	TaskHistoryRequest         = kscapi.TaskHistoryRequest
 	UpdateCredPasswordsRequest = kscapi.UpdateCredPasswordsRequest
 	CredUpdateAction           = kscapi.CredUpdateAction
 )
 
-// Public aliases for W3 closure types (httpapi must not import kscapi).
+// Public aliases for policy types (httpapi must not import kscapi).
 type (
 	PolicyCreateInput = kscapi.PolicyCreateInput
 	PolicyUpdateInput = kscapi.PolicyUpdateInput
@@ -121,14 +121,14 @@ const (
 	ExtAudObjectAdminGroup    = kscapi.ExtAudObjectAdminGroup
 )
 
-// Public aliases for W4 closure types (httpapi must not import kscapi).
+// Public aliases for event types (httpapi must not import kscapi).
 type (
 	EventOrderField = kscapi.EventOrderField
 	QueryType       = kscapi.QueryType
 	ReportXMLTarget = kscapi.ReportXMLTarget
 )
 
-// Public aliases for W5 closure types (httpapi must not import kscapi).
+// Public aliases for Delivery closure types (httpapi must not import kscapi).
 type (
 	RemovePackage2Result    = kscapi.RemovePackage2Result
 	PackageLicenseKeyResult = kscapi.PackageLicenseKeyResult
@@ -138,7 +138,7 @@ type (
 	LicenseEnumResponse     = kscapi.LicenseEnumResponse
 )
 
-// Public aliases for W6 closure types (httpapi must not import kscapi).
+// Public aliases for Access closure types (httpapi must not import kscapi).
 type (
 	ObjectAcl             = kscapi.ObjectAcl
 	AccessorHandle        = kscapi.AccessorHandle

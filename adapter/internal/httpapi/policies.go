@@ -135,7 +135,7 @@ func (h *Handler) servePolicyProfileDelete(w *responseWriter, r *http.Request, r
 	})
 }
 
-// --- W4 Event / Incident / Query / Report handlers ---
+// --- Event / Incident / Query / Report handlers ---
 
 func (h *Handler) servePolicyCreate(w *responseWriter, r *http.Request, requestID string) {
 	var body policyCreateBody

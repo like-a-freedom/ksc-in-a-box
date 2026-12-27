@@ -9,7 +9,7 @@ func TestGroupsDescriptorsValidityUniquenessAndReadOnlyPolicy(t *testing.T) {
 	baseline := BaselineDescriptors()
 	w1 := CoreDescriptors()
 	if len(w1) != 9 {
-		t.Fatalf("expected 9 W1 descriptors, got %d", len(w1))
+		t.Fatalf("expected 9 core descriptors, got %d", len(w1))
 	}
 	seenID := make(map[Operation]bool, len(baseline)+len(w1))
 	seenOAPI := make(map[string]bool, len(baseline)+len(w1))
@@ -27,7 +27,7 @@ func TestGroupsDescriptorsValidityUniquenessAndReadOnlyPolicy(t *testing.T) {
 		seenOAPI[d.OpenAPIOperationID] = true
 	}
 
-	// Default read-only policy denies every W1 mutating operation.
+	// Default read-only policy denies every core mutating operation.
 	policy, err := NewCapabilityPolicy(CapabilityPolicyConfig{TargetGeneration: "gen-1"})
 	if err != nil {
 		t.Fatalf("NewCapabilityPolicy: %v", err)

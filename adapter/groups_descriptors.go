@@ -1,6 +1,6 @@
 package kscapiadapter
 
-// GroupRemainderDescriptors returns descriptors for remaining W1 methods.
+// GroupRemainderDescriptors returns descriptors for remaining groups methods.
 func GroupRemainderDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		readDesc(OpAdHostsGetChildComputer, "getChildComputer", "AdHosts.GetChildComputer"),

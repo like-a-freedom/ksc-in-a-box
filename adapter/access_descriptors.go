@@ -1,6 +1,6 @@
 package kscapiadapter
 
-// W6 closure canonical dotted Operation IDs.
+// Access closure canonical dotted Operation IDs.
 const (
 	OpHstAccessControlModifyScObjectAcl                 Operation = "access.modify_sc_object_acl"
 	OpHstAccessControlModifyScVServerAcl                Operation = "access.modify_sc_v_server_acl"
@@ -65,7 +65,7 @@ const (
 	OpVServers2GetVServerStatistic                      Operation = "vservers.get_v_server_statistic"
 )
 
-// AccessClosureDescriptors returns descriptors for W6 closure methods.
+// AccessClosureDescriptors returns descriptors for Access closure methods.
 func AccessClosureDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		updateDesc(OpHstAccessControlModifyScObjectAcl, "modifyScObjectAcl", BlastRadiusServer, "HstAccessControl.ModifyScObjectAcl"),

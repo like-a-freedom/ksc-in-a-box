@@ -1,6 +1,6 @@
 package kscapiadapter
 
-// W1.4 canonical dotted Operation IDs.
+// Tags/rules canonical dotted Operation IDs.
 const (
 	OpListTags              Operation = "tags.list"
 	OpCreateTag             Operation = "tags.create"
@@ -28,7 +28,7 @@ const (
 	OpListDeviceInvPatches  Operation = "devices.inventory.patches.list"
 )
 
-// TagsRulesDescriptors returns descriptors for the live-probed W1.4 domains.
+// TagsRulesDescriptors returns descriptors for the live-probed tags/rules domains.
 // HWInvStorage.ExportHWInvStorage2 is intentionally excluded because it fails
 // asynchronously with KLSTD 1194 on KSC Linux 17.0.0.3992.
 func TagsRulesDescriptors() []OperationDescriptor {

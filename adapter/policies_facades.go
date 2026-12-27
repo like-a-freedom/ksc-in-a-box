@@ -108,7 +108,7 @@ func (p *Policies) DeleteProfile(ctx context.Context, policyID int64, name strin
 	})
 }
 
-// --- W4 Events / Incidents / Reports ---
+// --- Events / Incidents / Reports ---
 
 func (p *Policies) GetExtAudRevision(ctx context.Context, objID int64, objType kscapi.ExtAudObjectType, revision int64) (kscapi.ExtAudRevision, error) {
 	var out kscapi.ExtAudRevision

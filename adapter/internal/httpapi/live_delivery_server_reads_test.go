@@ -72,7 +72,7 @@ func TestLiveReadRoutesDeliveryToServer(t *testing.T) {
 		t.Fatal(err)
 	}
 	paths := []string{
-		// W5 Delivery / Updates / Licensing
+		// Delivery / Updates / Licensing
 		"/v1/packages",
 		"/v1/packages/v2",
 		"/v1/packages/executables",
@@ -87,7 +87,7 @@ func TestLiveReadRoutesDeliveryToServer(t *testing.T) {
 		"/v1/licenses/limited-mode",
 		"/v1/licenses/total-count",
 		"/v1/licenses/free-count",
-		// W6 Access Control / TOTP / Topology
+		// Access Control / TOTP / Topology
 		"/v1/access/users",
 		"/v1/access/current-user",
 		"/v1/access/current-user/details",
@@ -98,7 +98,7 @@ func TestLiveReadRoutesDeliveryToServer(t *testing.T) {
 		"/v1/access/totp/can-configure",
 		"/v1/topology/servers",
 		"/v1/topology/vservers",
-		// W7 Server Settings / App Control / Mobile
+		// Server Settings / App Control / Mobile
 		"/v1/server/shared-folder",
 		"/v1/server/database/size",
 		"/v1/server/database/data-size",

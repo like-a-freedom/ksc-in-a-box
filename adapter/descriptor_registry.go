@@ -28,8 +28,8 @@ func init() {
 	registerDescriptors(ServerDescriptors)
 }
 
-// AllDescriptors returns cloned descriptors for baseline, W1, W1.4, and every
-// registered subsequent wave (W2-W7).
+// AllDescriptors returns cloned descriptors for baseline, core groups-and-devices, and every
+// registered domain batch.
 func AllDescriptors() []OperationDescriptor {
 	out := append(BaselineDescriptors(), CoreDescriptors()...)
 	descRegistryMu.RLock()

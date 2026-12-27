@@ -22,7 +22,7 @@ import (
 
 func TestLiveGroupsDevicesHTTPGroupsAcceptance(t *testing.T) {
 	if os.Getenv("KSC_LIVE_TEST") != "1" {
-		t.Skip("set KSC_LIVE_TEST=1 to run opt-in live W1 HTTP acceptance")
+		t.Skip("set KSC_LIVE_TEST=1 to run opt-in live groups HTTP acceptance")
 	}
 	endpoint := strings.TrimRight(os.Getenv("KSC_LIVE_ENDPOINT"), "/")
 	account := os.Getenv("KSC_LIVE_ACCOUNT")

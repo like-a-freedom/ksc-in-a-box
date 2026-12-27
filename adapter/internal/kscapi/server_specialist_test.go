@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-func TestW7ServerMethodPoliciesCompleteness(t *testing.T) {
+func TestServerMethodPoliciesCompleteness(t *testing.T) {
 	policies := serverMethodPolicies()
 	if got := len(policies); got != 205 {
 		t.Fatalf("len(serverMethodPolicies()) = %d, want 205", got)
@@ -28,7 +28,7 @@ func TestW7ServerMethodPoliciesCompleteness(t *testing.T) {
 		"/api/v1.0/UserDevicesApi.SetMultitenancyServerSettings",
 	} {
 		if _, ok := policies[excluded]; ok {
-			t.Errorf("excluded multitenancy method %s must not be in W7 policy map", excluded)
+			t.Errorf("excluded multitenancy method %s must not be in server policy map", excluded)
 		}
 		if _, ok := lookupMethodPolicy(excluded); ok {
 			t.Errorf("excluded multitenancy method %s must not be in registry", excluded)
@@ -36,7 +36,7 @@ func TestW7ServerMethodPoliciesCompleteness(t *testing.T) {
 	}
 }
 
-func TestW7SecretRedaction(t *testing.T) {
+func TestServerSecretRedaction(t *testing.T) {
 	secret := "super-secret-value-xyz"
 	sb := NewSecretBytes([]byte(secret))
 	ss := NewSecretString(secret)
@@ -74,7 +74,7 @@ func TestW7SecretRedaction(t *testing.T) {
 	}
 }
 
-func TestW7BuildersAndValidation(t *testing.T) {
+func TestBuildersAndValidation(t *testing.T) {
 	if _, err := BuildAdmServerChangeSharedFolder(""); err == nil {
 		t.Error("expected error for empty shared folder")
 	}
@@ -101,7 +101,7 @@ func TestW7BuildersAndValidation(t *testing.T) {
 	}
 }
 
-func TestW7Decoders(t *testing.T) {
+func TestServerDecoders(t *testing.T) {
 	if _, err := DecodeMigrationProducts(Envelope{PxgRetVal: []byte(`[{"type":"params","value":{"strProductName":"1093","strProductVersion":"1.0.0.0"}}]`)}); err != nil {
 		t.Errorf("DecodeMigrationProducts unexpected err: %v", err)
 	}

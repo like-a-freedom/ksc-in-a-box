@@ -306,7 +306,7 @@ func (s *Server) ManagedDevicesAgentless(ctx context.Context) (int64, error) {
 	return out, nil
 }
 
-// --- W7 Application Control ---
+// --- Application Control ---
 
 func (s *Server) AdfsSsoGetSettingsGeneric(ctx context.Context, params map[string]any) (jsontext.Value, error) {
 	var out jsontext.Value

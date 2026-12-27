@@ -10,7 +10,7 @@ import (
 	ktest "github.com/like-a-freedom/ksc-in-a-box/adapter/internal/kscapitest"
 )
 
-func TestW2ClosureOpsDispatch(t *testing.T) {
+func TestClosureOpsDispatch(t *testing.T) {
 	var calls []string
 	record := func(name, body string) ktest.HandlerFunc {
 		return func(w http.ResponseWriter, _ *http.Request, _ ktest.Call) {

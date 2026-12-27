@@ -369,7 +369,7 @@ func (inv *Inventory) ExportHWInvStorageCancel(ctx context.Context, asyncID stri
 	})
 }
 
-// Facades for W2 Tasks, W3 Policies, W4 Events/Incidents/Reports.
+// Facades for Tasks, Policies, Events/Incidents/Reports.
 type Tasks struct{ client *Client }
 
 type Policies struct{ client *Client }
@@ -390,7 +390,7 @@ func (c *Client) Incidents() *Incidents { return &Incidents{client: c} }
 
 func (c *Client) Reports() *Reports { return &Reports{client: c} }
 
-// --- W2 Tasks ---
+// --- Tasks ---
 
 func decodeRawValue(raw jsontext.Value) (any, error) {
 	if len(raw) == 0 {
@@ -430,7 +430,7 @@ func decodeRawSlice(raw []map[string]jsontext.Value) ([]map[string]any, error) {
 	return out, nil
 }
 
-// Facades for W5 Delivery/Licensing and W6 Access Control/Topology.
+// Facades for Delivery/Licensing and Access Control/Topology.
 type Delivery struct{ client *Client }
 
 type Licensing struct{ client *Client }
@@ -447,9 +447,9 @@ func (c *Client) Access() *Access { return &Access{client: c} }
 
 func (c *Client) Topology() *Topology { return &Topology{client: c} }
 
-// --- W5 Delivery ---
+// --- Delivery ---
 
-// Facades for W7 Server Settings, Application Control, and Mobile Devices.
+// Facades for Server Settings, Application Control, and Mobile Devices.
 type Server struct{ client *Client }
 
 type AppControl struct{ client *Client }
@@ -462,4 +462,4 @@ func (c *Client) AppControl() *AppControl { return &AppControl{client: c} }
 
 func (c *Client) Mobile() *Mobile { return &Mobile{client: c} }
 
-// --- W7 Server Settings ---
+// --- Server Settings ---

@@ -1,6 +1,6 @@
 package kscapiadapter
 
-// W1 closure batch A/B canonical dotted Operation IDs.
+// Network rules canonical dotted Operation IDs.
 const (
 	OpCreateMoveRule        Operation = "move_rules.create"
 	OpUpdateMoveRule        Operation = "move_rules.update"
@@ -36,7 +36,7 @@ const (
 	OpGetHWInvObject        Operation = "inventory.hardware.object.get"
 )
 
-// NetworkRulesDescriptors returns descriptors for W1 closure batches A/B.
+// NetworkRulesDescriptors returns descriptors for network rules batches.
 func NetworkRulesDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		updateDescW1(OpCreateMoveRule, "createMoveRule", "HostMoveRules.AddRule"),
@@ -79,7 +79,7 @@ func NetworkRulesDescriptors() []OperationDescriptor {
 	return out
 }
 
-// W1 remainder canonical dotted Operation IDs.
+// Groups remainder canonical dotted Operation IDs.
 const (
 	OpAdHostsGetChildComputer                Operation = "ad.get_child_computer"
 	OpHostGroupGroupIdSuper                  Operation = "groups.group_id_super"

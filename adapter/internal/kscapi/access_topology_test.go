@@ -8,10 +8,10 @@ import (
 	"testing"
 )
 
-func TestW6PolicyCompleteness(t *testing.T) {
+func TestAccessPolicyCompleteness(t *testing.T) {
 	policies := accessTopologyMethodPolicies()
 	if len(policies) != 92 {
-		t.Fatalf("expected 92 W6 method policies, got %d", len(policies))
+		t.Fatalf("expected 92 access method policies, got %d", len(policies))
 	}
 
 	expectedClasses := map[string]int{
@@ -104,7 +104,7 @@ func TestW6PolicyCompleteness(t *testing.T) {
 	}
 }
 
-func TestW6BuildersValidationAndShapes(t *testing.T) {
+func TestAccessBuildersValidationAndShapes(t *testing.T) {
 	cases := []struct {
 		name    string
 		fn      func() (map[string]any, error)
@@ -262,7 +262,7 @@ func TestW6BuildersValidationAndShapes(t *testing.T) {
 	}
 }
 
-func TestW6DecodersLiveWireShapes(t *testing.T) {
+func TestAccessDecodersLiveWireShapes(t *testing.T) {
 	t.Run("GetCurrentUserId", func(t *testing.T) {
 		got, err := DecodeCurrentUser([]byte(`{"PxgRetVal": true, "lUserId": 2}`))
 		if err != nil {
@@ -429,7 +429,7 @@ func TestW6DecodersLiveWireShapes(t *testing.T) {
 	})
 }
 
-func TestW6SecretRedaction(t *testing.T) {
+func TestAccessSecretRedaction(t *testing.T) {
 	secrets := []string{
 		"SUPER-OLD-PASS-123",
 		"SUPER-NEW-PASS-456",

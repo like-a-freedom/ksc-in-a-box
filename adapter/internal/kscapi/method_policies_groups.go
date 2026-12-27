@@ -59,11 +59,10 @@ func groupsMethodPoliciesRemainder() map[string]methodPolicy {
 	}
 }
 
-// groupsMethodPolicies returns transport allowlist policies for all W1.4a, W1.4b,
-// and W1.4c methods verified against KSC Linux 17.0.0.3992.
+// groupsMethodPolicies returns transport allowlist policies for all tags/network-rules/inventory methods verified against KSC Linux 17.0.0.3992.
 func groupsMethodPolicies() map[string]methodPolicy {
 	m := map[string]methodPolicy{
-		// W1.4a: HostTagsApi, HostTagsRulesApi, CustomParams.
+		// Tags: HostTagsApi, HostTagsRulesApi, CustomParams.
 		// Safety note: callers MUST verify host existence before calling
 		// MethodGetHostTags or MethodGetHostsTags (live server crash on unknown GUID).
 		MethodGetHostTags:             {},
@@ -79,7 +78,7 @@ func groupsMethodPolicies() map[string]methodPolicy {
 		MethodCustomParamsSetSettings: {replayUnsafe: true, ackOnly: true},
 		MethodCustomParamsSetValues:   {replayUnsafe: true, ackOnly: true},
 
-		// W1.4b: HostMoveRules, ScanDiapasons, NlaDefinedNetworks, SubnetMasks, AdHosts.
+		// Network rules: HostMoveRules, ScanDiapasons, NlaDefinedNetworks, SubnetMasks, AdHosts.
 		MethodHostMoveGetRule:          {},
 		MethodHostMoveGetRules:         {allowNull: true},
 		MethodHostMoveAddRule:          {replayUnsafe: true},
@@ -111,7 +110,7 @@ func groupsMethodPolicies() map[string]methodPolicy {
 		MethodAdHostsAddOU:             {replayUnsafe: true, ackOnly: true},
 		MethodAdHostsRemoveOU:          {replayUnsafe: true, ackOnly: true},
 
-		// W1.4c: HWInvStorage, InventoryApi, DpeKeyService.
+		// Inventory: HWInvStorage, InventoryApi, DpeKeyService.
 		// Note: HWInvStorage.ExportHWInvStorage2 fails asynchronously with KLSTD 1194
 		// on Linux 17.0.0.3992; it stays allowlisted only for explicit probe/error
 		// handling and must NOT be exposed as working export routes.
@@ -131,7 +130,7 @@ func groupsMethodPolicies() map[string]methodPolicy {
 		MethodGetDevicesInfoForRemovedHosts:   {rawDecode: true},
 	}
 
-	// W1.4a: Instance-qualified ListTags paths (18 paths across 3 instances).
+	// Tags: Instance-qualified ListTags paths (18 paths across 3 instances).
 	for _, listID := range []ListTagID{ListTagHosts, ListTagInventory, ListTagUmdmDevice} {
 		if p, err := listID.GetAllTagsPath(); err == nil {
 			m[p] = methodPolicy{}

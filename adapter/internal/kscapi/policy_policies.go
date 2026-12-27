@@ -1,6 +1,6 @@
 package kscapi
 
-// policyMethodPolicies returns the transport allowlist entries for all 49 W3
+// policyMethodPolicies returns the transport allowlist entries for all 49 policy
 // Policies and Settings methods (ExtAud 3, Policy 18, PolicyProfiles 12,
 // SrvSsRevision 4, SsContents 12).
 //

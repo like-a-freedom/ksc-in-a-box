@@ -52,7 +52,7 @@ func (a *AppControl) DeleteCategory(ctx context.Context, catID int) error {
 	})
 }
 
-// --- W7 Mobile Devices ---
+// --- Mobile Devices ---
 
 func (a *AppControl) AdSecManagerApproveDetectGeneric(ctx context.Context, params map[string]any) error {
 	return a.client.runExtOp(ctx, OpAdSecManagerApproveDetect, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {

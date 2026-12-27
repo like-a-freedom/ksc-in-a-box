@@ -42,7 +42,7 @@ const (
 	MethodTasksCancelUpdateCredPwds    = "/api/v1.0/Tasks.CancelUpdateCredPasswords"
 )
 
-// Native KSC error module/code constants observed on W2 Tasks methods.
+// Native KSC error module/code constants observed on Tasks methods.
 const (
 	ErrModuleKLTSK         = "KLTSK"
 	ErrCodeGroupTaskAbsent = 3702

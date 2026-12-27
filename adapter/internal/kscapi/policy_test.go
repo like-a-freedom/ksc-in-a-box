@@ -14,7 +14,7 @@ import (
 func w3BoolPtr(v bool) *bool    { return &v }
 func w3StrPtr(v string) *string { return &v }
 
-func TestW3PolicyMethodPoliciesCompleteness(t *testing.T) {
+func TestPolicyMethodPoliciesCompleteness(t *testing.T) {
 	policies := policyMethodPolicies()
 
 	want := map[string]methodPolicy{
@@ -654,7 +654,7 @@ func TestProfileAndSettingsBuilders(t *testing.T) {
 	})
 }
 
-func TestW3Decoders(t *testing.T) {
+func TestPolicyDecoders(t *testing.T) {
 	t.Run("scalar decoders", func(t *testing.T) {
 		if id, err := DecodePolicyIDResult(jsontext.Value(`42`)); err != nil || id != 42 {
 			t.Fatalf("DecodePolicyIDResult = %d, %v", id, err)

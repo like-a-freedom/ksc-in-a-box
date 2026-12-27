@@ -168,7 +168,7 @@ func (a *Access) CanConfigure2Fa(ctx context.Context) (kscapi.TotpCapability, er
 	return out, nil
 }
 
-// --- W6 Topology ---
+// --- Topology ---
 
 func (a *Access) ModifyScObjectAcl(ctx context.Context, objID, objType int, aclParams map[string]any, checkCurrentUserAce bool) error {
 	return a.client.runExtOp(ctx, OpHstAccessControlModifyScObjectAcl, ImpactUpdate, 0, func(ctx context.Context, b *kscapi.Budget, _ *telemetry.Trace) error {

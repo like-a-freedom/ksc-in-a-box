@@ -77,7 +77,7 @@ func (h *Handler) serveTotpCanConfigureGet(w *responseWriter, r *http.Request, r
 	})
 }
 
-// --- W6 Server Topology & Virtual Servers ---
+// --- Server Topology & Virtual Servers ---
 
 func (h *Handler) serveModifyScObjectAcl(w *responseWriter, r *http.Request, requestID string) {
 	var body struct {

@@ -2,7 +2,7 @@ package kscapiadapter
 
 import "time"
 
-// W4 closure canonical dotted Operation IDs.
+// Events canonical dotted Operation IDs.
 const (
 	OpSetNotificationSettings   Operation = "events.notifications.settings.set"
 	OpTestNotification          Operation = "events.notifications.test"
@@ -50,7 +50,7 @@ const (
 	OpResetReportStats          Operation = "reports.statistics.reset"
 )
 
-// EventClosureDescriptors returns descriptors for W4 closure methods.
+// EventClosureDescriptors returns descriptors for event closure methods.
 func EventClosureDescriptors() []OperationDescriptor {
 	raw := []OperationDescriptor{
 		updateDesc(OpSetNotificationSettings, "setNotificationSettings", BlastRadiusServer, "EventNotificationProperties.SetDefaultSettings"),

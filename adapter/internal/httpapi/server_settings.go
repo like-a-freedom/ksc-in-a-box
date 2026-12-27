@@ -658,7 +658,7 @@ func (h *Handler) serveOAuth2DeclineClientsRegistrationGeneric(w *responseWriter
 
 func serverSettingsRoutes() []route {
 	return []route{
-		// W7 Server Settings
+		// Server Settings
 		{method: http.MethodGet, path: "/v1/server/shared-folder", operationID: "getAdmSharedFolder", serve: (*Handler).serveAdmSharedFolderGet},
 		{method: http.MethodGet, path: "/v1/server/database/size", operationID: "getDatabaseSize", serve: (*Handler).serveDBSizeGet},
 		{method: http.MethodGet, path: "/v1/server/database/data-size", operationID: "getDatabaseDataSize", serve: (*Handler).serveDBDataSizeGet},
@@ -683,14 +683,14 @@ func serverSettingsRoutes() []route {
 		{method: http.MethodGet, path: "/v1/server/transport/managed-ksm", operationID: "getManagedDevicesKsm", serve: (*Handler).serveManagedKSMGet},
 		{method: http.MethodGet, path: "/v1/server/transport/managed-agentless", operationID: "getManagedDevicesAgentless", serve: (*Handler).serveManagedAgentlessGet},
 
-		// W7 Application Control
+		// Application Control
 		{method: http.MethodGet, path: "/v1/app-control/categories/mod-counter", operationID: "getFileCategoriesModCounter", serve: (*Handler).serveFileCatModCounterGet},
 		{method: http.MethodGet, path: "/v1/app-control/categories/sync-id", operationID: "getFileCategoriesSyncId", serve: (*Handler).serveFileCatSyncIDGet},
 		{method: http.MethodGet, path: "/v1/app-control/categories/{ref}/ref-policies", operationID: "getFileCategoryRefPolicies", serve: (*Handler).serveFileCatRefPoliciesGet},
 		{method: http.MethodDelete, path: "/v1/app-control/categories/{ref}", operationID: "deleteFileCategory", serve: (*Handler).serveFileCatDelete},
 		{method: http.MethodDelete, path: "/v1/app-control/categories/{ref}/preview", operationID: "previewDeleteFileCategory", serve: serveDeleteByIntRefPreviewFor("/v1/app-control/categories/{ref}/preview", "deleteFileCategory", adapter.RefKindCategory)},
 
-		// W7 Mobile Devices
+		// Mobile Devices
 		{method: http.MethodGet, path: "/v1/mobile/pki/enabled", operationID: "getMdmPkiEnabled", serve: (*Handler).serveMdmPkiEnabledGet},
 		{method: http.MethodGet, path: "/v1/mobile/pki/issuance-settings", operationID: "listMdmIssuanceSettings", serve: (*Handler).serveMdmIssuanceList},
 		{method: http.MethodGet, path: "/v1/mobile/commands/library", operationID: "listMobileCommandsLibrary", serve: (*Handler).serveMobileCommandsLibList},

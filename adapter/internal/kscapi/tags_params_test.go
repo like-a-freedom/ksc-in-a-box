@@ -247,7 +247,7 @@ func TestHostTagsRulesBuildersAndDecoders(t *testing.T) {
 	}
 
 	// Live-captured non-empty GetRules.
-	liveRules := jsontext.Value(`{"KLHST_HTR_Rules":[{"type":"params","value":{"KLHST_HTR_Custom":{"type":"params","value":{"note":"probe"}},"KLHST_HTR_DN":"W1.4a probe rule","KLHST_HTR_Enabled":false,"KLHST_HTR_Query":"(KLHST_WKS_STATUS = 9999)","KLHST_HTR_TagValue":"w14a-rule-1"}}]}`)
+	liveRules := jsontext.Value(`{"KLHST_HTR_Rules":[{"type":"params","value":{"KLHST_HTR_Custom":{"type":"params","value":{"note":"probe"}},"KLHST_HTR_DN":"tags probe rule","KLHST_HTR_Enabled":false,"KLHST_HTR_Query":"(KLHST_WKS_STATUS = 9999)","KLHST_HTR_TagValue":"w14a-rule-1"}}]}`)
 	rules, err := DecodeHostTagRules(liveRules)
 	if err != nil || len(rules) != 1 || rules[0].TagValue != "w14a-rule-1" || rules[0].Enabled == nil || *rules[0].Enabled {
 		t.Fatalf("DecodeHostTagRules(live) got (%+v, %v)", rules, err)

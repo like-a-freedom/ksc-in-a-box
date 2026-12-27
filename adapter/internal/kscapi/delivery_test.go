@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func TestW5DeliveryMethodPoliciesCompleteness(t *testing.T) {
+func TestDeliveryMethodPoliciesCompleteness(t *testing.T) {
 	allMethods := []struct {
 		path         string
 		replayUnsafe bool
@@ -257,7 +257,7 @@ func TestW5DeliveryMethodPoliciesCompleteness(t *testing.T) {
 	}
 }
 
-func TestW5LiveErrorClassifiers(t *testing.T) {
+func TestLiveErrorClassifiers(t *testing.T) {
 	pkgMissing := &TransportError{Method: MethodPackagesGetIntranetFolderForPackage, PxgError: &PxgError{Module: "KLPKG", Code: 1342}}
 	if !IsPackageNotFound(pkgMissing) {
 		t.Fatal("expected KLPKG 1342 to classify as package not found")
@@ -286,7 +286,7 @@ func TestW5LiveErrorClassifiers(t *testing.T) {
 	}
 }
 
-func TestW5FilesAcceptorAndFileManagerCodecs(t *testing.T) {
+func TestFilesAcceptorAndFileManagerCodecs(t *testing.T) {
 	if _, err := BuildInitiateFileUploadRequest(true, 0); err == nil {
 		t.Fatal("expected error for zero fileSize")
 	}
@@ -318,7 +318,7 @@ func TestW5FilesAcceptorAndFileManagerCodecs(t *testing.T) {
 	}
 }
 
-func TestW5PackagesAndPatchParametersCodecs(t *testing.T) {
+func TestPackagesAndPatchParametersCodecs(t *testing.T) {
 	// GetPackages returns null when empty, GetPackages2 returns [].
 	envNull, err := DecodeEnvelope([]byte(`{"PxgRetVal":null}`))
 	if err != nil {
@@ -367,7 +367,7 @@ func TestW5PackagesAndPatchParametersCodecs(t *testing.T) {
 	}
 }
 
-func TestW5UaControlExplicitBoolAndRedaction(t *testing.T) {
+func TestUaControlExplicitBoolAndRedaction(t *testing.T) {
 	// Live trap: omitted bEnabled silently disables UA auto-assignment.
 	reqTrue := BuildSetAssignUasAutomaticallyRequest(true)
 	if v, ok := reqTrue["bEnabled"]; !ok || v != true {
@@ -391,7 +391,7 @@ func TestW5UaControlExplicitBoolAndRedaction(t *testing.T) {
 	}
 }
 
-func TestW5UpdatesLiveResponseShapes(t *testing.T) {
+func TestUpdatesLiveResponseShapes(t *testing.T) {
 	liveUpdates := `{
 		"PxgRetVal": [
 			{
@@ -448,7 +448,7 @@ func TestW5UpdatesLiveResponseShapes(t *testing.T) {
 	}
 }
 
-func TestW5VapmAndLicensingLiveShapesAndGuards(t *testing.T) {
+func TestVapmAndLicensingLiveShapesAndGuards(t *testing.T) {
 	langs, err := DecodeVapmInt64SliceOut([]byte(`{"pSupportedLanguages":[1025,1033,1049]}`), "pSupportedLanguages")
 	if err != nil || len(langs) != 3 || langs[1] != 1033 {
 		t.Fatalf("DecodeVapmInt64SliceOut = %v, err=%v", langs, err)
