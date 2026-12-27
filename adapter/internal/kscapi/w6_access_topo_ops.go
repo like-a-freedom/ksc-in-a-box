@@ -43,7 +43,7 @@ func (c *Client) GetCurrentUserTrusteeID(ctx context.Context, budget *Budget) (i
 	var out int64
 	err := c.CallEnvelope(ctx, budget, W6MethodSecPolicyGetCurrentUserTrusteeId, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5Int64RetVal(env)
+		out, derr = DecodeInt64RetVal(env)
 		return derr
 	})
 	return out, err
@@ -53,7 +53,7 @@ func (c *Client) IsCurrentUserPasswordExpiring(ctx context.Context, budget *Budg
 	var out bool
 	err := c.CallEnvelope(ctx, budget, W6MethodSecPolicyIsCurrentUserPassExpiration, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5BoolRetVal(env)
+		out, derr = DecodeBoolRetVal(env)
 		return derr
 	})
 	return out, err
@@ -128,7 +128,7 @@ func (c *Client) GetTotpRequiredForAll(ctx context.Context, budget *Budget) (boo
 	var out bool
 	err := c.CallEnvelope(ctx, budget, W6MethodTotpGlobalGet2FaRequiredForAll, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5BoolRetVal(env)
+		out, derr = DecodeBoolRetVal(env)
 		return derr
 	})
 	return out, err

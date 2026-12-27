@@ -9,7 +9,7 @@ func (c *Client) GetAdmSharedFolder(ctx context.Context, budget *Budget) (string
 	var out string
 	err := c.CallEnvelope(ctx, budget, W7MethodAdmServerGetSharedFolder, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5StringRetVal(env)
+		out, derr = DecodeStringRetVal(env)
 		return derr
 	})
 	return out, err
@@ -19,7 +19,7 @@ func (c *Client) GetDBSize(ctx context.Context, budget *Budget) (int64, error) {
 	var out int64
 	err := c.CallEnvelope(ctx, budget, W7MethodDatabaseGetDBSize, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5Int64RetVal(env)
+		out, derr = DecodeInt64RetVal(env)
 		return derr
 	})
 	return out, err
@@ -29,7 +29,7 @@ func (c *Client) GetDBDataSize(ctx context.Context, budget *Budget) (int64, erro
 	var out int64
 	err := c.CallEnvelope(ctx, budget, W7MethodDatabaseGetDBDataSize, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5Int64RetVal(env)
+		out, derr = DecodeInt64RetVal(env)
 		return derr
 	})
 	return out, err
@@ -39,7 +39,7 @@ func (c *Client) GetDBEventsCount(ctx context.Context, budget *Budget) (int64, e
 	var out int64
 	err := c.CallEnvelope(ctx, budget, W7MethodDatabaseGetDBEventsCount, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5Int64RetVal(env)
+		out, derr = DecodeInt64RetVal(env)
 		return derr
 	})
 	return out, err
@@ -49,7 +49,7 @@ func (c *Client) IsCloudSQL(ctx context.Context, budget *Budget, cloudType int) 
 	var out bool
 	err := c.CallEnvelope(ctx, budget, W7MethodDatabaseIsCloudSQL, W7BuildDatabaseIsCloudSQL(cloudType), func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5BoolRetVal(env)
+		out, derr = DecodeBoolRetVal(env)
 		return derr
 	})
 	return out, err
@@ -59,7 +59,7 @@ func (c *Client) IsLinuxSQL(ctx context.Context, budget *Budget) (bool, error) {
 	var out bool
 	err := c.CallEnvelope(ctx, budget, W7MethodDatabaseIsLinuxSQL, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5BoolRetVal(env)
+		out, derr = DecodeBoolRetVal(env)
 		return derr
 	})
 	return out, err
@@ -69,7 +69,7 @@ func (c *Client) GetEntraIdEnabled(ctx context.Context, budget *Budget) (bool, e
 	var out bool
 	err := c.CallEnvelope(ctx, budget, W7MethodEntraIdGetEnabled, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5BoolRetVal(env)
+		out, derr = DecodeBoolRetVal(env)
 		return derr
 	})
 	return out, err
@@ -89,7 +89,7 @@ func (c *Client) GetEntraIdScanningEnabled(ctx context.Context, budget *Budget) 
 	var out bool
 	err := c.CallEnvelope(ctx, budget, W7MethodEntraIdGetScanningEnabled, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5BoolRetVal(env)
+		out, derr = DecodeBoolRetVal(env)
 		return derr
 	})
 	return out, err
@@ -99,7 +99,7 @@ func (c *Client) CheckGcmSettingsPresent(ctx context.Context, budget *Budget) (b
 	var out bool
 	err := c.CallEnvelope(ctx, budget, W7MethodGcmCheckSettingsPresent, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5BoolRetVal(env)
+		out, derr = DecodeBoolRetVal(env)
 		return derr
 	})
 	return out, err
@@ -129,7 +129,7 @@ func (c *Client) GetWebSrvCustomPkgHttpFqdn(ctx context.Context, budget *Budget)
 	var out string
 	err := c.CallEnvelope(ctx, budget, W7MethodWebSrvGetCustomPkgHttpFqdn, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5StringRetVal(env)
+		out, derr = DecodeStringRetVal(env)
 		return derr
 	})
 	return out, err
@@ -158,7 +158,7 @@ func (c *Client) CheckKsnConnection(ctx context.Context, budget *Budget) (bool, 
 	var out bool
 	err := c.CallEnvelope(ctx, budget, W7MethodKsnCheckConnection, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5BoolRetVal(env)
+		out, derr = DecodeBoolRetVal(env)
 		return derr
 	})
 	return out, err
@@ -168,7 +168,7 @@ func (c *Client) NeedToSendKsnStatistics(ctx context.Context, budget *Budget) (b
 	var out bool
 	err := c.CallEnvelope(ctx, budget, W7MethodKsnNeedToSendStatistics, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5BoolRetVal(env)
+		out, derr = DecodeBoolRetVal(env)
 		return derr
 	})
 	return out, err
@@ -216,7 +216,7 @@ func (c *Client) GetManagedDevicesKSM(ctx context.Context, budget *Budget) (int6
 	var out int64
 	err := c.CallEnvelope(ctx, budget, W7MethodSrvTrspGetManagedDevicesKSM, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5Int64RetVal(env)
+		out, derr = DecodeInt64RetVal(env)
 		return derr
 	})
 	return out, err
@@ -226,7 +226,7 @@ func (c *Client) GetManagedDevicesAgentless(ctx context.Context, budget *Budget)
 	var out int64
 	err := c.CallEnvelope(ctx, budget, W7MethodSrvTrspGetManagedDevicesAgentless, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5Int64RetVal(env)
+		out, derr = DecodeInt64RetVal(env)
 		return derr
 	})
 	return out, err
@@ -236,7 +236,7 @@ func (c *Client) GetCategoriesModificationCounter(ctx context.Context, budget *B
 	var out int64
 	err := c.CallEnvelope(ctx, budget, W7MethodFileCatGetModCounter, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5Int64RetVal(env)
+		out, derr = DecodeInt64RetVal(env)
 		return derr
 	})
 	return out, err
@@ -246,7 +246,7 @@ func (c *Client) GetFileCategorizerSyncID(ctx context.Context, budget *Budget) (
 	var out int64
 	err := c.CallEnvelope(ctx, budget, W7MethodFileCatGetSyncId, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5Int64RetVal(env)
+		out, derr = DecodeInt64RetVal(env)
 		return derr
 	})
 	return out, err
@@ -278,7 +278,7 @@ func (c *Client) CheckMdmPkiEnabled(ctx context.Context, budget *Budget) (bool, 
 	var out bool
 	err := c.CallEnvelope(ctx, budget, W7MethodMdmCertCheckPkiEnabled, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5BoolRetVal(env)
+		out, derr = DecodeBoolRetVal(env)
 		return derr
 	})
 	return out, err
@@ -308,7 +308,7 @@ func (c *Client) GetMobileSafeBrowserAutoinstall(ctx context.Context, budget *Bu
 	var out bool
 	err := c.CallEnvelope(ctx, budget, W7MethodUserDevGetSafeBrowserAutoinstall, map[string]any{}, func(env Envelope) error {
 		var derr error
-		out, derr = DecodeW5BoolRetVal(env)
+		out, derr = DecodeBoolRetVal(env)
 		return derr
 	})
 	return out, err

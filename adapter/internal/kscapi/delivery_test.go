@@ -17,210 +17,210 @@ func TestW5DeliveryMethodPoliciesCompleteness(t *testing.T) {
 		allowNull    bool
 	}{
 		// FileManager (6)
-		{W5MethodFileManagerSaveFile, true, true, false, false},
-		{W5MethodFileManagerSetFileAttributes, true, true, false, false},
-		{W5MethodFileManagerDeleteFile, true, true, false, false},
-		{W5MethodFileManagerGetFiles, false, false, false, true},
-		{W5MethodFileManagerGetFileData, false, false, false, false},
-		{W5MethodFileManagerGetFileData2, false, false, false, false},
+		{MethodFileManagerSaveFile, true, true, false, false},
+		{MethodFileManagerSetFileAttributes, true, true, false, false},
+		{MethodFileManagerDeleteFile, true, true, false, false},
+		{MethodFileManagerGetFiles, false, false, false, true},
+		{MethodFileManagerGetFileData, false, false, false, false},
+		{MethodFileManagerGetFileData2, false, false, false, false},
 
 		// FilesAcceptor (2)
-		{W5MethodFilesAcceptorInitiateFileUpload, true, false, true, false},
-		{W5MethodFilesAcceptorCancelFileUpload, true, true, false, false},
+		{MethodFilesAcceptorInitiateFileUpload, true, false, true, false},
+		{MethodFilesAcceptorCancelFileUpload, true, true, false, false},
 
 		// KLEVerControl (4)
-		{W5MethodKLEVerChangeCreatePackage, true, true, false, false},
-		{W5MethodKLEVerDownloadDistributiveAsync, true, false, false, false},
-		{W5MethodKLEVerCancelDownloadDistributive, true, true, false, false},
-		{W5MethodKLEVerGetDownloadDistributiveResult, false, false, true, false},
+		{MethodKLEVerChangeCreatePackage, true, true, false, false},
+		{MethodKLEVerDownloadDistributiveAsync, true, false, false, false},
+		{MethodKLEVerCancelDownloadDistributive, true, true, false, false},
+		{MethodKLEVerGetDownloadDistributiveResult, false, false, true, false},
 
 		// PackagesApi (63)
-		{W5MethodPackagesIsPackagePublished, false, false, false, false},
-		{W5MethodPackagesPublishStandalone, true, false, false, false},
-		{W5MethodPackagesPublishStandaloneForRemoteWeb, true, false, false, false},
-		{W5MethodPackagesPublishMobileManifest, true, false, false, false},
-		{W5MethodPackagesPrePublishMobile, true, false, false, false},
-		{W5MethodPackagesPrePublishMobileForRemoteWeb, true, false, false, false},
-		{W5MethodPackagesPublishMobile, true, true, false, false},
-		{W5MethodPackagesUnpublishMobile, true, true, false, false},
-		{W5MethodPackagesCancelRecordNewPackage, true, true, false, false},
-		{W5MethodPackagesAllowSharedPrerequisitesInstall, true, true, false, false},
-		{W5MethodPackagesResolvePackageLcid, true, true, false, false},
-		{W5MethodPackagesGetUserAgreements, false, false, false, true},
-		{W5MethodPackagesRecordVapmPackageAsync, true, false, false, false},
-		{W5MethodPackagesGetPackages, false, false, false, true},
-		{W5MethodPackagesRenamePackage, true, true, false, false},
-		{W5MethodPackagesGetIntranetFolderForNewPackage, false, false, false, false},
-		{W5MethodPackagesRecordNewPackage, true, false, false, false},
-		{W5MethodPackagesRecordNewPackage2, true, false, false, false},
-		{W5MethodPackagesRemovePackage, true, true, false, false},
-		{W5MethodPackagesGetIntranetFolderForPackage, false, false, false, false},
-		{W5MethodPackagesSSRead, false, false, false, false},
-		{W5MethodPackagesSSWrite, true, true, false, false},
-		{W5MethodPackagesSSSectionOperation, true, true, false, false},
-		{W5MethodPackagesSSGetNames, false, false, false, true},
-		{W5MethodPackagesRemovePackage2, true, false, true, false},
-		{W5MethodPackagesGetLoginScript, false, false, false, false},
-		{W5MethodPackagesGetLicenseKey, false, false, true, false},
-		{W5MethodPackagesSetLicenseKey, true, true, false, false},
-		{W5MethodPackagesReadPkgCfgFile, false, false, false, false},
-		{W5MethodPackagesWritePkgCfgFile, true, true, false, false},
-		{W5MethodPackagesReadKpdFile, false, false, false, false},
-		{W5MethodPackagesGetKpdProfileString, false, false, false, false},
-		{W5MethodPackagesWriteKpdProfileString, true, true, false, false},
-		{W5MethodPackagesGetRebootOptionsEx, false, false, false, true},
-		{W5MethodPackagesRecordNewPackageAsync, true, false, false, false},
-		{W5MethodPackagesGetPackageInfo, false, false, false, false},
-		{W5MethodPackagesGetIncompatibleAppsInfo, false, false, false, true},
-		{W5MethodPackagesSetRemoveIncompatibleApps, true, false, false, false},
-		{W5MethodPackagesCreateExecutablePkgAsync, true, false, false, false},
-		{W5MethodPackagesCancelCreateExecutablePkg, true, true, false, false},
-		{W5MethodPackagesGetExecutablePackages, false, false, false, true},
-		{W5MethodPackagesDeleteExecutablePkg, true, true, false, false},
-		{W5MethodPackagesGetPackages2, false, false, false, true},
-		{W5MethodPackagesGetPackageInfo2, false, false, false, false},
-		{W5MethodPackagesUpdateBasesInPackagesAsync, true, false, false, false},
-		{W5MethodPackagesCancelUpdateBasesInPackages, true, true, false, false},
-		{W5MethodPackagesRetranslateToVServerAsync, true, false, false, false},
-		{W5MethodPackagesGetMoveRuleInfo, false, false, false, true},
-		{W5MethodPackagesGetExecutablePkgFileAsync, true, false, false, false},
-		{W5MethodPackagesCancelGetExecutablePkgFile, true, true, false, false},
-		{W5MethodPackagesGetEulaText, false, false, true, false},
-		{W5MethodPackagesAcceptEulas, true, true, false, false},
-		{W5MethodPackagesResetDefaultServerSettings, true, false, false, false},
-		{W5MethodPackagesAddExtendedSign, true, false, false, false},
-		{W5MethodPackagesAddExtendedSignAsync, true, true, false, false},
-		{W5MethodPackagesGetPackageInfoFromArchive, false, false, false, true},
-		{W5MethodPackagesRecordNewPackage3, true, false, false, false},
-		{W5MethodPackagesRecordNewPackage3Async, true, true, false, false},
-		{W5MethodPackagesGetPackagePlugin, false, false, false, true},
-		{W5MethodPackagesUpdateCleanerFileAsync2, true, false, false, false},
-		{W5MethodPackagesCancelUpdateCleanerFileAsync, true, true, false, false},
-		{W5MethodPackagesGetPackageInfo3, false, false, false, false},
-		{W5MethodPackagesPublishStandaloneIos, true, false, false, false},
+		{MethodPackagesIsPackagePublished, false, false, false, false},
+		{MethodPackagesPublishStandalone, true, false, false, false},
+		{MethodPackagesPublishStandaloneForRemoteWeb, true, false, false, false},
+		{MethodPackagesPublishMobileManifest, true, false, false, false},
+		{MethodPackagesPrePublishMobile, true, false, false, false},
+		{MethodPackagesPrePublishMobileForRemoteWeb, true, false, false, false},
+		{MethodPackagesPublishMobile, true, true, false, false},
+		{MethodPackagesUnpublishMobile, true, true, false, false},
+		{MethodPackagesCancelRecordNewPackage, true, true, false, false},
+		{MethodPackagesAllowSharedPrerequisitesInstall, true, true, false, false},
+		{MethodPackagesResolvePackageLcid, true, true, false, false},
+		{MethodPackagesGetUserAgreements, false, false, false, true},
+		{MethodPackagesRecordVapmPackageAsync, true, false, false, false},
+		{MethodPackagesGetPackages, false, false, false, true},
+		{MethodPackagesRenamePackage, true, true, false, false},
+		{MethodPackagesGetIntranetFolderForNewPackage, false, false, false, false},
+		{MethodPackagesRecordNewPackage, true, false, false, false},
+		{MethodPackagesRecordNewPackage2, true, false, false, false},
+		{MethodPackagesRemovePackage, true, true, false, false},
+		{MethodPackagesGetIntranetFolderForPackage, false, false, false, false},
+		{MethodPackagesSSRead, false, false, false, false},
+		{MethodPackagesSSWrite, true, true, false, false},
+		{MethodPackagesSSSectionOperation, true, true, false, false},
+		{MethodPackagesSSGetNames, false, false, false, true},
+		{MethodPackagesRemovePackage2, true, false, true, false},
+		{MethodPackagesGetLoginScript, false, false, false, false},
+		{MethodPackagesGetLicenseKey, false, false, true, false},
+		{MethodPackagesSetLicenseKey, true, true, false, false},
+		{MethodPackagesReadPkgCfgFile, false, false, false, false},
+		{MethodPackagesWritePkgCfgFile, true, true, false, false},
+		{MethodPackagesReadKpdFile, false, false, false, false},
+		{MethodPackagesGetKpdProfileString, false, false, false, false},
+		{MethodPackagesWriteKpdProfileString, true, true, false, false},
+		{MethodPackagesGetRebootOptionsEx, false, false, false, true},
+		{MethodPackagesRecordNewPackageAsync, true, false, false, false},
+		{MethodPackagesGetPackageInfo, false, false, false, false},
+		{MethodPackagesGetIncompatibleAppsInfo, false, false, false, true},
+		{MethodPackagesSetRemoveIncompatibleApps, true, false, false, false},
+		{MethodPackagesCreateExecutablePkgAsync, true, false, false, false},
+		{MethodPackagesCancelCreateExecutablePkg, true, true, false, false},
+		{MethodPackagesGetExecutablePackages, false, false, false, true},
+		{MethodPackagesDeleteExecutablePkg, true, true, false, false},
+		{MethodPackagesGetPackages2, false, false, false, true},
+		{MethodPackagesGetPackageInfo2, false, false, false, false},
+		{MethodPackagesUpdateBasesInPackagesAsync, true, false, false, false},
+		{MethodPackagesCancelUpdateBasesInPackages, true, true, false, false},
+		{MethodPackagesRetranslateToVServerAsync, true, false, false, false},
+		{MethodPackagesGetMoveRuleInfo, false, false, false, true},
+		{MethodPackagesGetExecutablePkgFileAsync, true, false, false, false},
+		{MethodPackagesCancelGetExecutablePkgFile, true, true, false, false},
+		{MethodPackagesGetEulaText, false, false, true, false},
+		{MethodPackagesAcceptEulas, true, true, false, false},
+		{MethodPackagesResetDefaultServerSettings, true, false, false, false},
+		{MethodPackagesAddExtendedSign, true, false, false, false},
+		{MethodPackagesAddExtendedSignAsync, true, true, false, false},
+		{MethodPackagesGetPackageInfoFromArchive, false, false, false, true},
+		{MethodPackagesRecordNewPackage3, true, false, false, false},
+		{MethodPackagesRecordNewPackage3Async, true, true, false, false},
+		{MethodPackagesGetPackagePlugin, false, false, false, true},
+		{MethodPackagesUpdateCleanerFileAsync2, true, false, false, false},
+		{MethodPackagesCancelUpdateCleanerFileAsync, true, true, false, false},
+		{MethodPackagesGetPackageInfo3, false, false, false, false},
+		{MethodPackagesPublishStandaloneIos, true, false, false, false},
 
 		// PatchParameters (5)
-		{W5MethodPatchParametersGetTemplate, false, false, false, true},
-		{W5MethodPatchParametersSetValues, true, true, false, false},
-		{W5MethodPatchParametersGetValues, false, false, false, true},
-		{W5MethodPatchParametersSetValuesByPkg, true, true, false, false},
-		{W5MethodPatchParametersGetValuesByPkg, false, false, false, true},
+		{MethodPatchParametersGetTemplate, false, false, false, true},
+		{MethodPatchParametersSetValues, true, true, false, false},
+		{MethodPatchParametersGetValues, false, false, false, true},
+		{MethodPatchParametersSetValuesByPkg, true, true, false, false},
+		{MethodPatchParametersGetValuesByPkg, false, false, false, true},
 
 		// AKPatches (2)
-		{W5MethodAKPatchesApprovePatch, true, false, false, false},
-		{W5MethodAKPatchesForbidPatch, true, false, false, false},
+		{MethodAKPatchesApprovePatch, true, false, false, false},
+		{MethodAKPatchesForbidPatch, true, false, false, false},
 
 		// IVapmSrvService (1)
-		{W5MethodIVapmSetProductAutoUpdateState, true, true, false, false},
+		{MethodIVapmSetProductAutoUpdateState, true, true, false, false},
 
 		// TrafficManager (4)
-		{W5MethodTrafficAddRestriction, true, false, false, false},
-		{W5MethodTrafficUpdateRestriction, true, false, false, false},
-		{W5MethodTrafficDeleteRestriction, true, true, false, false},
-		{W5MethodTrafficGetRestrictions, false, false, true, false},
+		{MethodTrafficAddRestriction, true, false, false, false},
+		{MethodTrafficUpdateRestriction, true, false, false, false},
+		{MethodTrafficDeleteRestriction, true, true, false, false},
+		{MethodTrafficGetRestrictions, false, false, true, false},
 
 		// UaControl (10)
-		{W5MethodUaGetAssignAutomatically, false, false, false, false},
-		{W5MethodUaSetAssignAutomatically, true, true, false, false},
-		{W5MethodUaGetDefaultRegistrationInfo, false, false, true, false},
-		{W5MethodUaRegisterUpdateAgent, true, true, false, false},
-		{W5MethodUaModifyUpdateAgent, true, true, false, false},
-		{W5MethodUaUnregisterUpdateAgent, true, true, false, false},
-		{W5MethodUaGetUpdateAgentInfo, false, false, true, false},
-		{W5MethodUaGetDisplayInfoForHost, false, false, true, false},
-		{W5MethodUaGetUpdateAgentsList, false, false, true, false},
-		{W5MethodUaRegisterDmzGateway, true, true, false, false},
+		{MethodUaGetAssignAutomatically, false, false, false, false},
+		{MethodUaSetAssignAutomatically, true, true, false, false},
+		{MethodUaGetDefaultRegistrationInfo, false, false, true, false},
+		{MethodUaRegisterUpdateAgent, true, true, false, false},
+		{MethodUaModifyUpdateAgent, true, true, false, false},
+		{MethodUaUnregisterUpdateAgent, true, true, false, false},
+		{MethodUaGetUpdateAgentInfo, false, false, true, false},
+		{MethodUaGetDisplayInfoForHost, false, false, true, false},
+		{MethodUaGetUpdateAgentsList, false, false, true, false},
+		{MethodUaRegisterDmzGateway, true, true, false, false},
 
 		// Updates (4)
-		{W5MethodUpdatesGetInfo, false, false, false, true},
-		{W5MethodUpdatesGetAvailableInfo, false, false, true, false},
-		{W5MethodUpdatesRemove, true, false, false, false},
-		{W5MethodUpdatesRemoveCancel, true, true, false, false},
+		{MethodUpdatesGetInfo, false, false, false, true},
+		{MethodUpdatesGetAvailableInfo, false, false, true, false},
+		{MethodUpdatesRemove, true, false, false, false},
+		{MethodUpdatesRemoveCancel, true, true, false, false},
 
 		// UpdComps (3)
-		{W5MethodUpdCompsUpdateAsync, true, true, false, false},
-		{W5MethodUpdCompsAsyncUpdate, true, false, false, false},
-		{W5MethodUpdCompsStop, true, true, false, false},
+		{MethodUpdCompsUpdateAsync, true, true, false, false},
+		{MethodUpdCompsAsyncUpdate, true, false, false, false},
+		{MethodUpdCompsStop, true, true, false, false},
 
 		// VapmControlApi (26)
-		{W5MethodVapmGetEulasIdsForPatchPrereqs, false, false, true, false},
-		{W5MethodVapmGetSupportedLcidsForPrereqs, false, false, true, false},
-		{W5MethodVapmDownloadPatchAsync, true, true, false, false},
-		{W5MethodVapmCancelDownloadPatch, true, true, false, false},
-		{W5MethodVapmGetDownloadPatchResult, false, false, true, false},
-		{W5MethodVapmGetDownloadPatchDataChunk, false, false, true, false},
-		{W5MethodVapmDeleteFilesForUpdates, true, true, false, false},
-		{W5MethodVapmDeleteFilesForAllMicrosoft, true, true, false, false},
-		{W5MethodVapmDeleteFilesForAll3rdParty, true, true, false, false},
-		{W5MethodVapmDeleteFilesForAllUpdates, true, true, false, false},
-		{W5MethodVapmCancelDeleteFilesForUpdates, true, true, false, false},
-		{W5MethodVapmGetAttributesSetVersionNum, false, false, false, false},
-		{W5MethodVapmInitiateDownload, true, true, false, false},
-		{W5MethodVapmGetUpdateSupportedLangFilter, false, false, true, false},
-		{W5MethodVapmGetPendingRulesTasks, false, false, true, false},
-		{W5MethodVapmChangeApproval, true, true, false, false},
-		{W5MethodVapmGetEulasIdsForUpdates, false, false, true, false},
-		{W5MethodVapmGetEulaParams, false, false, true, false},
-		{W5MethodVapmGetEulasInfo, false, false, true, false},
-		{W5MethodVapmAcceptEulas, true, true, false, false},
-		{W5MethodVapmDeclineEulas, true, true, false, false},
-		{W5MethodVapmChangeVulnerabilityIgnorance, true, true, false, false},
-		{W5MethodVapmSetPackagesToFixVulnerability, true, true, false, false},
-		{W5MethodVapmGetEulasIdsForVulnPatches, false, false, false, true},
-		{W5MethodVapmGetEulasIdsForVulnPatches2, false, false, false, true},
-		{W5MethodVapmIsVapmBaseReady, false, false, false, false},
+		{MethodVapmGetEulasIdsForPatchPrereqs, false, false, true, false},
+		{MethodVapmGetSupportedLcidsForPrereqs, false, false, true, false},
+		{MethodVapmDownloadPatchAsync, true, true, false, false},
+		{MethodVapmCancelDownloadPatch, true, true, false, false},
+		{MethodVapmGetDownloadPatchResult, false, false, true, false},
+		{MethodVapmGetDownloadPatchDataChunk, false, false, true, false},
+		{MethodVapmDeleteFilesForUpdates, true, true, false, false},
+		{MethodVapmDeleteFilesForAllMicrosoft, true, true, false, false},
+		{MethodVapmDeleteFilesForAll3rdParty, true, true, false, false},
+		{MethodVapmDeleteFilesForAllUpdates, true, true, false, false},
+		{MethodVapmCancelDeleteFilesForUpdates, true, true, false, false},
+		{MethodVapmGetAttributesSetVersionNum, false, false, false, false},
+		{MethodVapmInitiateDownload, true, true, false, false},
+		{MethodVapmGetUpdateSupportedLangFilter, false, false, true, false},
+		{MethodVapmGetPendingRulesTasks, false, false, true, false},
+		{MethodVapmChangeApproval, true, true, false, false},
+		{MethodVapmGetEulasIdsForUpdates, false, false, true, false},
+		{MethodVapmGetEulaParams, false, false, true, false},
+		{MethodVapmGetEulasInfo, false, false, true, false},
+		{MethodVapmAcceptEulas, true, true, false, false},
+		{MethodVapmDeclineEulas, true, true, false, false},
+		{MethodVapmChangeVulnerabilityIgnorance, true, true, false, false},
+		{MethodVapmSetPackagesToFixVulnerability, true, true, false, false},
+		{MethodVapmGetEulasIdsForVulnPatches, false, false, false, true},
+		{MethodVapmGetEulasIdsForVulnPatches2, false, false, false, true},
+		{MethodVapmIsVapmBaseReady, false, false, false, false},
 
 		// InvLicenseProducts (7)
-		{W5MethodInvLicGetProducts, false, false, false, true},
-		{W5MethodInvLicAddProduct, true, false, false, false},
-		{W5MethodInvLicUpdateProduct, true, true, false, false},
-		{W5MethodInvLicDeleteProduct, true, true, false, false},
-		{W5MethodInvLicAddKey, true, false, false, false},
-		{W5MethodInvLicUpdateKey, true, true, false, false},
-		{W5MethodInvLicDeleteKey, true, true, false, false},
+		{MethodInvLicGetProducts, false, false, false, true},
+		{MethodInvLicAddProduct, true, false, false, false},
+		{MethodInvLicUpdateProduct, true, true, false, false},
+		{MethodInvLicDeleteProduct, true, true, false, false},
+		{MethodInvLicAddKey, true, false, false, false},
+		{MethodInvLicUpdateKey, true, true, false, false},
+		{MethodInvLicDeleteKey, true, true, false, false},
 
 		// LicenseInfoSync (9)
-		{W5MethodLicenseInfoSyncSynchronize2, true, false, false, false},
-		{W5MethodLicenseInfoSyncTryToUnistallLicense, true, true, false, false},
-		{W5MethodLicenseInfoSyncIsLicForSaasValid2, true, true, false, false},
-		{W5MethodLicenseInfoSyncTryToInstallSaas2, true, true, false, false},
-		{W5MethodLicenseInfoSyncIsPCloudKey, false, false, false, false},
-		{W5MethodLicenseInfoSyncIsPCloudKey2, false, false, false, false},
-		{W5MethodLicenseInfoSyncAcquireKeysForProduct, false, false, true, false},
-		{W5MethodLicenseInfoSyncAcquireKeys2, false, false, false, true},
-		{W5MethodLicenseInfoSyncGetKeyDataForHost, false, false, false, true},
+		{MethodLicenseInfoSyncSynchronize2, true, false, false, false},
+		{MethodLicenseInfoSyncTryToUnistallLicense, true, true, false, false},
+		{MethodLicenseInfoSyncIsLicForSaasValid2, true, true, false, false},
+		{MethodLicenseInfoSyncTryToInstallSaas2, true, true, false, false},
+		{MethodLicenseInfoSyncIsPCloudKey, false, false, false, false},
+		{MethodLicenseInfoSyncIsPCloudKey2, false, false, false, false},
+		{MethodLicenseInfoSyncAcquireKeysForProduct, false, false, true, false},
+		{MethodLicenseInfoSyncAcquireKeys2, false, false, false, true},
+		{MethodLicenseInfoSyncGetKeyDataForHost, false, false, false, true},
 
 		// LicenseKeys (11)
-		{W5MethodLicenseKeysInstallKey, true, false, false, false},
-		{W5MethodLicenseKeysUninstallKey, true, true, false, false},
-		{W5MethodLicenseKeysGetKeyData, false, false, false, true},
-		{W5MethodLicenseKeysEnumKeys, true, false, true, false},
-		{W5MethodLicenseKeysAcquireKeyHosts, true, false, true, false},
-		{W5MethodLicenseKeysAcquireKeyUsageStatistics, false, false, false, true},
-		{W5MethodLicenseKeysCheckIfSaasLicenseIsValid, true, true, false, false},
-		{W5MethodLicenseKeysSaasTryToInstall, true, true, false, false},
-		{W5MethodLicenseKeysSaasTryToUninstall, true, true, false, false},
-		{W5MethodLicenseKeysAdjustKey, true, true, false, false},
-		{W5MethodLicenseKeysDownloadKeyFiles, true, false, false, true},
+		{MethodLicenseKeysInstallKey, true, false, false, false},
+		{MethodLicenseKeysUninstallKey, true, true, false, false},
+		{MethodLicenseKeysGetKeyData, false, false, false, true},
+		{MethodLicenseKeysEnumKeys, true, false, true, false},
+		{MethodLicenseKeysAcquireKeyHosts, true, false, true, false},
+		{MethodLicenseKeysAcquireKeyUsageStatistics, false, false, false, true},
+		{MethodLicenseKeysCheckIfSaasLicenseIsValid, true, true, false, false},
+		{MethodLicenseKeysSaasTryToInstall, true, true, false, false},
+		{MethodLicenseKeysSaasTryToUninstall, true, true, false, false},
+		{MethodLicenseKeysAdjustKey, true, true, false, false},
+		{MethodLicenseKeysDownloadKeyFiles, true, false, false, true},
 
 		// LicensePolicy (3)
-		{W5MethodLicensePolicyIsLimitedMode, false, false, false, false},
-		{W5MethodLicensePolicyGetTotalLicenseCnt, false, false, false, false},
-		{W5MethodLicensePolicyGetFreeLicenseCount, false, false, false, false},
+		{MethodLicensePolicyIsLimitedMode, false, false, false, false},
+		{MethodLicensePolicyGetTotalLicenseCnt, false, false, false, false},
+		{MethodLicensePolicyGetFreeLicenseCount, false, false, false, false},
 	}
 
 	if len(allMethods) != 160 {
 		t.Fatalf("len(allMethods) = %d, want 160", len(allMethods))
 	}
 
-	policies := w5DeliveryMethodPolicies()
+	policies := deliveryMethodPolicies()
 	if len(policies) != 160 {
-		t.Fatalf("len(w5DeliveryMethodPolicies()) = %d, want 160", len(policies))
+		t.Fatalf("len(deliveryMethodPolicies()) = %d, want 160", len(policies))
 	}
 
 	// Verify vendor typo preserved verbatim.
-	if !strings.HasSuffix(W5MethodLicenseInfoSyncTryToUnistallLicense, ".TryToUnistallLicense") {
-		t.Fatalf("vendor typo lost in W5MethodLicenseInfoSyncTryToUnistallLicense: %q", W5MethodLicenseInfoSyncTryToUnistallLicense)
+	if !strings.HasSuffix(MethodLicenseInfoSyncTryToUnistallLicense, ".TryToUnistallLicense") {
+		t.Fatalf("vendor typo lost in MethodLicenseInfoSyncTryToUnistallLicense: %q", MethodLicenseInfoSyncTryToUnistallLicense)
 	}
 
 	var safe, unsafe int
@@ -258,31 +258,31 @@ func TestW5DeliveryMethodPoliciesCompleteness(t *testing.T) {
 }
 
 func TestW5LiveErrorClassifiers(t *testing.T) {
-	pkgMissing := &TransportError{Method: W5MethodPackagesGetIntranetFolderForPackage, PxgError: &PxgError{Module: "KLPKG", Code: 1342}}
-	if !IsW5PackageNotFound(pkgMissing) {
+	pkgMissing := &TransportError{Method: MethodPackagesGetIntranetFolderForPackage, PxgError: &PxgError{Module: "KLPKG", Code: 1342}}
+	if !IsPackageNotFound(pkgMissing) {
 		t.Fatal("expected KLPKG 1342 to classify as package not found")
 	}
-	pkgInfoMissing := &TransportError{Method: W5MethodPackagesGetPackageInfo2, PxgError: &PxgError{Module: "KLSTD", Code: 1186}}
-	if !IsW5PackageNotFound(pkgInfoMissing) {
+	pkgInfoMissing := &TransportError{Method: MethodPackagesGetPackageInfo2, PxgError: &PxgError{Module: "KLSTD", Code: 1186}}
+	if !IsPackageNotFound(pkgInfoMissing) {
 		t.Fatal("expected KLSTD 1186 on GetPackageInfo2 to classify as package not found")
 	}
-	otherMissing := &TransportError{Method: W5MethodUpdatesGetInfo, PxgError: &PxgError{Module: "KLSTD", Code: 1186}}
-	if IsW5PackageNotFound(otherMissing) {
+	otherMissing := &TransportError{Method: MethodUpdatesGetInfo, PxgError: &PxgError{Module: "KLSTD", Code: 1186}}
+	if IsPackageNotFound(otherMissing) {
 		t.Fatal("did not expect KLSTD 1186 on Updates.GetUpdatesInfo to classify as package not found")
 	}
 
-	if !IsW5PatchNotFound(&TransportError{Method: W5MethodPatchParametersGetTemplate, PxgError: &PxgError{Module: "VAPM", Code: 2653}}) {
+	if !IsPatchNotFound(&TransportError{Method: MethodPatchParametersGetTemplate, PxgError: &PxgError{Module: "VAPM", Code: 2653}}) {
 		t.Fatal("expected VAPM 2653 to classify as patch not found")
 	}
-	if !IsW5UpdateAgentBadParams(&TransportError{Method: W5MethodUaGetUpdateAgentInfo, PxgError: &PxgError{Module: "FT", Code: 1682}}) {
+	if !IsUpdateAgentBadParams(&TransportError{Method: MethodUaGetUpdateAgentInfo, PxgError: &PxgError{Module: "FT", Code: 1682}}) {
 		t.Fatal("expected FT 1682 to classify as UA bad params")
 	}
-	info3 := &TransportError{Method: W5MethodPackagesGetPackageInfo3, PxgError: &PxgError{Module: "KLSTD", Code: 1194}}
-	if !IsW5PackageInfo3Unimplemented(info3) {
+	info3 := &TransportError{Method: MethodPackagesGetPackageInfo3, PxgError: &PxgError{Module: "KLSTD", Code: 1194}}
+	if !IsPackageInfo3Unimplemented(info3) {
 		t.Fatal("expected KLSTD 1194 on GetPackageInfo3 to classify as unimplemented")
 	}
-	if IsW5PackageInfo3Unimplemented(&TransportError{Method: W5MethodPackagesGetPackageInfo2, PxgError: &PxgError{Module: "KLSTD", Code: 1194}}) {
-		t.Fatal("did not expect GetPackageInfo2 KLSTD 1194 to match IsW5PackageInfo3Unimplemented")
+	if IsPackageInfo3Unimplemented(&TransportError{Method: MethodPackagesGetPackageInfo2, PxgError: &PxgError{Module: "KLSTD", Code: 1194}}) {
+		t.Fatal("did not expect GetPackageInfo2 KLSTD 1194 to match IsPackageInfo3Unimplemented")
 	}
 }
 
