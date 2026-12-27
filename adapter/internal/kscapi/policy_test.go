@@ -15,7 +15,7 @@ func w3BoolPtr(v bool) *bool    { return &v }
 func w3StrPtr(v string) *string { return &v }
 
 func TestW3PolicyMethodPoliciesCompleteness(t *testing.T) {
-	policies := w3PolicyMethodPolicies()
+	policies := policyMethodPolicies()
 
 	want := map[string]methodPolicy{
 		// ExtAud (3)
@@ -79,7 +79,7 @@ func TestW3PolicyMethodPoliciesCompleteness(t *testing.T) {
 	}
 
 	if len(policies) != 49 {
-		t.Fatalf("len(w3PolicyMethodPolicies()) = %d, want 49", len(policies))
+		t.Fatalf("len(policyMethodPolicies()) = %d, want 49", len(policies))
 	}
 	if len(want) != 49 {
 		t.Fatalf("len(want) = %d, want 49", len(want))

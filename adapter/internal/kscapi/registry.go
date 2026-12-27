@@ -20,7 +20,7 @@ func init() {
 	registerMethodPolicies(baseMethodPolicies())
 	registerMethodPolicies(w1ExtMethodPolicies())
 	registerMethodPolicies(taskMethodPolicies())
-	registerMethodPolicies(w3PolicyMethodPolicies())
+	registerMethodPolicies(policyMethodPolicies())
 	registerMethodPolicies(w4EventMethodPolicies())
 	registerMethodPolicies(deliveryMethodPolicies())
 	registerMethodPolicies(w6AccessTopoMethodPolicies())
