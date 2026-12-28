@@ -111,7 +111,7 @@ services:
 
   adapter:
     profiles: [adapter]
-    build: "https://github.com/like-a-freedom/ksc-api-adapter.git#482d93038ab488cb95a1019d085a2bf35ae62c64"
+    build: "https://github.com/like-a-freedom/ksc-api-adapter.git#9569e49d78d1377692829aa3a11318f00cfbc9cc"
     image: ${KSCL_ADAPTER_IMAGE:-${KSCL_PROJECT_NAME:-kscl17}-adapter:local}
     pull_policy: never
     user: "${KSCL_ADAPTER_USER:-65532:65532}"
