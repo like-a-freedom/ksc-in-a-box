@@ -12,6 +12,7 @@ __pycache__/
 *.log
 .idea/
 .vscode/
+.commandcode/
 *.swp
 *.deb
 *.rpm
