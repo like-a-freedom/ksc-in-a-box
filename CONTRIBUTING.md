@@ -4,13 +4,15 @@ Contributions are for an unofficial community lab deployment, not a production i
 
 ## Repository layout
 
-Use one checkout for the lab and its API. Change the Compose integration and the adapter in the same commit when they depend on each other. The root owns deployment, credentials and CI. The [adapter](adapter/) owns the Go module, KSC client, HTTP handlers, [OpenAPI contract](adapter/docs/openapi.yaml) and image build. It builds independently of the lab.
+This repository owns Compose, the launcher and lab credentials.
+The [adapter repository](https://github.com/like-a-freedom/ksc-api-adapter) owns the Go module, HTTP contract, Dockerfile and tests.
 
-Run Go checks from the module directory. The [adapter workflow](.github/workflows/adapter.yml) also validates the HTTP contract and packaging.
+## Update the adapter
 
-```bash
-(cd adapter && go vet ./... && golangci-lint run ./... && go test -race -count=1 ./...)
-```
+1. Publish the change in the adapter repository and check its CI results.
+2. Copy the full commit ID from `git -C ../ksc-api-adapter rev-parse HEAD` into the adapter build URL in `compose.yaml`. Update the same commit ID in the adapter links in `README.md` and `docs/adapter-sidecar.md`.
+3. Run the checks below and `docker compose --env-file stack.env.example --profile adapter build adapter`. Verify the [first API request](README.md#first-api-request) on a disposable lab.
+4. To roll back, restore the previous commit ID and run `scripts/stack launch`. An explicit image selection takes precedence. See the [adapter guide](docs/adapter-sidecar.md) before switching back to source builds.
 
 ## Quick checks
 
@@ -44,7 +46,7 @@ APT builds are not guaranteed to be bit-for-bit reproducible. Archive the result
 
 Use the same checkout for development and local labs. The launcher creates `stack.env` and `secrets/` there; these are ignored deployment files, not release assets. No separate copy of the source tree is needed.
 
-Publish the root documents, `compose.yaml`, `stack.env.example`, `adapter/` (including its Dockerfile, .dockerignore and contract), `container/`, `scripts/`, `tests/`, `docs/`, `.github/workflows/`, `.gitignore`, `.dockerignore` and `.gitattributes`. Builds download the vendor packages. Exclude `adapter/dist/`, `adapter/.scratch/`, `stack.env`, `.stack.env-*`, `.env*`, `secrets/`, `db_data/`, `backups/`, `.work/`, logs, MFA seeds and QR codes, and private TLS keys. `.dockerignore` admits only `container/` into product build contexts.
+Publish the root documents, `compose.yaml`, `stack.env.example`, `container/`, `scripts/`, `tests/`, `docs/`, `.github/workflows/`, `.gitignore`, `.dockerignore` and `.gitattributes`. Builds download the vendor packages. Exclude `stack.env`, `.stack.env-*`, `.env*`, `secrets/`, `db_data/`, `backups/`, `.work/`, logs, MFA seeds and QR codes, and private TLS keys. `.dockerignore` admits only `container/` into product build contexts.
 
 Before publishing through Git, inspect `git status --short --untracked-files=all`, then `git diff --cached --stat` and the staged contents. `.gitignore` does not remove secrets already tracked in the index or history. Keep deployment data and unredacted diagnostics outside the published source tree. Check every outgoing URL, hostname, email address and absolute host path. Retain required license notices and attribution.
 

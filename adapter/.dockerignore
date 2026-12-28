@@ -1,9 +1,0 @@
-# Send only the Go module, notices and production sources to the builder.
-**
-!go.mod
-!NOTICES.txt
-!*.go
-!cmd/ksc-api-adapter/*.go
-!internal/*/*.go
-**/*_test.go
-internal/kscapitest/**

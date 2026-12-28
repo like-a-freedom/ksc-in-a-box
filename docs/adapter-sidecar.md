@@ -1,10 +1,9 @@
-# Bundled REST adapter
+# REST adapter
 
-The [quick start](../README.md#read-only-rest-api) uses the code in [adapter/](../adapter/).
-This directory contains the Go module, its Dockerfile, tests, [contract](../adapter/docs/openapi.yaml)
-and design documentation. Maintain the adapter in this repository alongside the
-launcher and Compose configuration. Docker builds the service from source
-without a separate checkout or a host Go toolchain.
+The [quick start](../README.md#read-only-rest-api) builds the
+[KSC API adapter](https://github.com/like-a-freedom/ksc-api-adapter) from the commit pinned in [compose.yaml](../compose.yaml).
+BuildKit fetches the source from GitHub. You only need the lab checkout.
+For an offline lab, load a trusted image and select it with `--adapter-image`.
 
 ## Startup sequence
 
@@ -43,7 +42,7 @@ scripts/stack launch --adapter-account reader \
 
 Supply all three options together on first initialization only. Later launches
 reuse the copies. For an existing adapter stop it, change the account and
-password together following the [configuration guide](../adapter/docs/operations.md),
+password together following the [configuration guide](https://github.com/like-a-freedom/ksc-api-adapter/blob/482d93038ab488cb95a1019d085a2bf35ae62c64/docs/operations.md),
 then start it and check roots. The adapter never falls back to another identity.
 
 ## Existing installations
@@ -75,7 +74,7 @@ scripts/stack launch -f compose.yaml -f api-port.yaml
 To use a trusted prebuilt local image, add `--adapter-image IMAGE`.
 Successful launch saves the choice in `secrets/adapter.image` for repeat
 launches and lifecycle commands. Supply another verified image to switch.
-Remove only this selection file and rerun launch to return to bundled builds.
+Remove only this selection file and rerun launch to return to the pinned build.
 Avoid explicit Compose builds with a custom tag, which could overwrite it.
 Initializing a new configuration with a custom image requires explicit credentials and CA.
 An image can read all mounted secrets. Verify its origin before use.
@@ -85,6 +84,6 @@ An image can read all mounted secrets. Verify its origin before use.
 Run the [README example](../README.md#first-api-request) after launch. A healthy
 container establishes local readiness only. Run host tests with
 `python3 -B -m unittest discover -s tests/unit` from the checkout. Run
-[adapter tests](../adapter/docs/quality-and-release.md) from the adapter directory.
-The earlier [standalone evidence](../adapter/docs/standalone-validation.md)
+[adapter tests](https://github.com/like-a-freedom/ksc-api-adapter/blob/482d93038ab488cb95a1019d085a2bf35ae62c64/docs/quality-and-release.md) in the adapter repository.
+The earlier [standalone evidence](https://github.com/like-a-freedom/ksc-api-adapter/blob/482d93038ab488cb95a1019d085a2bf35ae62c64/docs/standalone-validation.md)
 records the KSC version, identity checks and restricted-reader experiments.

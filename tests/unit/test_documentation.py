@@ -8,9 +8,19 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 class DocumentationTests(unittest.TestCase):
+    def test_adapter_build_pins_a_full_commit(self):
+        service = (ROOT / 'compose.yaml').read_text().split('\n  adapter:\n', 1)[1]
+        service = re.split(r'^  \S', service, flags=re.MULTILINE)[0]
+        repo = 'https://github.com/like-a-freedom/ksc-api-adapter'
+        build = re.search(rf'(?m)^    build: "{re.escape(repo)}\.git#([0-9a-f]{{40}})"$', service)
+        self.assertIsNotNone(build, 'Pin the adapter to a full commit ID')
+        for document in ('README.md', 'docs/adapter-sidecar.md'):
+            links = re.findall(rf'{re.escape(repo)}/blob/([^/]+)/', (ROOT / document).read_text())
+            self.assertEqual(set(links), {build[1]}, document)
+
     def test_local_links_stay_inside_the_repository_and_exist(self):
         documents = [*ROOT.glob('*.md')]
-        for directory in ('adapter', 'docs', 'container', 'scripts', 'tests', '.github'):
+        for directory in ('docs', 'container', 'scripts', 'tests', '.github'):
             documents.extend(ROOT.joinpath(directory).rglob('*.md'))
         for document in documents:
             for link in re.findall(r'\[[^\]]+\]\(([^)]+)\)', document.read_text()):

@@ -1,4 +1,4 @@
-"""Initialize the bundled REST adapter after the lab server is healthy."""
+"""Initialize the REST adapter after the lab server is healthy."""
 import os
 import pathlib
 import shutil

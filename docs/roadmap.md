@@ -20,4 +20,4 @@ Migration of unrelated existing installations, HA, external PostgreSQL and rever
 
 ## REST API
 
-The [bundled adapter](adapter-sidecar.md) starts by default. Verify the complete first launch on native Linux amd64 and repeat the [inventory example](../README.md#first-api-request) after a restore.
+The [REST adapter](adapter-sidecar.md) starts by default. Verify the complete first launch on native Linux amd64 and repeat the [inventory example](../README.md#first-api-request) after a restore.

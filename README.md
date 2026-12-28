@@ -5,7 +5,7 @@
 >
 > This is an unofficial community project. This repository and its Docker installation method are not affiliated with, endorsed by, or maintained by Kaspersky. Do not use this deployment in production.
 
-Run the public KSC Linux 17 packages with Docker Compose: Administration Server and its bundled IAM, Web Console, PostgreSQL and a bundled read-only HTTPS API for device inventory. The images use DEB installers from Kaspersky Downloads and the product's own services.
+Run the public KSC Linux 17 packages with Docker Compose: Administration Server and its bundled IAM, Web Console, PostgreSQL and a read-only HTTPS API for device inventory. The images use DEB installers from Kaspersky Downloads and the product's own services.
 
 Vendor downloads have pinned versions and SHA-256 checksums; base images are pinned by digest. The current stack uses KSC 17.0.0.3992, Web Console 17.0.14734 and PostgreSQL 18.7. See [versions and primary sources](docs/versions.md) for the full dependency reference.
 
@@ -164,7 +164,7 @@ If you miss the days before REST, you can still call `HostGroup.FindHosts`,
 fetch the results with `ChunkAccessor.GetItemsChunk` and remember to call
 `ChunkAccessor.Release` when you're done.
 
-Or give [`ksc-api-adapter`](adapter/) a group reference and send one
+Or give [`ksc-api-adapter`](https://github.com/like-a-freedom/ksc-api-adapter) a group reference and send one
 `POST /v1/devices/search` request. You get JSON. We get to remember
 `ChunkAccessor.Release`. You're welcome.
 
@@ -197,13 +197,13 @@ you get a 404. Even if both laptops answer to `RECEPTION`.
 **https://127.0.0.1:8443** after KSC is healthy. This also works when adding the
 API to an existing lab. One checkout is sufficient. Docker builds the binary,
 so the host needs neither Go nor a prebuilt adapter image. The first build
-needs access to the pinned Go builder image. Keep loopback port 8443 free.
+needs access to GitHub and the pinned Go builder image. Keep loopback port 8443 free.
 For a console already using 8443, retain its installed address and use
 `--without-adapter` or [remap the adapter](docs/adapter-sidecar.md#existing-installations).
 If you enabled administrator MFA or rotated the original password, configure
 a reader before enabling the API. Local health does not validate KSC login.
 
-Use the [OpenAPI 3.1 contract](adapter/docs/openapi.yaml) to generate a client.
+Use the [OpenAPI 3.1 contract](https://github.com/like-a-freedom/ksc-api-adapter/blob/482d93038ab488cb95a1019d085a2bf35ae62c64/docs/openapi.yaml) to generate a client.
 The adapter handles KSC login, sessions, result handles and cleanup. Each
 request stands alone. The raw KSC OpenAPI remains available on port 13299.
 
@@ -263,7 +263,7 @@ to the search object. KSC applies filtering and ordering. The default limit is
 50 and the maximum is 100. Check `coverage` even on HTTP 200. Only `complete`
 establishes exhaustion of the visible scope. For `truncated`, narrow the search.
 For `partial` or `unknown`, inspect diagnostics. There is no continuation token.
-Rows without verified identity have no usable `ref`. See [query semantics](adapter/docs/device-search-http.md).
+Rows without verified identity have no usable `ref`. See [query semantics](https://github.com/like-a-freedom/ksc-api-adapter/blob/482d93038ab488cb95a1019d085a2bf35ae62c64/docs/device-search-http.md).
 
 ### Operation and troubleshooting
 
@@ -436,7 +436,7 @@ For a problem report, include reproduction steps, the tested versions and redact
 | Path | Contents |
 |---|---|
 | `compose.yaml`, `stack.env.example` | Deployment definition and configuration reference |
-| [`adapter/`](adapter/) | Self-contained Go module, HTTPS service, OpenAPI contract, tests and Dockerfile |
+| [KSC API adapter](https://github.com/like-a-freedom/ksc-api-adapter) | Self-contained Go module, HTTPS service, OpenAPI contract, tests and Dockerfile |
 | `container/` | Product image build and runtime helpers, including PostgreSQL initialization |
 | `scripts/` | Host commands for configuration, Compose and vendor backups |
 | `docs/` | Architecture, pinned versions, operations, validation and roadmap |
