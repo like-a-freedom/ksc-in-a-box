@@ -244,7 +244,7 @@ For a console already using 8443, retain its installed address and use
 If you enabled administrator MFA or rotated the original password, configure
 a reader before enabling the API. Local health does not validate KSC login.
 
-Use the [OpenAPI 3.1 contract](https://github.com/like-a-freedom/ksc-api-adapter/blob/a17f3167a8177dbffe32342c1507491908502b48/docs/openapi.yaml) to generate a client.
+Use the [OpenAPI 3.1 contract](https://github.com/like-a-freedom/ksc-api-adapter/blob/d8b9017141d20e85173d4a0f8e2b5a5dd00c4478/docs/openapi.yaml) to generate a client.
 The adapter handles KSC login, sessions, result handles and cleanup. Each
 request stands alone. The raw KSC OpenAPI remains available on port 13299.
 
@@ -304,7 +304,7 @@ to the search object. KSC applies filtering and ordering. The default limit is
 50 and the maximum is 100. Check `coverage` even on HTTP 200. Only `complete`
 establishes exhaustion of the visible scope. For `truncated`, narrow the search.
 For `partial` or `unknown`, inspect diagnostics. There is no continuation token.
-Rows without verified identity have no usable `ref`. See [query semantics](https://github.com/like-a-freedom/ksc-api-adapter/blob/a17f3167a8177dbffe32342c1507491908502b48/docs/device-search-http.md).
+Rows without verified identity have no usable `ref`. See [query semantics](https://github.com/like-a-freedom/ksc-api-adapter/blob/d8b9017141d20e85173d4a0f8e2b5a5dd00c4478/docs/device-search-http.md).
 
 ### Operation and troubleshooting
 

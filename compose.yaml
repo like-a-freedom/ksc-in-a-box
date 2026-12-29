@@ -111,10 +111,10 @@ services:
 
   adapter:
     profiles: [adapter]
-    # Adapter release v0.1.1 pinned by full commit SHA for reproducible
+    # Adapter release v0.2.0 pinned by full commit SHA for reproducible
     # builds. tests/unit/test_adapter_pin.py fails in CI when a newer
     # adapter release exists, so the pin cannot silently go stale.
-    build: "https://github.com/like-a-freedom/ksc-api-adapter.git#a17f3167a8177dbffe32342c1507491908502b48"
+    build: "https://github.com/like-a-freedom/ksc-api-adapter.git#d8b9017141d20e85173d4a0f8e2b5a5dd00c4478"
     image: ${KSCL_ADAPTER_IMAGE:-${KSCL_PROJECT_NAME:-kscl17}-adapter:local}
     pull_policy: never
     user: "${KSCL_ADAPTER_USER:-65532:65532}"

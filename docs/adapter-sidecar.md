@@ -42,7 +42,7 @@ scripts/stack launch --adapter-account reader \
 
 Supply all three options together on first initialization only. Later launches
 reuse the copies. For an existing adapter stop it, change the account and
-password together following the [configuration guide](https://github.com/like-a-freedom/ksc-api-adapter/blob/a17f3167a8177dbffe32342c1507491908502b48/docs/operations.md),
+password together following the [configuration guide](https://github.com/like-a-freedom/ksc-api-adapter/blob/d8b9017141d20e85173d4a0f8e2b5a5dd00c4478/docs/operations.md),
 then start it and check roots. The adapter never falls back to another identity.
 
 ## Existing installations
@@ -84,6 +84,6 @@ An image can read all mounted secrets. Verify its origin before use.
 Run the [README example](../README.md#first-api-request) after launch. A healthy
 container establishes local readiness only. Run host tests with
 `python3 -B -m unittest discover -s tests/unit` from the checkout. Run
-[adapter tests](https://github.com/like-a-freedom/ksc-api-adapter/blob/a17f3167a8177dbffe32342c1507491908502b48/docs/quality-and-release.md) in the adapter repository.
-The earlier [standalone evidence](https://github.com/like-a-freedom/ksc-api-adapter/blob/a17f3167a8177dbffe32342c1507491908502b48/docs/standalone-validation.md)
+[adapter tests](https://github.com/like-a-freedom/ksc-api-adapter/blob/d8b9017141d20e85173d4a0f8e2b5a5dd00c4478/docs/quality-and-release.md) in the adapter repository.
+The earlier [standalone evidence](https://github.com/like-a-freedom/ksc-api-adapter/blob/d8b9017141d20e85173d4a0f8e2b5a5dd00c4478/docs/standalone-validation.md)
 records the KSC version, identity checks and restricted-reader experiments.
