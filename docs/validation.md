@@ -131,3 +131,41 @@ configuration files. The same authenticated example passed. With the console
 stopped and the adapter running, the restore helper rejected the operation
 before staging data. This tests the guard only. A complete restore with the
 bundled API and a native Linux amd64 installation remain unverified.
+
+## Managed Linux endpoint (Network Agent and KESL)
+
+29 December 2026. On OrbStack with the running KSC Linux 17.0.0.3992 lab (`kscl17`,
+amd64 emulation on ARM), `scripts/stack launch --with-endpoint` built the
+1.13 GB Ubuntu 26.04 endpoint image with unpacked `klnagent64` 17.0.0.3992 and
+`kesl` 12.5.0.1569 DEBs. Both downloaded packages matched their pinned SHA-256
+checksums.
+
+At first start, `kscl-bootstrap.service` configured `klnagent64` over TLS on
+TCP 13000, configured `kesl` and ran `kesl-setup.pl --autoinstall` with
+`fanotify` and `UPDATE_EXECUTE=no`. KESL activated its built-in trial key.
+Bootstrap persisted both systemd units into `/etc/systemd/system`, completed
+`klnagchk -sendhb` and reached `healthy` in about 28 seconds.
+
+KSC OpenAPI `HostGroup.GetHostProducts` reported both `Kaspersky Network Agent`
+`17.0.0.3992` and `Kaspersky Endpoint Security 12.5 for Linux` `12.5.0.1569`
+(tasks `ODS`, `Update`, `oas`) on the endpoint HostId. The REST adapter
+(`POST /v1/devices/search`) returned `kscl-endpoint` with `status.state = ok`
+and `coverage = complete`.
+
+A forced recreation (`--force-recreate`) replaced the container ID and kept the
+exact HostId. Both `klnagent64.service` and `kesl.service` started active,
+preflight restored `/opt/kaspersky/kesl` and `/usr/bin/kesl-control`, and both
+`kesl-control --get-app-settings` and `klnagchk -sendhb` succeeded. A repeat
+`scripts/stack launch` kept all five container IDs and `stack.env` unchanged.
+
+Observed limits:
+
+- `kesl-control --app-info` exited with status 66 because bootstrap skipped
+  anti-malware databases (`UPDATE_EXECUTE=no`) and because OrbStack's Rosetta
+  emulation path (`/mnt/rv/[rosetta]`) triggered KESL's system-directory
+  permissions check.
+- Real-time protection tasks stay unavailable until you update databases from
+  KSC or Kaspersky update servers.
+- Native Linux amd64 (including AppArmor, SELinux and ULKM) and backup
+  restoration with the Compose endpoint service remain unverified. All 63 unit
+  tests, Bash syntax checks and all six Compose configurations passed.

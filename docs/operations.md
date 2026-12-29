@@ -68,9 +68,34 @@ After the test enrollment above, export its private seed and add `-e TEST_REQUIR
 
 To test the MFA administrator instead, export `/var/lib/kscl-state/mfa-admin-totp.json` to `secrets/mfa_admin_totp.json` and pass both `-e TEST_USERNAME=kscmfaadmin` and `-e TEST_REQUIRE_MFA=yes`. The fixture must reach the dashboard; an unexpected MFA challenge fails the password-only test.
 
-## Separate Network Agent
+## Managed Linux endpoint (Network Agent and KESL)
 
-The test below connects the agent over the Compose network. External Network Agent or Kaspersky Endpoint Security devices use the Docker host's address and the published server ports. Set `KSCL_SERVER_ADDRESS` to a host name or IPv4 address reachable from those devices before installation, allow the published ports listed in [README](../README.md) through the host firewall, and configure Network Agent with TLS on TCP 13000.
+Use the optional `endpoint` service to run a full end-to-end lab with Network Agent 17.0.0.3992 and KESL 12.5.0.1569 inside the Compose network. Start it on a fresh checkout or add it to an existing lab:
+
+```bash
+scripts/stack launch --with-endpoint
+```
+
+Check agent synchronization, KESL status and KSC registration:
+
+```bash
+scripts/stack exec -T endpoint /opt/kaspersky/klnagent64/sbin/klnagchk
+scripts/stack exec -T endpoint /opt/kaspersky/kesl/bin/kesl-control --app-info
+scripts/stack exec -T server python3 - --password-only --hosts < tests/integration/api-smoke.py
+```
+
+Recreate the endpoint container without losing its HostId or KESL state:
+
+```bash
+scripts/stack up -d --force-recreate --no-deps --wait --wait-timeout 1800 endpoint
+```
+
+Check `klnagchk` before and after recreation to confirm the same `HostId`. For emulation labs, pass `--emulation` on launch so the endpoint also receives the journald override from `tests/integration/emulation/compose.yaml`.
+
+<details>
+<summary>Standalone agent-only test container (without KESL)</summary>
+
+The commands below run an independent Network Agent container outside Compose for isolated agent and restore tests. External Network Agent or Kaspersky Endpoint Security devices use the Docker host's address and the published server ports. Set `KSCL_SERVER_ADDRESS` to a host name or IPv4 address reachable from those devices before installation, allow the published ports listed in [README](../README.md) through the host firewall, and configure Network Agent with TLS on TCP 13000.
 
 After selecting `network` as above:
 
@@ -96,6 +121,8 @@ For emulation, add this mount to `docker run`, before the image name:
 ```
 
 Compare the HostId, successful synchronization and last connection time in OpenAPI. The server's bundled local agent does not replace this check. Recreating the client container without retaining its state creates a new identity. Keep the same client container for restore testing; switch its network without reinstalling the agent.
+
+</details>
 
 ## Network connectivity and hierarchy
 
@@ -193,6 +220,7 @@ scripts/stack ps
 scripts/stack exec server systemctl --failed
 scripts/stack exec server journalctl -u kscl-bootstrap.service --no-pager
 scripts/stack exec console journalctl -u kscl-bootstrap.service --no-pager
+scripts/stack exec endpoint journalctl -u kscl-bootstrap.service --no-pager
 ```
 
 KSC error `1195` from `KLSTD`, subcode `1`, means application startup or shutdown according to the [KSC 17 error reference](https://support.kaspersky.com/help/KSC/17/KSCAPI/a00351.html). Previously, the HTTPS listener answered 401 before the local Network Agent had completed server initialization, so health checks passed too early. Bootstrap and health checks now wait through the installed vendor `klnagchk -nagwait` command. This behavior was verified with the pinned public KSC package; see [validation](validation.md). If this error returns on a healthy container, collect service journals and agent diagnostics. Do not reset MFA or treat it as a bad TOTP code. Acceptance scripts fail the request without silent retries.

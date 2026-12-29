@@ -1,6 +1,6 @@
 # Architecture and persistent state
 
-The stack consists of PostgreSQL, Administration Server with its bundled IAM, a separate Web Console and the [read-only REST adapter](adapter-sidecar.md). Product containers run Linux amd64. See [versions](versions.md) for pinned dependencies and [README](../README.md) for startup instructions.
+The stack consists of PostgreSQL, Administration Server with its bundled IAM, a separate Web Console and the [read-only REST adapter](adapter-sidecar.md). You can also enable an optional managed Linux endpoint with Network Agent and KESL. Product containers run Linux amd64. See [versions](versions.md) for pinned dependencies and [README](../README.md) for startup instructions.
 
 ## Launch and defaults
 
@@ -40,6 +40,8 @@ Server service accounts use fixed IDs: UID 1999 for `ksc`, UID 1998 for `ksciam`
 
 The vendor installer also changes permissions under `/opt/kaspersky/ksc64`. The image applies those permissions during the build because `/opt` belongs to the image and loses runtime changes when the container is recreated. Product payload, signatures and binaries are retained.
 
+The optional `endpoint` image uses the same Ubuntu systemd base and unpacks both `klnagent64` and `kesl` with `dpkg --unpack`. At first start, preflight checks explicit EULA and Privacy Policy acceptance and writes private answer files in `/run/kscl`. `kscl-bootstrap.service` then configures `klnagent64` against `KSCL_SERVER_ADDRESS` over TLS on port 13000, configures `kesl` and runs `kesl-setup.pl --autoinstall`. It copies `klnagent64.service` and `kesl.service` into `/etc/systemd/system`, updates their `multi-user.target.wants` links and waits for `klnagchk -sendhb`. Because `dpkg --configure kesl` creates symlinks under `/opt/kaspersky/kesl` and `/usr/bin/kesl-control` in the image layer, preflight restores those symlinks from `/var/opt/kaspersky/kesl/install-current` before systemd starts on container recreation.
+
 ## Networking and privileges
 
 | Connection | Port | Exposure |
@@ -69,6 +71,8 @@ Product containers use private cgroup v2 namespaces. The entrypoint remounts onl
 | `server_state` | Manifest, installation markers, database instance binding and the private MFA administrator seed |
 | `console_data`, `console_lib` | `/var/opt/kaspersky`, `/var/lib/ksc-web-console`: console payload and state |
 | `console_etc`, `console_dpkg`, `console_state` | Console accounts, settings, units, DEB state and installation markers |
+| `endpoint_data` | `/var/opt/kaspersky` on the optional endpoint: Network Agent HostId and KESL installation tree |
+| `endpoint_etc`, `endpoint_dpkg`, `endpoint_state` | Optional endpoint accounts, units, DEB state, manifest and pairing markers |
 | `trust` | Public KSC/IAM certificates and the secret initial OAuth registration token |
 | `backup_work` | Shared `klbackup` staging, mounted at `/backup` in the server and PostgreSQL containers |
 
@@ -91,3 +95,5 @@ Installer answer files and the product's runtime environment are prepared under 
 A running service and an OpenAPI 401 response precede authenticated-session readiness. KSC completes that initialization when its bundled local Network Agent connects. The pinned public package's `klnagchk -nagwait` waits for this boundary through vendor IPC. Bootstrap bounds the wait to 600 seconds; health checks use a five-second timeout and also require active services, both databases, IAM discovery and the HTTPS listener. The readiness check does not authenticate a user or change MFA policy. Login and browser acceptance remain separate tests.
 
 The MFA administrator's seed is created with mode 0600 before registration is committed and retained in `server_state`. It is not part of a vendor `klbackup`; [operations](operations.md#backup) describes the additional private backup and restoration step. Missing or interrupted initial setup fails closed instead of creating replacement accounts over existing state.
+
+Endpoint health checks require active `kscl-bootstrap.service`, `klnagent64.service` and `kesl.service`, a passing `klnagchk` check and a passing `kesl-control --get-app-settings` IPC check. `kesl-control --app-info` is not used as a readiness probe because it returns exit code 66 before anti-malware databases load.

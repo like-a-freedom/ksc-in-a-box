@@ -5,14 +5,14 @@
 >
 > This is an unofficial community project. This repository and its Docker installation method are not affiliated with, endorsed by, or maintained by Kaspersky. Do not use this deployment in production.
 
-Run the public KSC Linux 17 packages with Docker Compose: Administration Server and its bundled IAM, Web Console, PostgreSQL and a read-only HTTPS API for device inventory. The images use DEB installers from Kaspersky Downloads and the product's own services.
+Run the public KSC Linux 17 packages with Docker Compose: Administration Server and its bundled IAM, Web Console, PostgreSQL and a read-only HTTPS API for device inventory. You can also add an optional managed Linux endpoint with Network Agent and Kaspersky Endpoint Security for Linux (KESL). The images use DEB installers from Kaspersky Downloads and the product's own services.
 
-Vendor downloads have pinned versions and SHA-256 checksums; base images are pinned by digest. The current stack uses KSC 17.0.0.3992, Web Console 17.0.14734 and PostgreSQL 18.7. See [versions and primary sources](docs/versions.md) for the full dependency reference.
+Vendor downloads have pinned versions and SHA-256 checksums. Base images are pinned by digest. The stack uses KSC 17.0.0.3992, Web Console 17.0.14734, PostgreSQL 18.7, Network Agent 17.0.0.3992 and KESL 12.5.0.1569. See [versions and primary sources](docs/versions.md) for the full dependency reference.
 
 > [!NOTE]
 > Installation, browser login, separate Network Agent synchronization, recreation and backup restoration have been tested with amd64 emulation on ARM. Native Linux amd64, including AppArmor and SELinux, remains unverified. Read the [validation results and limits](docs/validation.md) before deploying. Kaspersky's support for an OS or database does not establish support for this Docker topology.
 
-[Requirements](#requirements) · [First start](#first-start) · [REST API](#read-only-rest-api) · [Credentials and 2FA](#sign-in-credentials-and-2fa) · [Operation](#persistent-state-and-operation) · [Images](#images-and-size) · [Documentation](#documentation-and-contributing)
+[Requirements](#requirements) · [First start](#first-start) · [Managed endpoint](#managed-linux-endpoint-optional) · [REST API](#read-only-rest-api) · [Credentials and 2FA](#sign-in-credentials-and-2fa) · [Operation](#persistent-state-and-operation) · [Images](#images-and-size) · [Documentation](#documentation-and-contributing)
 
 ## Requirements
 
@@ -20,7 +20,7 @@ Vendor downloads have pinned versions and SHA-256 checksums; base images are pin
 |---|---|
 | Host | Linux amd64, rootful Docker Engine, cgroup v2 and a private cgroup namespace |
 | Tools | Docker Compose 2.24.4 or later, Python 3.12 or later and Bash |
-| Memory | At least 12 GB available for the container limits: server 6 GB, console 4 GB, PostgreSQL 2 GB; allow additional memory for the adapter and host OS |
+| Memory | At least 12 GB for the default container limits: server 6 GB, console 4 GB, PostgreSQL 2 GB. Add 2 GB if you enable the optional managed endpoint, plus headroom for the adapter and host OS |
 | CPU | Kaspersky specifies two cores at 2.5 GHz or higher for both the server and console |
 | Storage | At least 10 GB for server data and 40 GB for console data, plus PostgreSQL, images and backups |
 | Network | Default local names for a browser on the Docker host; reachable server and console DNS names or IPv4 addresses for remote access or a hierarchy |
@@ -153,6 +153,47 @@ or select a virtualization platform. See `scripts/stack launch --help` for optio
 | TCP 17000 | Activation proxy over TLS |
 
 The non-TLS Network Agent port 14000 is closed by default and is not published; use Network Agent with TLS on 13000. PostgreSQL 5432 and IAM proxy 9050 stay within the Compose network. Local names such as `ksc.localhost` do not resolve from other devices: choose a reachable server DNS name or IPv4 address before installation, and restrict published ports with the host firewall. A second Administration Server needs its own Docker host, DNS name and empty volumes; see [network connectivity and hierarchy](docs/operations.md#network-connectivity-and-hierarchy). Managed devices also need local inbound UDP 15000 for management signals and UDP 15001 when receiving from a distribution point; distribution points need additional ports on the device itself. Other KSC features, such as mobile device management and remote device tunneling, may require additional [documented ports](https://support.kaspersky.com/ksc-linux/17/158830).
+
+</details>
+
+## Managed Linux endpoint (optional)
+
+Add a managed Linux container with Network Agent 17.0.0.3992 and KESL 12.5.0.1569 to run end-to-end lab scenarios inside Docker. The image build only unpacks both DEB packages. Configuration, EULA acceptance and product setup run at container startup after you accept the vendor terms.
+
+Start a full end-to-end stack on a new checkout, or attach the endpoint to an existing lab without recreating the server:
+
+```bash
+scripts/stack launch --with-endpoint
+```
+
+| Scenario | Command |
+|---|---|
+| Default lab (KSC, console, DB, REST API) | `scripts/stack launch` |
+| End-to-end lab (adds Network Agent + KESL) | `scripts/stack launch --with-endpoint` |
+| Unattended end-to-end launch | `scripts/stack launch --with-endpoint --accept-eula --accept-privacy` |
+| Custom endpoint hostname | `scripts/stack launch --with-endpoint --endpoint-hostname linux-01` |
+| Skip the endpoint for one launch | `scripts/stack launch --without-endpoint` |
+
+Once the endpoint starts cleanly, `scripts/stack` saves `KSCL_ENDPOINT_ENABLED=yes` and `KSCL_ENDPOINT_HOSTNAME` in `stack.env`. Later `scripts/stack` commands (`ps`, `logs`, `exec`, `stop`, `down`, `launch`) include the `endpoint` profile automatically.
+
+<details>
+<summary>Check sync, KESL status and runtime defaults</summary>
+
+Check Network Agent synchronization and KESL status from the repository root:
+
+```bash
+scripts/stack exec -T endpoint /opt/kaspersky/klnagent64/sbin/klnagchk
+scripts/stack exec -T endpoint /opt/kaspersky/kesl/bin/kesl-control --app-info
+```
+
+Runtime bootstrap configures both products automatically with these lab defaults:
+
+- Network Agent connects to `KSCL_SERVER_ADDRESS` over TLS on TCP 13000 (`KLNAGENT_GW_MODE=2`).
+- KESL accepts the EULA and Privacy Policy at runtime, keeps KSN off (`USE_KSN=no`), selects `UPDATER_SOURCE=SCServer` and skips the initial database download (`UPDATE_EXECUTE=no`).
+- KESL activates its built-in trial key and uses `fanotify` with fallback to limited mode (`INTERCEPTOR_FALLBACK_STRATEGY=FallbackToLimitedMode`).
+- Because bootstrap skips database downloads, `kesl-control --app-info` reports missing databases and exits with status 66. Container health checks confirm active `klnagent64` and `kesl` services, `klnagchk` and `kesl-control --get-app-settings`.
+
+Named volumes (`endpoint_etc`, `endpoint_data`, `endpoint_dpkg`, `endpoint_state`) keep the agent HostId and KESL state across container recreation. You cannot change `--endpoint-hostname` on an already initialized deployment.
 
 </details>
 
@@ -376,6 +417,7 @@ Use the same images, settings and complete set of volumes:
 
 ```bash
 if [ -d secrets/adapter ]; then scripts/stack stop adapter; fi
+if grep -qE "^KSCL_ENDPOINT_ENABLED=(yes|'yes'|\"yes\")$" stack.env 2>/dev/null; then scripts/stack stop endpoint; fi
 scripts/stack stop console server
 scripts/stack stop db
 scripts/stack up -d --force-recreate --wait --wait-timeout 1800
@@ -396,13 +438,14 @@ Healthy containers indicate service readiness. They do not prove that login, MFA
 
 ## Images and size
 
-Versions and digests were checked on December 9, 2026. Downloads are pinned, and each DEB's SHA-256 checksum is verified during the build. The [version reference](docs/versions.md) lists the URLs and checksums.
+Versions and digests were checked on December 9, 2026 (KESL on December 29, 2026). Downloads are pinned, and each DEB's SHA-256 checksum is verified during the build. The [version reference](docs/versions.md) lists the URLs and checksums.
 
 | Component | Version / base | Image size¹ | Reason for this base |
 |---|---|---|---|
 | Administration Server + IAM | 17.0.0.3992 / Ubuntu 26.04 LTS | 746 MB | Current LTS listed as supported; the public package uses glibc, DEB and systemd |
 | Web Console | 17.0.14734 / Ubuntu 26.04 LTS | 596 MB | Same supported OS, with console dependencies kept separate from server dependencies |
 | PostgreSQL | 18.7 / Alpine 3.25 | 316 MB | Small official image for PostgreSQL 18, which KSC 17 supports |
+| Managed Linux endpoint (optional) | Network Agent 17.0.0.3992 + KESL 12.5.0.1569 / Ubuntu 26.04 LTS | 1.13 GB | Same Ubuntu systemd base; unpacks both public DEBs and configures them at first start |
 
 <details>
 <summary>Size measurements, Ubuntu dependencies and test images</summary>
