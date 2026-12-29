@@ -155,8 +155,18 @@ and `coverage = complete`.
 A forced recreation (`--force-recreate`) replaced the container ID and kept the
 exact HostId. Both `klnagent64.service` and `kesl.service` started active,
 preflight restored `/opt/kaspersky/kesl` and `/usr/bin/kesl-control`, and both
-`kesl-control --get-app-settings` and `klnagchk -sendhb` succeeded. A repeat
-`scripts/stack launch` kept all five container IDs and `stack.env` unchanged.
+`kesl-control --get-app-settings` and `klnagchk -sendhb` succeeded. Stopping
+either `kesl.service` or `klnagent64.service` caused `healthcheck.sh` to fail,
+and starting it again restored health. A repeat `scripts/stack launch` kept all
+five container IDs and `stack.env` unchanged.
+
+A separate from-scratch isolated run on empty volumes (`--project kscl-e2e-fresh`,
+`--emulation`, `--with-endpoint`, `--endpoint-hostname fresh-linux-01`,
+`--without-adapter`, no-ports override) built fresh `server`, `console` and
+`endpoint` images and brought all four services to `healthy`. OpenAPI confirmed
+`fresh-linux-01` with both Network Agent `17.0.0.3992` and KESL `12.5.0.1569`,
+`journalctl -u kscl-bootstrap.service` worked with the emulation override and
+forced endpoint recreation kept the exact HostId.
 
 Observed limits:
 
