@@ -123,5 +123,108 @@ class RuntimeTests(unittest.TestCase):
             self.runtime.private_write(path, 'sensitive')
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
+    def test_endpoint_agent_answers_validates_server_and_sets_defaults(self):
+        answer = self.runtime.endpoint_agent_answers('ksc.example.test')
+        values = dict(line.split('=', 1) for line in answer.splitlines())
+        self.assertEqual(values, {
+            'KLNAGENT_AUTOINSTALL': '1',
+            'EULA_ACCEPTED': '1',
+            'KLNAGENT_SERVER': 'ksc.example.test',
+            'KLNAGENT_PORT': '14000',
+            'KLNAGENT_SSLPORT': '13000',
+            'KLNAGENT_USESSL': '1',
+            'KLNAGENT_GW_MODE': '2',
+        })
+        for invalid in ('bad host', 'ksc.example.test\nEULA_ACCEPTED=0', ''):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.runtime.endpoint_agent_answers(invalid)
+
+    def test_endpoint_kesl_answers_contains_expected_settings(self):
+        answer = self.runtime.endpoint_kesl_answers()
+        values = dict(line.split('=', 1) for line in answer.splitlines())
+        self.assertEqual(values, {
+            'EULA_AGREED': 'yes',
+            'PRIVACY_POLICY_AGREED': 'yes',
+            'USE_KSN': 'no',
+            'LOCALE': 'en_US.utf8',
+            'UPDATER_SOURCE': 'SCServer',
+            'PROXY_SERVER': 'none',
+            'UPDATE_EXECUTE': 'no',
+            'KERNEL_SRCS_INSTALL': 'no',
+            'GROUP_CLEAN': 'no',
+            'CONFIGURE_SELINUX': 'no',
+            'INTERCEPTOR_MODE': 'UseFanotify',
+            'INTERCEPTOR_FALLBACK_STRATEGY': 'FallbackToLimitedMode',
+            'KSVLA_MODE': 'no',
+            'ENDPOINT_AGENT_MODE': 'no',
+            'EDR_EXPERT_CLOUD_MODE': 'no',
+        })
+
+    def test_volume_markers_for_each_role(self):
+        base = ['/var/lib/kscl-state', '/etc', '/var/opt/kaspersky', '/var/lib/dpkg']
+        self.assertEqual(
+            [str(p.parent) for p in self.runtime.volume_markers('server')],
+            base + ['/trust'],
+        )
+        self.assertEqual(
+            [str(p.parent) for p in self.runtime.volume_markers('console')],
+            base + ['/var/lib/ksc-web-console'],
+        )
+        self.assertEqual(
+            [str(p.parent) for p in self.runtime.volume_markers('endpoint')],
+            base,
+        )
+        with self.assertRaises(ValueError):
+            self.runtime.volume_markers('unknown')
+
+    def test_endpoint_units_and_symlinks_survive_loss_of_container_layer(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            source = pathlib.Path(tmp, 'usr'); source.mkdir()
+            target = pathlib.Path(tmp, 'etc'); target.mkdir()
+            wants = target / 'multi-user.target.wants'; wants.mkdir()
+            for name in ('klnagent64', 'kesl'):
+                (source / (name + '.service')).write_text(f'[Service]\nExecStart=/opt/{name}\n')
+                (wants / (name + '.service')).symlink_to(source / (name + '.service'))
+            (target / 'klnagent.service').symlink_to(source / 'klnagent64.service')
+            self.runtime.persist_units(source, target, role='endpoint')
+            for path in source.iterdir():
+                path.unlink()
+            for name in ('klnagent64', 'kesl'):
+                unit = target / (name + '.service')
+                self.assertIn(f'ExecStart=/opt/{name}', unit.read_text())
+                self.assertEqual(unit.stat().st_mode & 0o777, 0o644)
+                self.assertEqual(os.readlink(wants / (name + '.service')), str(unit))
+            self.assertEqual(os.readlink(target / 'klnagent.service'), str(target / 'klnagent64.service'))
+            with self.assertRaises(ValueError):
+                self.runtime.persist_units(source, target, role='unknown')
+
+    def test_restore_endpoint_links_recreates_symlinks_and_validates_source(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            install_root = pathlib.Path(tmp, 'var-opt/kesl/install-current')
+            opt_kesl = pathlib.Path(tmp, 'opt/kesl')
+            bin_link = pathlib.Path(tmp, 'usr-bin/kesl-control')
+            log_dir = pathlib.Path(tmp, 'var-log/kesl')
+            with self.assertRaises(ValueError):
+                self.runtime.restore_endpoint_links(install_root, opt_kesl, bin_link, log_dir)
+            payload = install_root / 'opt/kaspersky/kesl'
+            (payload / 'bin').mkdir(parents=True)
+            (payload / 'bin/kesl-control').write_text('#!/bin/sh\n')
+            (payload / 'lib64').mkdir()
+            (payload / 'resource').write_text('res')
+            # Pre-populate a stale directory and wrong symlink in opt_kesl.
+            (opt_kesl / 'lib64').mkdir(parents=True)
+            (opt_kesl / 'bin').symlink_to('/missing/bin')
+            self.runtime.restore_endpoint_links(install_root, opt_kesl, bin_link, log_dir)
+            self.assertEqual(opt_kesl.stat().st_mode & 0o777, 0o711)
+            self.assertEqual(log_dir.stat().st_mode & 0o777, 0o700)
+            for name in ('bin', 'lib64', 'resource'):
+                self.assertEqual(os.readlink(opt_kesl / name), str(payload / name))
+            self.assertEqual(os.readlink(bin_link), str(payload / 'bin/kesl-control'))
+            # Second call is idempotent.
+            self.runtime.restore_endpoint_links(install_root, opt_kesl, bin_link, log_dir)
+            self.assertEqual(os.readlink(bin_link), str(payload / 'bin/kesl-control'))
+
 if __name__ == '__main__':
     unittest.main()

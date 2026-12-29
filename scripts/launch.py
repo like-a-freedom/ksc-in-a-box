@@ -10,6 +10,7 @@ import sys
 import tempfile
 
 import adapter
+import endpoint
 
 from configure import OPTIONS, PASSWORDS, add_options, create, private_write, settings
 
@@ -73,10 +74,28 @@ def compose_model(command, environment, args):
     return model
 
 
+def read_env_file(path):
+    values = {}
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        key = key.strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            value = value[1:-1]
+        values[key] = value
+    return values
+
+
 def launch(args):
-    adapter.validate(args)
     root = args.directory.resolve()
     config = root / 'stack.env'
+    saved_values = read_env_file(config) if config.is_file() and not config.is_symlink() else {}
+    adapter.validate(args)
+    endpoint.validate(args, saved_values)
+    endpoint_enabled = endpoint.resolve_enabled(args, saved_values)
     present = config.exists() or (root / 'secrets').exists()
     command = ['docker', 'compose', '--project-directory', str(root), '--env-file', str(config)]
     for file in args.file or [root / 'compose.yaml']:
@@ -116,7 +135,7 @@ def launch(args):
     start = ['up', '-d', '--wait', '--wait-timeout', '1800']
     if not present or args.build:
         start.append('--build')
-    if args.with_adapter and present and not args.build:
+    if (args.with_adapter or endpoint_enabled) and present and not args.build:
         start.append('--no-recreate')
     subprocess.run(command + start,
                    env=environment, check=True)
@@ -128,6 +147,8 @@ def launch(args):
     print(f'kscmfaadmin password file: {root / "secrets/mfa_admin_password"}')
     if args.with_adapter:
         adapter.start(args, command, environment, model)
+    if endpoint_enabled:
+        endpoint.start(args, command, environment, config, saved_values)
     print('Initial certificates are self-signed. See README.md for trust, 2FA and validation limits.')
 
 
@@ -135,6 +156,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     add_options(parser)
     adapter.add_options(parser)
+    endpoint.add_options(parser)
     parser.add_argument('-f', '--file', action='append', type=pathlib.Path,
                         help='Compose file; repeat in order (default: compose.yaml)')
     parser.add_argument('--build', action='store_true',

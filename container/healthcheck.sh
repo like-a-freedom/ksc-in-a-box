@@ -27,6 +27,12 @@ if [[ "$KSCL_ROLE" == server ]]; then
         -o /dev/null -w '%{http_code}' \
         "https://$KSCL_SERVER_ADDRESS:13299/api/v1.0/Session.StartSession")
     [[ "$code" == 401 ]]
+elif [[ "$KSCL_ROLE" == endpoint ]]; then
+    systemctl is-active --quiet klnagent64.service
+    systemctl is-active --quiet kesl.service
+    timeout 15s /opt/kaspersky/klnagent64/sbin/klnagchk > /dev/null 2>&1
+    # --app-info exits non-zero before databases are loaded; --get-app-settings verifies daemon IPC.
+    timeout 15s /opt/kaspersky/kesl/bin/kesl-control --get-app-settings > /dev/null 2>&1
 else
     systemctl is-active --quiet KSCWebConsole.service
     # Console's own self-signed TLS is replaced by operator certificates for deployment.

@@ -140,6 +140,28 @@ services:
       retries: 3
     stop_grace_period: 30s
 
+  endpoint:
+    <<: *product
+    profiles: [endpoint]
+    image: ${KSCL_ENDPOINT_IMAGE:-kscl17-endpoint:17.0.0.3992-kesl12.5.0.1569-ubuntu26.04}
+    build:
+      context: .
+      dockerfile: container/Dockerfile
+      target: endpoint
+    hostname: ${KSCL_ENDPOINT_HOSTNAME:-kscl-endpoint}
+    cap_add: [SYS_ADMIN, NET_ADMIN, NET_RAW]
+    mem_limit: 2g
+    depends_on:
+      server: {condition: service_healthy}
+    environment:
+      <<: *environment
+      KSCL_ENDPOINT_HOSTNAME: ${KSCL_ENDPOINT_HOSTNAME:-kscl-endpoint}
+    volumes:
+      - endpoint_etc:/etc
+      - endpoint_data:/var/opt/kaspersky
+      - endpoint_dpkg:/var/lib/dpkg
+      - endpoint_state:/var/lib/kscl-state
+
 secrets:
   postgres_password: {file: ./secrets/postgres_password}
   ksc_db_password: {file: ./secrets/ksc_db_password}
@@ -159,4 +181,8 @@ volumes:
   console_lib:
   console_dpkg:
   console_state:
+  endpoint_etc:
+  endpoint_data:
+  endpoint_dpkg:
+  endpoint_state:
   trust:

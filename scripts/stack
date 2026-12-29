@@ -16,4 +16,7 @@ if [[ -d "$root/secrets/adapter" ]]; then
   export COMPOSE_PROFILES="${COMPOSE_PROFILES:+$COMPOSE_PROFILES,}adapter"
   export KSCL_ADAPTER_USER="$(id -u):$(id -g)"
 fi
+if [[ -f "$root/stack.env" && ! -L "$root/stack.env" ]] && grep -qE "^KSCL_ENDPOINT_ENABLED=(yes|'yes'|\"yes\")$" "$root/stack.env"; then
+  export COMPOSE_PROFILES="${COMPOSE_PROFILES:+$COMPOSE_PROFILES,}endpoint"
+fi
 exec docker compose --project-directory "$root" --env-file "$root/stack.env" "$@"

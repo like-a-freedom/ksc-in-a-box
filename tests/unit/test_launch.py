@@ -13,6 +13,13 @@ DOCKER = '''import json, os, pathlib, sys
 args = sys.argv[1:]
 with open(os.environ['DOCKER_CALLS'], 'a') as f:
     f.write(json.dumps(args) + '\\n')
+if os.environ.get('DOCKER_ENV_LOG'):
+    with open(os.environ['DOCKER_ENV_LOG'], 'a') as f:
+        f.write(json.dumps({
+            'args': args,
+            'KSCL_ENDPOINT_HOSTNAME': os.environ.get('KSCL_ENDPOINT_HOSTNAME'),
+            'COMPOSE_PROFILES': os.environ.get('COMPOSE_PROFILES'),
+        }) + '\\n')
 if 'up' in args and '--wait' not in args and os.environ.get('EXPECT_BUNDLED'):
     assert not os.environ.get('KSCL_ADAPTER_IMAGE')
 if os.environ.get('EXPECT_IMAGE') and ('adapter' in args or 'up' in args and '--wait' not in args):
@@ -44,6 +51,8 @@ elif 'exec' in args:
 elif 'build' in args:
     sys.exit(0)
 elif 'up' in args:
+    if 'endpoint' in args and os.environ.get('DOCKER_ENDPOINT_UP_EXIT'):
+        sys.exit(int(os.environ['DOCKER_ENDPOINT_UP_EXIT']))
     sys.exit(int(os.environ.get('DOCKER_UP_EXIT', '0')))
 else:
     sys.exit(8)
@@ -59,7 +68,7 @@ class LaunchTests(unittest.TestCase):
         self.root.mkdir()
         for directory in ('scripts', 'container'):
             (self.root / directory).mkdir()
-        for name in ('scripts/stack', 'scripts/configure.py', 'scripts/launch.py', 'scripts/adapter.py', 'container/runtime.py'):
+        for name in ('scripts/stack', 'scripts/configure.py', 'scripts/launch.py', 'scripts/adapter.py', 'scripts/endpoint.py', 'container/runtime.py'):
             if (ROOT / name).exists():
                 shutil.copy2(ROOT / name, self.root / name)
         binary = self.base / 'bin'
@@ -68,9 +77,11 @@ class LaunchTests(unittest.TestCase):
         docker.write_text(f'#!{sys.executable}\n' + DOCKER)
         docker.chmod(0o755)
         self.calls = self.base / 'calls.jsonl'
+        self.env_log = self.base / 'env.jsonl'
         self.env = {k: v for k, v in os.environ.items() if not k.startswith('KSCL_')}
         self.env.update(PATH=str(binary) + os.pathsep + os.environ['PATH'],
-                        DOCKER_CALLS=str(self.calls), PYTHONDONTWRITEBYTECODE='1')
+                        DOCKER_CALLS=str(self.calls), DOCKER_ENV_LOG=str(self.env_log),
+                        PYTHONDONTWRITEBYTECODE='1')
 
     def run_launch(self, *args):
         return subprocess.run([str(self.root / 'scripts/stack'), 'launch', *args],
@@ -292,5 +303,110 @@ class LaunchTests(unittest.TestCase):
         result = self.run_launch('--help')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('--accept-eula', result.stdout)
+        self.assertIn('--with-endpoint', result.stdout)
+        self.assertIn('--without-endpoint', result.stdout)
+        self.assertIn('--endpoint-hostname', result.stdout)
         self.assertFalse((self.root / 'stack.env').exists())
         self.assertFalse(self.calls.exists())
+
+    def test_endpoint_disabled_by_default(self):
+        result = self.accepted('--without-adapter')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn('endpoint', self.calls.read_text())
+        self.assertNotIn('KSCL_ENDPOINT_ENABLED', self.values())
+
+    def test_endpoint_validation_rejects_conflicting_flags_before_side_effects(self):
+        for flags in (
+            ('--without-endpoint', '--endpoint-hostname', 'ep1'),
+            ('--endpoint-hostname', 'ep1'),
+        ):
+            with self.subTest(flags=flags):
+                result = self.accepted('--without-adapter', *flags)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse((self.root / 'stack.env').exists())
+                self.assertFalse(self.calls.exists())
+
+    def test_endpoint_launch_persists_settings_and_repeat_uses_no_recreate(self):
+        first = self.accepted('--without-adapter', '--with-endpoint', '--endpoint-hostname', 'lab-ep')
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertEqual(self.values()['KSCL_ENDPOINT_ENABLED'], 'yes')
+        self.assertEqual(self.values()['KSCL_ENDPOINT_HOSTNAME'], 'lab-ep')
+        self.assertEqual((self.root / 'stack.env').stat().st_mode & 0o777, 0o600)
+        self.assertIn('Endpoint is healthy: lab-ep', first.stdout)
+        entries = list(map(json.loads, self.env_log.read_text().splitlines()))
+        ep_up = next(e for e in entries if e['args'][-1] == 'endpoint')
+        self.assertEqual(ep_up['KSCL_ENDPOINT_HOSTNAME'], 'lab-ep')
+        self.assertIn('--build', ep_up['args'])
+        self.assertIn('--profile', ep_up['args'])
+
+        before = (self.root / 'stack.env').read_bytes()
+        self.env_log.unlink()
+        second = self.run_launch('--without-adapter')
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertEqual((self.root / 'stack.env').read_bytes(), before)
+        entries = list(map(json.loads, self.env_log.read_text().splitlines()))
+        core_up = next(e for e in entries if 'up' in e['args'] and e['args'][-1] != 'endpoint')
+        self.assertIn('--no-recreate', core_up['args'])
+        ep_up = next(e for e in entries if e['args'][-1] == 'endpoint')
+        self.assertEqual(ep_up['KSCL_ENDPOINT_HOSTNAME'], 'lab-ep')
+        self.assertIn('--no-recreate', ep_up['args'])
+        self.assertNotIn('--build', ep_up['args'])
+
+    def test_endpoint_failed_start_does_not_persist_enabled(self):
+        self.env['DOCKER_ENDPOINT_UP_EXIT'] = '23'
+        result = self.accepted('--without-adapter', '--with-endpoint', '--endpoint-hostname', 'lab-ep')
+        self.assertEqual(result.returncode, 23, result.stderr)
+        self.assertNotIn('KSCL_ENDPOINT_ENABLED', self.values())
+        self.assertNotIn('Endpoint is healthy', result.stdout)
+
+    def test_endpoint_hostname_mismatch_is_rejected_before_docker_calls(self):
+        first = self.accepted('--without-adapter', '--with-endpoint', '--endpoint-hostname', 'lab-ep')
+        self.assertEqual(first.returncode, 0, first.stderr)
+        before_env = (self.root / 'stack.env').read_bytes()
+        before_calls = self.calls.read_text()
+        result = self.run_launch('--without-adapter', '--endpoint-hostname', 'other-ep')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('--endpoint-hostname', result.stderr)
+        self.assertEqual((self.root / 'stack.env').read_bytes(), before_env)
+        self.assertEqual(self.calls.read_text(), before_calls)
+
+    def test_endpoint_without_flag_skips_endpoint_and_keeps_saved_settings(self):
+        first = self.accepted('--without-adapter', '--with-endpoint', '--endpoint-hostname', 'lab-ep')
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.env_log.unlink()
+        second = self.run_launch('--without-adapter', '--without-endpoint')
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertEqual(self.values()['KSCL_ENDPOINT_ENABLED'], 'yes')
+        entries = list(map(json.loads, self.env_log.read_text().splitlines()))
+        self.assertFalse(any(e['args'][-1] == 'endpoint' for e in entries))
+
+    def test_stack_auto_enables_endpoint_profile_when_saved(self):
+        self.assertEqual(self.accepted('--without-adapter').returncode, 0)
+        self.env_log.unlink()
+        res = subprocess.run([str(self.root / 'scripts/stack'), 'up', '-d'],
+                             env=self.env, capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        entry = json.loads(self.env_log.read_text().splitlines()[-1])
+        self.assertIsNone(entry['COMPOSE_PROFILES'])
+
+        self.assertEqual(self.run_launch('--without-adapter', '--with-endpoint').returncode, 0)
+        self.env_log.unlink()
+        res = subprocess.run([str(self.root / 'scripts/stack'), 'up', '-d'],
+                             env=self.env, capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        entry = json.loads(self.env_log.read_text().splitlines()[-1])
+        self.assertIn('endpoint', (entry['COMPOSE_PROFILES'] or '').split(','))
+
+    def test_endpoint_can_be_added_to_existing_lab(self):
+        self.assertEqual(self.accepted('--without-adapter').returncode, 0)
+        self.env_log.unlink()
+        result = self.run_launch('--without-adapter', '--with-endpoint', '--endpoint-hostname', 'added-ep')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.values()['KSCL_ENDPOINT_ENABLED'], 'yes')
+        self.assertEqual(self.values()['KSCL_ENDPOINT_HOSTNAME'], 'added-ep')
+        entries = list(map(json.loads, self.env_log.read_text().splitlines()))
+        core_up = next(e for e in entries if 'up' in e['args'] and e['args'][-1] != 'endpoint')
+        self.assertIn('--no-recreate', core_up['args'])
+        ep_up = next(e for e in entries if e['args'][-1] == 'endpoint')
+        self.assertIn('--build', ep_up['args'])
+        self.assertEqual(ep_up['KSCL_ENDPOINT_HOSTNAME'], 'added-ep')

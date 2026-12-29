@@ -6,3 +6,6 @@ services:
   console:
     volumes:
       - ./tests/integration/emulation/journald.conf:/etc/systemd/system/systemd-journald.service.d/emulation.conf:ro
+  endpoint:
+    volumes:
+      - ./tests/integration/emulation/journald.conf:/etc/systemd/system/systemd-journald.service.d/emulation.conf:ro

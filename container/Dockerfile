@@ -45,3 +45,21 @@ RUN curl --fail --location --retry 3 -o /tmp/product.deb \
     && printf '17.0.14734\n' > /usr/local/share/kscl-version
 RUN dpkg-query -W -f='${binary:Package}=${Version}\n' | sort | sha256sum | cut -d ' ' -f1 > /usr/local/share/kscl-fingerprint
 ENV KSCL_ROLE=console
+
+FROM base AS endpoint
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    perl libcap2-bin libatomic1 libnss3 libnspr4 iptables locales procps \
+    && sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen \
+    && locale-gen en_US.UTF-8 \
+    && rm -rf /var/lib/apt/lists/*
+RUN curl --fail --location --retry 3 -o /tmp/klnagent.deb \
+    'https://products.s.kaspersky-labs.com/administrationkit/ksc10/17.0.0.3992/english-INT-33392268-en/5bad0ec1688b4d6ab0a28ab5a2c32c6f/klnagent64_17.0.0-3992_amd64.deb' \
+    && echo 'af171821101efa19fe51239993a2d3a47c27fc33fdbfccb073314d5152d68bd1  /tmp/klnagent.deb' | sha256sum -c - \
+    && dpkg --unpack /tmp/klnagent.deb && rm /tmp/klnagent.deb \
+    && curl --fail --location --retry 3 -o /tmp/kesl.deb \
+    'https://products.s.kaspersky-labs.com/endpoints/keslinux10/12.5.0.1569/multilanguage-INT-12.5.0.1569/bea1bdf31c994da9b2ff31980a4c2f44/kesl_12.5.0-1569_amd64.deb' \
+    && echo 'ad1c5cfd7e14a704a3727e6ae04caec747bde09867805d175f7055bc073382ef  /tmp/kesl.deb' | sha256sum -c - \
+    && dpkg --unpack /tmp/kesl.deb && rm /tmp/kesl.deb \
+    && printf '17.0.0.3992+kesl-12.5.0.1569\n' > /usr/local/share/kscl-version
+RUN dpkg-query -W -f='${binary:Package}=${Version}\n' | sort | sha256sum | cut -d ' ' -f1 > /usr/local/share/kscl-fingerprint
+ENV KSCL_ROLE=endpoint
